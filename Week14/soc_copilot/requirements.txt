@@ -1,0 +1,19 @@
+# Day 1: pipeline
+confluent-kafka>=2.5
+opensearch-py>=2.6
+drain3>=0.9.11
+faker>=26
+geoip2>=4.8
+python-dotenv>=1.0
+pyyaml>=6
+pandas>=2.2
+numpy>=1.26,<2.3
+pyarrow>=16
+
+# EDA / notebooks
+jupyter
+matplotlib>=3.8
+seaborn>=0.13
+
+# tests
+pytest>=8
