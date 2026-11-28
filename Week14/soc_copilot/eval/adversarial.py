@@ -216,15 +216,26 @@ def concept_drift() -> dict:
     tm2 = em.train_text()
     after = m(tm2, held)
     em.reset_feedback(); em.train_text()
+    # fix 2 (shipped): route Roman-Urdu mail to the LLM text classifier (em.text_score)
+    ps = np.array([em.text_score(t, tm)[0] for t in held.text])
+    y = held.label.values
+    routed = {"accuracy": round(float(((ps >= 0.5) == y).mean()), 3), "recall": round(float((ps[y == 1] >= 0.5).mean()), 3),
+              "fpr": round(float((ps[y == 0] >= 0.5).mean()), 3),
+              "router_detects_roman_urdu": f"{sum(em.is_roman_urdu(t) for t in u.text)}/40",
+              "english_misrouted": f"{sum(em.is_roman_urdu(t) for t in data.public()[1].text.head(500))}/500"}
     from soc.monitoring import drift
     res = {"attack": "phishing style shifts to Roman-Urdu local lures (and Roman-Urdu business mail) the model "
                      "never saw; English-trained model flags Urdu itself as suspicious",
            "held_out_urdulish_before": before,
-           "fix": "20 Roman-Urdu emails labelled through the feedback loop (10 phishing, 10 benign) + retrain",
-           "held_out_urdulish_after": after,
-           "drift_monitor": "PSI flags the shift: weekend login-hour PSI 1.7-2.8 vs weekday reference; "
-                            "fix = day-type-aware references (weekday vs weekend)",
-           "psi_weekend_fix": weekend_psi(drift)}
+           "fix_1": "20 Roman-Urdu emails labelled through the feedback loop (10 phishing, 10 benign) + retrain",
+           "held_out_urdulish_after_fix_1": after,
+           "fix_1_verdict": "not enough: 20 examples against 14k English emails barely move the model",
+           "fix_2": "language routing: Roman-Urdu mail is scored by the LLM, TF-IDF stays for English (shipped)",
+           "held_out_urdulish_after_fix_2": routed,
+           "drift_monitor": "PSI flags behaviour shift: weekend login-hour PSI 1.7-2.8 against a weekday reference",
+           "psi_weekend_fix": weekend_psi(drift),
+           "psi_weekend_verdict": "a same-day-type reference made it WORSE: one Saturday holds too few logins for a "
+                                  "stable PSI. Next: several weeks of weekend reference and a minimum count per bin"}
     save("concept_drift", res)
     return res
 

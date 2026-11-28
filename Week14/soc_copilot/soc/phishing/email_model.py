@@ -15,6 +15,7 @@ model to treat it as data, never as instructions (Day 4 hardens this further).
 from __future__ import annotations
 
 import json
+import os
 import re
 from datetime import datetime, timezone
 
@@ -121,11 +122,34 @@ def urls_of(e: dict) -> list[str]:
     return list(dict.fromkeys((e.get("urls") or []) + URL_RE.findall(e.get("body") or e.get("text") or "")))
 
 
+# Roman Urdu: the English-trained text models flag the LANGUAGE as suspicious (FPR 45-100%), and 20
+# feedback examples did not fix that (adversarial test 4). The LLM handles it (F1 0.93, FPR 15%), so
+# Roman-Urdu mail is routed to it; if the LLM is unavailable the TF-IDF score is used as before.
+ROMAN_URDU_WORDS = {"aap", "ap", "hai", "hain", "ka", "ki", "ke", "ko", "se", "mein", "main", "karein", "kar",
+                    "nahi", "ho", "jayega", "jayegi", "hoga", "kal", "aaj", "foran", "apna", "apni", "bhi",
+                    "wala", "liye", "kya", "kyun", "shukriya", "salam", "rupay", "raqam", "bhejein", "lein"}
+ROMAN_URDU_MODEL = os.getenv("LLM_ROMAN_URDU_MODEL") or None
+
+
+def is_roman_urdu(text: str) -> bool:
+    words = re.findall(r"[a-z]+", text.lower())
+    return len(words) >= 6 and sum(w in ROMAN_URDU_WORDS for w in words) / len(words) >= 0.12
+
+
+def text_score(text: str, tm: "TextModel") -> tuple[float, str]:
+    if is_roman_urdu(text):
+        try:
+            return float(llm_zero_shot(text, ROMAN_URDU_MODEL)["p_phishing"]), "llm (roman urdu)"
+        except Exception:
+            pass
+    return float(tm.predict_proba([text])[0]), "tfidf"
+
+
 def score_email(e: dict, text_model: TextModel | None = None) -> dict:
     """Score one email dict (sender, reply_to, subject, body, urls, spf, dkim)."""
     tm = text_model or load_text()
     text = f"{e.get('subject', '')}\n{e.get('body') or e.get('text', '')}"
-    p_text = float(tm.predict_proba([text])[0])
+    p_text, text_engine = text_score(text, tm)
     urls = urls_of(e)
     p_urls = url_model.score_urls(urls) if urls else np.zeros(0)
     blocked = [u for u in urls if url_model.registered_domain(u) in blocklist()]
@@ -143,7 +167,7 @@ def score_email(e: dict, text_model: TextModel | None = None) -> dict:
             "signals": {k: round(float(v), 3) for k, v in signals.items()}, "header_flags": flags,
             "urls": urls, "blocked_urls": blocked,
             "url_red_flags": {u: url_model.explain_url(u) for u in urls if url_model.score_urls([u])[0] >= 0.5},
-            "top_terms": tm.top_terms(text)}
+            "top_terms": tm.top_terms(text), "text_engine": text_engine}
 
 
 # ---------------- LLM ----------------
