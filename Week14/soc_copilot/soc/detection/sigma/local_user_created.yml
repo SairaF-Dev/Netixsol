@@ -1,0 +1,12 @@
+title: Local user account created on a server
+id: 7b1e7f0a-1d2c-4c8e-9a51-000000000002
+status: experimental
+description: useradd on a Linux server. Rare in PayRah, where accounts come from the identity provider.
+author: PayRah SOC
+logsource: {product: payrah, service: logs}
+detection:
+  selection:
+    event.action: user_created
+  condition: selection
+level: high
+tags: [attack.persistence, attack.t1136.001]

@@ -1,0 +1,13 @@
+title: User added to the sudo group
+id: 7b1e7f0a-1d2c-4c8e-9a51-000000000003
+status: experimental
+description: A local account gains root rights through the sudo group.
+author: PayRah SOC
+logsource: {product: payrah, service: logs}
+detection:
+  selection:
+    event.action: group_member_added
+    group.name: sudo
+  condition: selection
+level: high
+tags: [attack.privilege_escalation, attack.t1098]

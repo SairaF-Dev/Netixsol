@@ -1,0 +1,16 @@
+title: Access to a sensitive file share
+id: 7b1e7f0a-1d2c-4c8e-9a51-000000000005
+status: experimental
+description: Reads under salary or customer-export shares. A static rule that cannot tell HR staff from an insider.
+author: PayRah SOC
+logsource: {product: payrah, service: logs}
+detection:
+  selection:
+    event.action: file_access
+    file.path|startswith:
+      - /hr/salaries
+      - /customers/export
+      - /customers/kyc
+  condition: selection
+level: medium
+tags: [attack.collection, attack.t1039]

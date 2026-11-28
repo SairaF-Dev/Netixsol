@@ -1,0 +1,16 @@
+title: Successful SSO login from abroad without MFA
+id: 7b1e7f0a-1d2c-4c8e-9a51-000000000004
+status: experimental
+description: Valid credentials used from outside Pakistan with no second factor.
+author: PayRah SOC
+logsource: {product: payrah, service: logins}
+detection:
+  selection:
+    event.dataset: payrah.logins
+    event.outcome: success
+    payrah.mfa: false
+  home:
+    source.geo.country_iso_code: PK
+  condition: selection and not home
+level: high
+tags: [attack.initial_access, attack.t1078]
