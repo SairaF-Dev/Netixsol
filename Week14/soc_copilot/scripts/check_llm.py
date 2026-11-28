@@ -17,9 +17,9 @@ for which in ("primary", "fallback"):
     t = time.time()
     try:
         r = llm.client(which).chat.completions.create(
-            model=p["model"], max_tokens=20, temperature=0,
+            model=p["model"], max_tokens=600, temperature=0, reasoning_effort=llm.REASONING,
             messages=[{"role": "user", "content": "Reply with the single word: salam"}])
-        print(f"{which:8s}: OK  {p['model']} @ {p['base_url']} -> {r.choices[0].message.content.strip()!r} "
+        print(f"{which:8s}: OK  {p['model']} @ {p['base_url']} -> {(r.choices[0].message.content or '').strip()!r} "
               f"({time.time() - t:.1f}s)")
     except Exception as e:
         print(f"{which:8s}: FAIL {p['model']} @ {p['base_url']} -> {type(e).__name__}: {str(e)[:150]}")

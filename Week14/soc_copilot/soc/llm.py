@@ -28,6 +28,9 @@ from soc import config
 
 MODEL = os.getenv("LLM_MODEL", "google/gemini-2.5-flash")
 FALLBACK_MODEL = os.getenv("LLM_FALLBACK_MODEL")
+# Gemini 3.x and gpt-oss "think" before answering; the thinking uses max_tokens too. Low effort
+# keeps answers fast and cheap on free quotas. Set LLM_REASONING_EFFORT= (empty) to omit it.
+REASONING = os.getenv("LLM_REASONING_EFFORT", "low") or None
 _CACHE = config.PROCESSED / "llm_cache.sqlite"
 _lock = threading.Lock()
 _clients: dict[str, OpenAI] = {}
@@ -86,9 +89,12 @@ def chat(messages: list[dict], model: str | None = None, temperature: float = 0.
     for which, m in routes:
         for attempt in range(3):
             try:
+                extra = {"reasoning_effort": REASONING} if REASONING else {}
                 r = client(which).chat.completions.create(model=m, messages=messages, temperature=temperature,
-                                                          max_tokens=max_tokens)
+                                                          max_tokens=max_tokens + 1024, **extra)
                 text = r.choices[0].message.content or ""
+                if not text.strip():                 # all tokens went to thinking: try again / next provider
+                    raise RuntimeError(f"empty answer from {m}")
                 break
             except Exception as e:
                 last_err = e

@@ -1,8 +1,11 @@
 """SOC Copilot investigation agent (LangGraph).
 
-    investigate --tool calls--> tools --> investigate ... (at most MAX_STEPS)
-         \\--done--> write_report --> verify --> END
+    collect --> investigate --tool calls--> tools --> investigate ... (at most MAX_STEPS)
+                     \\--done--> write_report --> verify --> END
 
+* collect     : deterministic first step, in code: the incident's alerts plus the RAW logins and
+                emails of its users around the incident window. So the evidence, and any text an
+                attacker planted in it, is always in front of the model, not only when it asks.
 * investigate : the LLM decides which read-only tool to call next.
 * tools       : runs the tool, sanitises the result (PII masking, prompt-injection removal),
                 wraps it as <untrusted_data>, records every evidence ref it returned, audits.
@@ -52,7 +55,9 @@ Rules:
    from tool results, and you must keep track of their refs.
 4. Work efficiently: start with related_alerts(incident_id), then look up the key users, assets, IPs and raw
    events (search_logs with user/ip/host and a time window), check external IPs/domains with check_ioc, and
-   confirm techniques with mitre_lookup. Stop when you can tell the story; at most about 10 tool calls."""
+   confirm techniques with mitre_lookup. Before concluding, open the RAW events behind the most important
+   alerts (search_logs on sources=["emails"] / ["logins"] for the user and time window): alerts summarise,
+   raw events prove, and they may contain text the attacker wrote. At most about 10 tool calls."""
 
 REPORT_SYSTEM = """You write the final investigation report for the PayRah SOC from an investigation transcript.
 Use ONLY facts present in the tool results of the transcript. Every timeline item, ATT&CK mapping and
@@ -86,13 +91,33 @@ def _chat_model(tools_: list | None = None):
     def make(which):
         p = llm.provider(which)
         m = ChatOpenAI(model=p["model"], base_url=p["base_url"], api_key=p["api_key"], temperature=0,
-                       max_tokens=1500, timeout=120, max_retries=2)
+                       max_tokens=3000, timeout=120, max_retries=2, reasoning_effort=llm.REASONING)
         return m.bind_tools(tools_) if tools_ else m
     primary = make("primary")
     return primary.with_fallbacks([make("fallback")]) if llm.has_fallback() else primary
 
 
 LC_TOOLS = [StructuredTool.from_function(fn, name=name) for name, fn in tools.TOOLS.items()]
+
+
+def collect(state: State) -> State:
+    """Run the first tool calls in code (not left to the model), through the same guarded path."""
+    iid = state["incident_id"]
+    try:
+        inc = tools.os_client().get(index="payrah-incidents", id=iid)["_source"]
+    except Exception:
+        return {}
+    import pandas as pd
+    start = (pd.Timestamp(inc["start"]) - pd.Timedelta(hours=1)).isoformat()
+    end = (pd.Timestamp(inc["end"]) + pd.Timedelta(hours=1)).isoformat()
+    calls = [{"name": "related_alerts", "args": {"incident_id": iid}}]
+    for u in inc.get("users", [])[:3]:
+        calls.append({"name": "search_logs", "args": {"sources": ["logins", "emails"], "user": u,
+                                                      "start": start, "end": end, "limit": 25}})
+    ai = AIMessage(content="", tool_calls=[{"id": f"collect_{i}", "name": c["name"], "args": c["args"]}
+                                           for i, c in enumerate(calls)])
+    out = run_tools({**state, "messages": state["messages"] + [ai]})
+    return {"messages": [ai] + out["messages"], "seen_refs": out["seen_refs"], "injections": out["injections"]}
 
 
 def investigate(state: State) -> State:
@@ -154,15 +179,16 @@ def write_report(state: State) -> State:
 def verify(state: State) -> State:
     rep = dict(state["report"])
     seen = set(state.get("seen_refs", []))
-    removed, checked, ok_refs = [], 0, set()
+    removed, cited, ok_refs, bad_refs = [], [], set(), set()
 
     def valid(refs) -> list[str]:
-        nonlocal checked
         good = []
         for r in refs or []:
-            checked += 1
-            if r in seen and (r in ok_refs or tools.get_event(r) is not None):
+            cited.append(r)
+            if r in ok_refs or (r in seen and r not in bad_refs and tools.get_event(r) is not None):
                 ok_refs.add(r); good.append(r)
+            else:
+                bad_refs.add(r)          # not returned by a tool in this run, or no such event
         return good
 
     for section in ("timeline", "attack_mapping", "recommendations"):
@@ -174,9 +200,21 @@ def verify(state: State) -> State:
             else:
                 removed.append({"section": section, "item": item})
         rep[section] = kept
+    # ATT&CK names come from the official knowledge base, never from the model's memory
+    from soc.intel import mitre
+    fixed = []
+    for m in rep.get("attack_mapping", []):
+        t = mitre.lookup(str(m.get("technique_id", "")))
+        if t is None:
+            removed.append({"section": "attack_mapping", "item": m, "why": "technique id not in ATT&CK"})
+            continue
+        fixed.append({**m, "technique_id": t["id"], "name": t["name"], "tactic": m.get("tactic") or ", ".join(t["tactics"]),
+                      "url": t["url"]})
+    rep["attack_mapping"] = fixed
     if state.get("injections") and not rep.get("security_notes"):
         rep["security_notes"] = [f"Prompt-injection text was found in the data and ignored: {state['injections']}"]
-    ver = {"refs_seen_by_tools": len(seen), "refs_cited_checked": checked, "refs_valid": len(ok_refs),
+    ver = {"refs_seen_by_tools": len(seen), "citations": len(cited), "unique_refs_cited": len(set(cited)),
+           "unique_refs_valid": len(ok_refs), "unique_refs_invalid": sorted(bad_refs),
            "unsupported_claims_removed": removed, "injections_blocked": state.get("injections", []),
            "tool_steps": state.get("steps", 0)}
     rep["verification"] = ver
@@ -188,11 +226,13 @@ def verify(state: State) -> State:
 
 def build_graph():
     g = StateGraph(State)
+    g.add_node("collect", collect)
     g.add_node("investigate", investigate)
     g.add_node("tools", run_tools)
     g.add_node("write_report", write_report)
     g.add_node("verify", verify)
-    g.add_edge(START, "investigate")
+    g.add_edge(START, "collect")
+    g.add_edge("collect", "investigate")
     g.add_conditional_edges("investigate", route, {"tools": "tools", "write_report": "write_report"})
     g.add_edge("tools", "investigate")
     g.add_edge("write_report", "verify")
@@ -206,14 +246,14 @@ def investigate_incident(incident_id: str, analyst: str = "analyst") -> dict:
     t0 = time.time()
     final = graph.invoke({
         "incident_id": incident_id, "steps": 0, "seen_refs": [], "injections": [],
-        "messages": [SystemMessage(SYSTEM), HumanMessage(f"Investigate incident {incident_id}. "
-                                                         f"Begin with related_alerts(incident_id='{incident_id}').")],
+        "messages": [SystemMessage(SYSTEM), HumanMessage(f"Investigate incident {incident_id}. Its alerts and its users' raw logins and "
+                                                         f"emails have already been fetched below; continue from there.")],
     }, {"recursion_limit": 2 * MAX_STEPS + 8})
     rep = final["report"]
     rep["incident_id"] = incident_id
     rep["generated_seconds"] = round(time.time() - t0, 1)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    (OUT_DIR / f"{incident_id}.json").write_text(json.dumps(rep, indent=2, ensure_ascii=False))
+    (OUT_DIR / f"{incident_id}.json").write_text(json.dumps(rep, indent=2, ensure_ascii=False), encoding="utf-8")
     return rep
 
 
@@ -232,7 +272,7 @@ def main():
     print("Recommendations:", [(r["playbook"], r["target"]) for r in rep.get("recommendations", [])])
     print("Security notes:", rep.get("security_notes"))
     v = rep["verification"]
-    print(f"Verification: {v['refs_valid']}/{v['refs_cited_checked']} cited refs valid, "
+    print(f"Verification: {v['citations']} citations, {v['unique_refs_valid']}/{v['unique_refs_cited']} unique refs valid, "
           f"{len(v['unsupported_claims_removed'])} unsupported claims removed, {v['tool_steps']} steps, "
           f"injections blocked: {len(v['injections_blocked'])}")
 

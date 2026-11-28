@@ -110,7 +110,7 @@ def main():
     }
     em.reset_feedback(); em.train_text()          # leave the shipped model without demo feedback
 
-    (config.PROCESSED / "phishing_results.json").write_text(json.dumps(res, indent=2, ensure_ascii=False, default=str))
+    (config.PROCESSED / "phishing_results.json").write_text(json.dumps(res, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
     for k in ("tfidf_lr", "distilbert", "llm_zero_shot"):
         if k in res:
             print(k, {kk: vv for kk, vv in res[k].items() if isinstance(vv, dict)})

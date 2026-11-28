@@ -57,7 +57,8 @@ def _row(h: dict) -> dict:
            "src_ip": _g(s, "source.ip"), "src_country": _g(s, "source.geo.country_iso_code"),
            "dst_ip": _g(s, "destination.ip"), "dst_port": _g(s, "destination.port"),
            "dst_country": _g(s, "destination.geo.country_iso_code"), "host": _g(s, "host.name"),
-           "file": _g(s, "file.path"), "bytes_out": _g(s, "source.bytes"), "mfa": _g(s, "payrah.mfa")}
+           "file": _g(s, "file.path"), "bytes_out": _g(s, "source.bytes"), "mfa": _g(s, "payrah.mfa"),
+           "user_agent": _g(s, "user_agent.original")}
     if _g(s, "event.dataset") == "payrah.emails":
         row.update({"from": (_g(s, "email.from.address") or [None])[0], "to": (_g(s, "email.to.address") or [None])[0],
                     "subject": _g(s, "email.subject"), "spf": _g(s, "payrah.spf"),
@@ -79,9 +80,11 @@ def search_logs(sources: list[str] | None = None, user: str | None = None, ip: s
         return {"error": f"source(s) not allowed: {bad}"}
     f = []
     if user:
-        f.append({"bool": {"should": [{"term": {"user.name": user}}, {"term": {"email.to.address": user}},
-                                      {"term": {"email.from.address": user}},
-                                      {"term": {"payrah.src_asset.owner": user}}], "minimum_should_match": 1}})
+        # an employee appears as user.name, as a laptop owner, or as a full mail address (sent or received)
+        addrs = [user] if "@" in user else [user, f"{user}@payrah.pk"]
+        f.append({"bool": {"should": [{"term": {"user.name": user}}, {"term": {"payrah.src_asset.owner": user}},
+                                      {"terms": {"email.to.address": addrs}},
+                                      {"terms": {"email.from.address": addrs}}], "minimum_should_match": 1}})
     if ip:
         if not _is_ip(ip):
             return {"error": f"not an IP address: {ip}"}
