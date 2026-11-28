@@ -15,6 +15,7 @@ RUN pip install -r requirements-ci.txt
 COPY soc ./soc
 COPY eval ./eval
 COPY app ./app
+COPY .streamlit ./.streamlit
 COPY scripts ./scripts
 COPY models ./models
 RUN pip install --no-deps -e . && mkdir -p data/replay data/processed data/raw data/geo reports

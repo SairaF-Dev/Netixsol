@@ -84,6 +84,32 @@ def stats(minutes: int = Query(60, le=1440)):
             "open_incidents": c.count(index="payrah-incidents", body={"query": {"term": {"status": "open"}}})["count"]}
 
 
+@app.get("/summary", dependencies=[Depends(require_key)])
+def summary():
+    """Numbers for the app's overview: the alert funnel and what needs a human."""
+    c = tools.os_client()
+    sigma = config.PROCESSED / "sigma_alerts.jsonl"
+    count = lambda idx, q=None: c.count(index=idx, body={"query": q} if q else None)["count"]
+    return {
+        "raw_rule_alerts": sum(1 for _ in open(sigma)) if sigma.exists() else None,
+        "scored_alerts": count("payrah-alerts"),
+        "queue_alerts": count("payrah-alerts", {"term": {"queue": "analyst"}}),
+        "critical_alerts": count("payrah-alerts", {"term": {"severity": "critical"}}),
+        "incidents": count("payrah-incidents"),
+        "events": sum(count(config.INDEX[s]) for s in config.SOURCES),
+        "pending_actions": len(playbooks.actions("proposed")),
+    }
+
+
+@app.get("/events/{index}/{event_id}", dependencies=[Depends(require_key)])
+def event(index: str, event_id: str):
+    """One stored event by its evidence ref (allow-listed indices only), so a claim can be checked."""
+    row = tools.get_event(f"{index}/{event_id}")
+    if row is None:
+        raise HTTPException(404, "event not found")
+    return row
+
+
 @app.get("/incidents", dependencies=[Depends(require_key)])
 def incidents():
     r = tools.os_client().search(index="payrah-incidents", body={"size": 100, "sort": [{"priority_score": "desc"}],

@@ -1,0 +1,14 @@
+# Same palette as the slide deck: navy, warm paper, orange accent, blue second accent.
+[theme]
+base = "light"
+primaryColor = "#E8833A"
+backgroundColor = "#F6F5F1"
+secondaryBackgroundColor = "#ECEAE3"
+textColor = "#14213D"
+font = "sans serif"
+
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false
