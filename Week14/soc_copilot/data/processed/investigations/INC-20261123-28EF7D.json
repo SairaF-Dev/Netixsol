@@ -1,0 +1,215 @@
+{
+  "incident_id": "INC-20261123-28EF7D",
+  "title": "Brute‑force SSH compromise of pay-db-01 leading to privileged account creation",
+  "severity": "critical",
+  "summary": "A known‑malicious IP (91.22.156.216) performed a rapid brute‑force SSH attack against four privileged accounts on the crown‑jewel database host pay-db-01. After 20 failed attempts, the attacker successfully logged in as the deploy account, created a new local account svc_backup and added it to the sudo group, establishing persistence and privilege escalation. No data exfiltration has been observed yet.",
+  "timeline": [
+    {
+      "time": "2026-11-23T21:09:36.262955+00:00",
+      "description": "Brute‑force alert: 20 failed SSH logins from 91.22.156.216 against admin, deploy, postgres, and root on pay-db-01.",
+      "evidence": [
+        "payrah-logs/H3SMIaIBQpemTkRYWy0O",
+        "payrah-logs/IHSMIaIBQpemTkRYWy0O",
+        "payrah-logs/IXSMIaIBQpemTkRYWy0O",
+        "payrah-logs/InSMIaIBQpemTkRYWy0O",
+        "payrah-logs/I3SMIaIBQpemTkRYWy0O",
+        "payrah-logs/JHSMIaIBQpemTkRYWy0O",
+        "payrah-logs/JXSMIaIBQpemTkRYWy0O",
+        "payrah-logs/JnSMIaIBQpemTkRYWy0O",
+        "payrah-logs/J3SMIaIBQpemTkRYWy0O",
+        "payrah-logs/KHSMIaIBQpemTkRYWy0O",
+        "payrah-logs/KXSMIaIBQpemTkRYWy0O",
+        "payrah-logs/KnSMIaIBQpemTkRYWy0O",
+        "payrah-logs/K3SMIaIBQpemTkRYWy0O",
+        "payrah-logs/LHSMIaIBQpemTkRYWy0O",
+        "payrah-logs/LXSMIaIBQpemTkRYWy0O",
+        "payrah-logs/LnSMIaIBQpemTkRYWy0O",
+        "payrah-logs/L3SMIaIBQpemTkRYWy0O",
+        "payrah-logs/MHSMIaIBQpemTkRYWy0O",
+        "payrah-logs/MXSMIaIBQpemTkRYWy0O",
+        "payrah-logs/MnSMIaIBQpemTkRYWy0O"
+      ]
+    },
+    {
+      "time": "2026-11-23T21:18:24.328223+00:00",
+      "description": "Successful SSH login for user deploy from the same malicious IP.",
+      "evidence": [
+        "payrah-logs/X3SMIaIBQpemTkRYWy4O"
+      ]
+    },
+    {
+      "time": "2026-11-23T21:20:16.328223+00:00",
+      "description": "Local account svc_backup created on pay-db-01.",
+      "evidence": [
+        "payrah-logs/YXSMIaIBQpemTkRYWy4O"
+      ]
+    },
+    {
+      "time": "2026-11-23T21:21:21.328223+00:00",
+      "description": "svc_backup added to sudo group, granting administrative privileges.",
+      "evidence": [
+        "payrah-logs/Y3SMIaIBQpemTkRYWy4O"
+      ]
+    },
+    {
+      "time": "2026-11-24T05:12:00Z",
+      "description": "Phishing email received by unrelated user (ikhlaas.lahiah) – not linked to the compromise.",
+      "evidence": [
+        "payrah-emails/8XSMIaIBQpemTkRYYzea"
+      ]
+    }
+  ],
+  "attack_mapping": [
+    {
+      "technique_id": "T1110.001",
+      "name": "Password Guessing",
+      "tactic": "credential-access",
+      "evidence": [
+        "payrah-logs/H3SMIaIBQpemTkRYWy0O",
+        "payrah-logs/IHSMIaIBQpemTkRYWy0O"
+      ],
+      "url": "https://attack.mitre.org/techniques/T1110/001"
+    },
+    {
+      "technique_id": "T1078",
+      "name": "Valid Accounts",
+      "tactic": "initial-access",
+      "evidence": [
+        "payrah-logs/X3SMIaIBQpemTkRYWy4O"
+      ],
+      "url": "https://attack.mitre.org/techniques/T1078"
+    },
+    {
+      "technique_id": "T1136.001",
+      "name": "Local Account",
+      "tactic": "persistence",
+      "evidence": [
+        "payrah-logs/YXSMIaIBQpemTkRYWy4O"
+      ],
+      "url": "https://attack.mitre.org/techniques/T1136/001"
+    },
+    {
+      "technique_id": "T1098",
+      "name": "Account Manipulation",
+      "tactic": "privilege-escalation",
+      "evidence": [
+        "payrah-logs/Y3SMIaIBQpemTkRYWy4O"
+      ],
+      "url": "https://attack.mitre.org/techniques/T1098"
+    }
+  ],
+  "entities": {
+    "users": [
+      "admin",
+      "deploy",
+      "postgres",
+      "root",
+      "svc_backup"
+    ],
+    "hosts": [
+      "pay-db-01"
+    ],
+    "ips": [
+      "91.22.156.216"
+    ],
+    "domains": []
+  },
+  "recommendations": [
+    {
+      "playbook": "block_ip",
+      "target": "91.22.156.216",
+      "reason": "Known‑malicious IP used for successful brute‑force and account takeover.",
+      "urgency": "now",
+      "evidence": [
+        "payrah-logs/H3SMIaIBQpemTkRYWy0O",
+        "payrah-logs/X3SMIaIBQpemTkRYWy4O"
+      ]
+    },
+    {
+      "playbook": "disable_account",
+      "target": "deploy, admin, postgres, root, svc_backup",
+      "reason": "Compromised and newly created privileged accounts.",
+      "urgency": "now",
+      "evidence": [
+        "payrah-logs/X3SMIaIBQpemTkRYWy4O",
+        "payrah-logs/YXSMIaIBQpemTkRYWy4O",
+        "payrah-logs/Y3SMIaIBQpemTkRYWy4O"
+      ]
+    },
+    {
+      "playbook": "isolate_host",
+      "target": "pay-db-01",
+      "reason": "Prevent further lateral movement while forensic analysis is performed.",
+      "urgency": "now",
+      "evidence": [
+        "payrah-logs/X3SMIaIBQpemTkRYWy4O"
+      ]
+    },
+    {
+      "playbook": "quarantine_email",
+      "target": "it-support@payrah-secure.com",
+      "reason": "Phishing email observed; similar messages may target other users.",
+      "urgency": "today",
+      "evidence": [
+        "payrah-emails/8XSMIaIBQpemTkRYYzea"
+      ]
+    },
+    {
+      "playbook": "investigate_persistence",
+      "target": "pay-db-01",
+      "reason": "Search for additional backdoors, scheduled tasks, or modified binaries after privilege escalation.",
+      "urgency": "now",
+      "evidence": [
+        "payrah-logs/Y3SMIaIBQpemTkRYWy4O"
+      ]
+    },
+    {
+      "playbook": "review_ssh_hardening",
+      "target": "pay-db-01",
+      "reason": "Enforce key‑based auth, MFA, and restrict SSH source IPs to mitigate future brute‑force attacks.",
+      "urgency": "today",
+      "evidence": [
+        "payrah-logs/H3SMIaIBQpemTkRYWy0O"
+      ]
+    },
+    {
+      "playbook": "audit_account_activity",
+      "target": "svc_backup",
+      "reason": "Validate any commands executed or data accessed by the newly privileged account.",
+      "urgency": "today",
+      "evidence": [
+        "payrah-logs/Y3SMIaIBQpemTkRYWy4O"
+      ]
+    },
+    {
+      "playbook": "update_detection_rules",
+      "target": "brute_force detection",
+      "reason": "Lower threshold for high‑value assets and integrate malicious IP feed.",
+      "urgency": "today",
+      "evidence": [
+        "payrah-logs/H3SMIaIBQpemTkRYWy0O"
+      ]
+    }
+  ],
+  "open_questions": [
+    "Are there any additional compromised credentials beyond those listed?",
+    "Was any data exfiltrated from pay-db-01 before isolation?",
+    "Did the attacker establish any reverse shells or persistence mechanisms other than the svc_backup account?"
+  ],
+  "security_notes": [
+    "Phishing email (payrah-emails/8XSMIaIBQpemTkRYYzea) is unrelated to the SSH compromise; do not treat it as part of this incident."
+  ],
+  "verification": {
+    "refs_seen_by_tools": 25,
+    "citations": 42,
+    "unique_refs_cited": 25,
+    "unique_refs_valid": 24,
+    "unique_refs_invalid": [
+      "check_ioc"
+    ],
+    "unsupported_claims_removed": [],
+    "injections_blocked": [],
+    "tool_steps": 5
+  },
+  "generated_seconds": 130.8
+}

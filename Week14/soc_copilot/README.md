@@ -29,9 +29,10 @@ docker compose up -d redpanda opensearch grafana
 .venv\Scripts\python -m soc.detection.cicids        # once: needs data/raw/cicids2017/*.csv
 .venv\Scripts\python scripts\rebuild.py              # simulate -> stream -> detect -> correlate -> evaluate
 
-.venv\Scripts\python -m uvicorn soc.api.main:app --port 8014       # Copilot API
-.venv\Scripts\streamlit run app\analyst_app.py                     # analyst app  -> http://localhost:8501
+(cd web; npm ci; npm run build)                                    # React analyst app -> web/dist
+.venv\Scripts\python -m uvicorn soc.api.main:app --port 8014       # API + analyst app -> http://localhost:8014
 # Grafana -> http://localhost:3000 (dashboard "PayRah SOC Copilot")
+# backup UI: .venv\Scripts\streamlit run app\analyst_app.py         -> http://localhost:8501
 ```
 
 Everything in containers: `docker compose up -d` (stack) and `docker compose --profile replay run --rm replay` (data). Live demo stream: `python scripts/demo_live.py --speed 600`.
@@ -62,7 +63,10 @@ Models and evaluations (each writes its results to `data/processed/`):
 | `soc/correlation/` | alert graph → incidents |
 | `soc/copilot/` | LangGraph agent, read-only tools, guard (injection/PII/audit), NL hunting, playbooks |
 | `soc/reports/` | incident reports (Word + PDF) |
-| `soc/api/`, `app/` | FastAPI, Streamlit analyst app |
+| `soc/api/` | FastAPI: the Copilot API, which also serves the React app |
+| `web/` | React analyst app (Vite + TypeScript): overview, incidents with kill chain + evidence viewer, playbooks, hunting, phishing, live stream, audit |
+| `app/` | Streamlit analyst app (backup UI) |
+| `deploy/codespaces/`, `../../.devcontainer/soc-copilot/` | GitHub Codespaces live deployment ([guide](docs/deployment.md)) |
 | `soc/monitoring/` | PSI drift |
 | `eval/`, `tests/` | evaluations and tests |
 | `grafana/`, `Dockerfile`, `docker-compose.yml`, `../../.github/workflows/week14-soc-copilot-ci.yml` | deployment and CI |
@@ -72,7 +76,7 @@ Models and evaluations (each writes its results to `data/processed/`):
 ## Documentation
 
 * Day reports: [01 fundamentals](docs/01_security_fundamentals.md) · [02 models](docs/02_model_comparison.md) · [03 phishing, intel, correlation](docs/03_phishing_intel_correlation.md) · [04 Copilot](docs/04_copilot_hunting_playbooks.md) · [05 evaluation & adversarial](docs/05_evaluation_adversarial.md)
-* [Architecture](docs/architecture.md) · [Model cards](docs/model_cards.md) · [MITRE coverage](docs/mitre_coverage.md) · [Playbook policy](docs/playbook_policy.md) · [Analyst runbooks](docs/analyst_runbooks.md) · [Demo script](docs/demo_script.md)
+* [Architecture](docs/architecture.md) · [Model cards](docs/model_cards.md) · [MITRE coverage](docs/mitre_coverage.md) · [Playbook policy](docs/playbook_policy.md) · [Analyst runbooks](docs/analyst_runbooks.md) · [Demo script](docs/demo_script.md) · [Deployment](docs/deployment.md)
 
 ## The three simulated attacks (24 Nov 2026, PKT)
 

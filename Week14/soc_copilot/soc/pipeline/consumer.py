@@ -9,6 +9,7 @@ the queue, parsing, enrichment and the bulk write together.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import statistics
 import time
@@ -56,7 +57,11 @@ def run(reset: bool, idle_exit: float | None, batch_size: int, group: str, prefi
                 ts_ms = m.timestamp()[1]
                 created = datetime.fromtimestamp(ts_ms / 1000, timezone.utc).isoformat().replace("+00:00", "Z")
                 doc = norm(source, json.loads(m.value()), created=created)
-                actions.append({"_index": f"{prefix}-{source}", "_source": doc})
+                # deterministic id = hash of the raw message: a re-run (or a fresh deployment) gives every
+                # event the same id, so evidence refs in saved Copilot reports stay valid; a replayed
+                # duplicate overwrites instead of being indexed twice
+                eid = hashlib.sha1(source.encode() + b"|" + m.value()).hexdigest()[:20]
+                actions.append({"_index": f"{prefix}-{source}", "_id": eid, "_source": doc})
                 produce_ms.append(ts_ms)
                 counts[source] += 1
             # flush on size OR age: a full batch is efficient, but no event waits > max_wait

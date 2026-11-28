@@ -1,0 +1,42 @@
+// GitHub Codespace for the Week 14 AI SOC Copilot (the free live link).
+// Pick "Week14 SOC Copilot" when creating the codespace. Steps: Week14/soc_copilot/docs/deployment.md
+{
+  "name": "Week14 SOC Copilot",
+  // Python 3.11 base image with the expired-Yarn-key fix (see Dockerfile)
+  "build": { "dockerfile": "Dockerfile" },
+
+  // 4 cores / 16 GB: Redpanda (1 GB) + OpenSearch (1 GB heap) + the Copilot API run side by side
+  "hostRequirements": { "cpus": 4, "memory": "16gb" },
+
+  "features": {
+    // Redpanda and OpenSearch run as containers inside the codespace
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    // builds the React analyst app (web/)
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" },
+    // lets `gh codespace ssh` check the app from a laptop
+    "ghcr.io/devcontainers/features/sshd:1": {}
+  },
+
+  // once, when the codespace is created: libraries, React build, containers, simulated week -> incidents
+  "onCreateCommand": "bash Week14/soc_copilot/deploy/codespaces/setup.sh",
+
+  // on every start: containers + the API (which also serves the React app)
+  "postStartCommand": "bash Week14/soc_copilot/deploy/codespaces/start.sh",
+
+  "forwardPorts": [8014, 3000],
+  "portsAttributes": {
+    "8014": { "label": "SOC Copilot (app + API)", "onAutoForward": "notify" },
+    "3000": { "label": "Grafana", "onAutoForward": "silent" }
+  },
+
+  // GitHub asks for these when the codespace is created (values are never in the repo)
+  "secrets": {
+    "LLM_API_KEY": { "description": "Gemini API key (Google AI Studio) for the Copilot, hunting and phishing explanations." },
+    "LLM_FALLBACK_API_KEY": { "description": "Optional: Groq API key, used when Gemini is rate-limited." }
+  },
+
+  "customizations": {
+    "codespaces": { "openFiles": ["Week14/soc_copilot/docs/deployment.md"] },
+    "vscode": { "extensions": ["ms-python.python"] }
+  }
+}

@@ -30,3 +30,13 @@ logs/
 # React app (web/): dependencies and build output
 web/node_modules/
 web/dist/
+
+# small models the live deployment (Codespaces) needs; the big ones are retrained offline
+!models/mitre_index.npz
+!models/url_model.joblib
+!models/phish_tfidf_lr.joblib
+# saved Copilot investigations + the LLM answer cache: the live demo shows them without spending quota
+!data/processed/investigations/
+data/processed/investigations/*
+!data/processed/investigations/*.json
+!data/processed/llm_cache.sqlite
