@@ -82,7 +82,8 @@ def load_events(os_: OpenSearch) -> list[tuple[str, str, dict]]:
     evs = []
     queries = {
         "logins": {"match_all": {}},
-        "logs": {"terms": {"event.action": ["ssh_login", "file_access", "user_created", "group_member_added"]}},
+        "logs": {"terms": {"event.action": ["ssh_login", "file_access", "user_created", "group_member_added",
+                                            "vpn_connect"]}},
         "flows": {"bool": {"must_not": {"term": {"destination.ip": "10.0.0.0/8"}}}},   # outbound only
         "emails": {"term": {"payrah.sender_domain": "payrah.pk"}},                    # sent by staff
     }
@@ -99,6 +100,9 @@ class UEBA:
         self.users: dict[str, UserState] = defaultdict(UserState)
         self.fails: dict[str, deque] = defaultdict(deque)         # ip -> deque[(ts, ref, user)]
         self.bf_ips: dict[str, datetime] = {}                     # ip -> last brute-force alert time
+        # VPN address -> user, learned in EVENT time. The stream consumer also enriches this, but
+        # only if the VPN log arrived before the flow; topics are not ordered against each other.
+        self.vpn_leases: dict[str, str] = {}
         self.alerts: list[dict] = []
 
     def warm(self, ts: datetime) -> bool:
@@ -210,7 +214,8 @@ class UEBA:
         self.check_hours(ts, ref, user, "file access")
 
     def on_flow(self, ts, ref, d):
-        user, up = g(d, "user.name"), g(d, "source.bytes", 0)
+        up = g(d, "source.bytes", 0)
+        user = g(d, "user.name") or self.vpn_leases.get(g(d, "source.ip"))
         if not user:
             return
         st = self.users[user]
@@ -242,6 +247,10 @@ class UEBA:
                 self.on_ssh(ts, ref, d)
             elif action in ("user_created", "group_member_added"):
                 self.on_iam(ts, ref, d)
+            elif action == "vpn_connect":
+                ip = g(d, "payrah.vpn_assigned_ip")
+                if ip and g(d, "user.name"):
+                    self.vpn_leases[ip] = g(d, "user.name")
             elif action == "file_access":
                 self.on_file(ts, ref, d)
             elif ds == "payrah.flows":
