@@ -16,11 +16,13 @@ if [ -f "$SECRETS_FILE" ]; then
   while IFS= read -r line; do
     key="${line%%=*}"
     case "$key" in
-      LLM_API_KEY|LLM_FALLBACK_API_KEY)
+      LLM_API_KEY|LLM_FALLBACK_API_KEY|SOC_LLM_API_KEY)
         [ -n "${!key:-}" ] || export "$key=$(printf '%s' "${line#*=}" | base64 -d)" ;;
     esac
   done < "$SECRETS_FILE"
 fi
+# A Week14-only key wins over the shared LLM_API_KEY (Week13's codespace uses that name too)
+[ -n "${SOC_LLM_API_KEY:-}" ] && export LLM_API_KEY="$SOC_LLM_API_KEY"
 [ -n "${LLM_API_KEY:-}" ] || echo "warning: LLM_API_KEY is not set - saved investigations still show; new ones will fail"
 
 # 2. LLM routing (the same free-tier chain as on the laptop)

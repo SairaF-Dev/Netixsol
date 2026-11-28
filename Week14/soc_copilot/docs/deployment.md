@@ -20,7 +20,8 @@ The codespace runs the same stack: Redpanda + OpenSearch + Grafana in Docker, an
 **1 · Secrets (once).** GitHub → your profile → **Settings → Codespaces → Secrets → New secret**, repository `Netixsol`:
 | Name | Value |
 |---|---|
-| `LLM_API_KEY` | your Gemini key (Google AI Studio) |
+| `LLM_API_KEY` | your Gemini key (Google AI Studio). **Already exists if you set up the Week13 codespace**: the same secret serves both, so you can keep it. |
+| `SOC_LLM_API_KEY` | optional: a Gemini key only for this project; used instead of `LLM_API_KEY` when set (keeps the two projects' quotas apart) |
 | `LLM_FALLBACK_API_KEY` | optional: your Groq key |
 
 **2 · Create the codespace.** Repository page → **Code → Codespaces → ⋯ → New with options**:

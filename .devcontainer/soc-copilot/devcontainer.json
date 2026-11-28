@@ -31,7 +31,8 @@
 
   // GitHub asks for these when the codespace is created (values are never in the repo)
   "secrets": {
-    "LLM_API_KEY": { "description": "Gemini API key (Google AI Studio) for the Copilot, hunting and phishing explanations." },
+    "LLM_API_KEY": { "description": "Gemini API key (Google AI Studio). Shared with the Week13 codespace; leave it if it is already set." },
+    "SOC_LLM_API_KEY": { "description": "Optional: a Gemini key only for this project. Used instead of LLM_API_KEY when set." },
     "LLM_FALLBACK_API_KEY": { "description": "Optional: Groq API key, used when Gemini is rate-limited." }
   },
 
