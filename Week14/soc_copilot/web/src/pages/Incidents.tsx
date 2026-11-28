@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bot, ChevronDown, ChevronRight, ExternalLink, FileText, Search, ShieldCheck, Target, Wrench } from "lucide-react";
@@ -82,9 +82,7 @@ function Detail({ id }: { id: string }) {
             {run.isPending ? <Spinner /> : <Bot size={17} />}{run.isPending ? "Investigating…" : "Investigate with Copilot"}
           </button>
         </div>
-        {run.isPending && <div style={{ marginTop: 14 }}><Banner kind="info">
-          Collecting the alerts and the raw logins and emails, calling read-only tools, then writing and verifying the report.
-          This takes about 1-2 minutes.</Banner></div>}
+        {run.isPending && <LiveProgress id={id} />}
       </div>
 
       <div className="section-title" style={{ margin: "6px 0 0" }}><Target size={16} />Attack story, in kill-chain order</div>
@@ -128,6 +126,48 @@ function Detail({ id }: { id: string }) {
   );
 }
 
+// Real progress, not a fake bar: the agent audits every tool call as it happens, so we poll the audit log.
+type AuditRow = { time: string; action: string; incident?: string; tool?: string; args?: Record<string, unknown>;
+  refs_returned?: number; injection_hits?: string[] };
+const TOOL_TEXT: Record<string, string> = {
+  related_alerts: "Reading the incident's alerts", search_logs: "Searching raw events", user_info: "Looking up the user (HR)",
+  asset_info: "Looking up the asset (CMDB)", check_ioc: "Checking threat intel", mitre_lookup: "Checking MITRE ATT&CK",
+};
+function LiveProgress({ id }: { id: string }) {
+  const [started] = useState(() => Date.now() - 2000);
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const q = useQuery({ queryKey: ["audit-live", id], queryFn: () => api<AuditRow[]>("/audit?limit=80"), refetchInterval: 2000 });
+  const steps = (q.data ?? []).filter((r) => r.incident === id && new Date(r.time).getTime() >= started).reverse();
+  const describe = (r: AuditRow) => {
+    if (r.action === "investigation_started") return "Investigation started";
+    if (r.action === "report_verified") return "Report written and every cited event verified";
+    const a = r.args ?? {};
+    const detail = [a.user, a.ip, a.host, a.value, a.query, Array.isArray(a.sources) ? (a.sources as string[]).join(", ") : null]
+      .filter(Boolean).join(" · ");
+    return `${TOOL_TEXT[r.tool ?? ""] ?? r.tool}${detail ? `: ${detail}` : ""}${r.refs_returned ? ` (${r.refs_returned} events)` : ""}`;
+  };
+  return (
+    <div className="banner info" style={{ marginTop: 14, flexDirection: "column", gap: 8 }}>
+      <div className="row" style={{ justifyContent: "space-between", width: "100%" }}>
+        <b>Copilot is working… read-only tools, every claim will be verified</b>
+        <span className="mono">{Math.round((now - started) / 1000)} s</span>
+      </div>
+      {steps.length === 0 && <span className="small">Starting…</span>}
+      {steps.map((r, i) => (
+        <div key={i} className="row small fade" style={{ gap: 8 }}>
+          {r.action === "report_verified" ? <ShieldCheck size={15} color="#2E8B57" /> : <Search size={14} />}
+          <span>{describe(r)}</span>
+          {(r.injection_hits?.length ?? 0) > 0 &&
+            <span className="pill orange">🛡️ {r.injection_hits!.length} injection phrase(s) removed</span>}
+        </div>
+      ))}
+      {steps.length > 0 && steps[steps.length - 1].action !== "report_verified" &&
+        <span className="small muted">Writing and verifying the report comes last (about 20-40 s).</span>}
+    </div>
+  );
+}
+
 function InvestigationView({ inv, id }: { inv: Investigation; id: string }) {
   const [tab, setTab] = useState<"timeline" | "attack" | "actions" | "reports">("timeline");
   const [evidence, setEvidence] = useState<string | null>(null);
@@ -153,9 +193,9 @@ function InvestigationView({ inv, id }: { inv: Investigation; id: string }) {
         <Kpi value={removed} label="Unsupported claims removed" />
         <Kpi value={inj} label="Injection attempts blocked" tone={inj ? "red" : ""} />
       </div>
-      {inv.security_notes?.map((n, i) => (
-        <Banner key={i} kind="warn"><b>Prompt-injection attempt detected and ignored.</b> {n}</Banner>
-      ))}
+      {inv.security_notes?.map((n, i) => inj > 0
+        ? <Banner key={i} kind="warn"><b>Prompt-injection attempt detected and ignored.</b> {n}</Banner>
+        : <Banner key={i} kind="info"><b>Copilot note:</b> {n}</Banner>)}
       <div className="summary">{inv.summary}</div>
 
       <div>

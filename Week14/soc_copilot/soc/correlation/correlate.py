@@ -113,6 +113,37 @@ def build_graph(alerts: list[dict]) -> tuple[nx.Graph, set[str]]:
     return g, common
 
 
+COUNTRY = {"NG": "Nigeria", "US": "the US", "DE": "Germany", "RU": "Russia", "CN": "China", "GB": "the UK",
+           "AE": "the UAE", "PK": "Pakistan"}
+
+
+def human_title(members: list[dict], users: list[str], hosts: list[str], tactic_path: list[str]) -> str:
+    """A title an analyst reads at a glance, built from which rules fired (no LLM)."""
+    rules = {a["rule"] for a in members}
+    by = lambda r: [a for a in members if a["rule"] == r]
+    country = lambda r: next((COUNTRY.get(a.get("country"), a.get("country")) for a in by(r) if a.get("country")), None)
+    if "brute_force" in rules and ("brute_force_success" in rules or "new_privileged_user" in rules):
+        host = next((a.get("host") for a in members if a.get("host")), None) or (hosts[0] if hosts else "a server")
+        created = sorted({a.get("user") for a in by("new_privileged_user") if a.get("user")})
+        tail = f" → new admin account {created[0]}" if created else " → successful login"
+        return f"SSH brute force on {host}{tail}"
+    takeover = rules & {"login_no_mfa_abroad", "new_country", "impossible_travel"}
+    if takeover:
+        who = users[0] if users else "an account"
+        start = "Phishing → " if "Email failing SPF" in rules else ""
+        where = country("login_no_mfa_abroad") or country("new_country")
+        title = f"{start}takeover of {who}" + (f" from {where}" if where else "")
+        if rules & {"large_upload", "data_to_personal_email"}:
+            title += " → data exfiltration"
+        return title
+    if rules & {"data_to_personal_email", "unusual_share", "file_volume"} and users:
+        what = "data sent to personal email and uploaded" if {"data_to_personal_email", "large_upload"} <= rules \
+            else "unusual access to other teams' files"
+        return f"Possible insider data theft by {users[0]}: {what}"
+    who = ", ".join(users[:3]) or ", ".join(hosts[:2]) or "unknown entities"
+    return f"{' → '.join(t.replace('-', ' ') for t in tactic_path).capitalize()} involving {who}"
+
+
 def priority(members: list[dict]) -> tuple[int, str]:
     tactics = {a["tactic"] for a in members}
     p = max(a["score"] for a in members) + 5 * (len(tactics) - 1)
@@ -143,8 +174,8 @@ def make_incidents(alerts: list[dict]) -> tuple[list[dict], set[str]]:
             ",".join(sorted(comp)).encode()).hexdigest()[:6].upper()
         incidents.append({
             "incident_id": iid,
-            "title": f"{' → '.join(t.replace('-', ' ') for t in tactic_path)} involving "
-                     f"{', '.join(users[:3]) or ', '.join(hosts[:2]) or ', '.join(ips[:2])}",
+            "title": human_title(members, users, hosts, tactic_path),
+            "story": f"{' → '.join(t.replace('-', ' ') for t in tactic_path)}",
             "priority": plabel, "priority_score": prio,
             "start": start.isoformat(), "end": members[-1]["ts"].isoformat(),
             "users": users, "hosts": hosts, "ips": ips,

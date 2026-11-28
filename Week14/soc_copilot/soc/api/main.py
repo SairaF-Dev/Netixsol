@@ -84,6 +84,17 @@ def stats(minutes: int = Query(60, le=1440)):
             "open_incidents": c.count(index="payrah-incidents", body={"query": {"term": {"status": "open"}}})["count"]}
 
 
+@app.get("/stats/history", dependencies=[Depends(require_key)])
+def stats_history(interval: str = Query("3h", pattern="^(1h|3h|6h|1d)$")):
+    """Events per time bucket by EVENT time (the replayed week), shown when no live stream is running."""
+    body = {"size": 0, "aggs": {"t": {"date_histogram": {"field": "@timestamp", "fixed_interval": interval,
+                                                         "time_zone": "+05:00"},
+                                      "aggs": {"src": {"terms": {"field": "event.dataset", "size": 4}}}}}}
+    r = tools.os_client().search(index="payrah-logins,payrah-logs,payrah-flows,payrah-emails", body=body)
+    return [{"time": b["key_as_string"], **{s["key"].split(".")[-1]: s["doc_count"] for s in b["src"]["buckets"]}}
+            for b in r["aggregations"]["t"]["buckets"]]
+
+
 @app.get("/summary", dependencies=[Depends(require_key)])
 def summary():
     """Numbers for the app's overview: the alert funnel and what needs a human."""
