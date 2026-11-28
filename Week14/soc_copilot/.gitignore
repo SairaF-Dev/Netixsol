@@ -25,3 +25,4 @@ models/*
 Thumbs.db
 .vscode/
 logs/
+*.egg-info/
