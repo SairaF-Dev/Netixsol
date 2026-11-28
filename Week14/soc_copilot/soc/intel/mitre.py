@@ -70,10 +70,24 @@ def lookup(technique_id: str) -> dict | None:
     return next((t for t in techs if t["id"].upper() == technique_id.upper().strip()), None)
 
 
+@lru_cache(1)
+def _tfidf():
+    """Fallback retriever when sentence-transformers (torch) is not installed, e.g. the slim image."""
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    _, techs = _index()
+    vec = TfidfVectorizer(stop_words="english", sublinear_tf=True)
+    m = vec.fit_transform([f"{t['name']} {t['name']} {t['description'][:700]}" for t in techs])
+    return vec, m
+
+
 def search(text: str, k: int = 8) -> list[dict]:
     emb, techs = _index()
-    q = _embedder().encode([text], normalize_embeddings=True)[0]
-    sims = emb @ q
+    try:
+        q = _embedder().encode([text], normalize_embeddings=True)[0]
+        sims = emb @ q
+    except ImportError:
+        vec, m = _tfidf()
+        sims = (m @ vec.transform([text]).T).toarray().ravel()
     idx = np.argsort(-sims)[:k]
     return [{**techs[i], "similarity": round(float(sims[i]), 3)} for i in idx]
 

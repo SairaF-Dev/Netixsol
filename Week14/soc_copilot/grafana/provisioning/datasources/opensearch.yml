@@ -1,0 +1,28 @@
+# OpenSearch through Grafana's built-in Elasticsearch datasource (OpenSearch reports itself as
+# Elasticsearch 7.10 thanks to compatibility.override_main_response_version in docker-compose.yml).
+apiVersion: 1
+datasources:
+  - name: PayRah events
+    uid: payrah-events
+    type: elasticsearch
+    access: proxy
+    url: http://opensearch:9200
+    jsonData: {index: "payrah-logins,payrah-logs,payrah-flows,payrah-emails", timeField: "@timestamp", maxConcurrentShardRequests: 5}
+  - name: PayRah ingest (live)
+    uid: payrah-ingest
+    type: elasticsearch
+    access: proxy
+    url: http://opensearch:9200
+    jsonData: {index: "payrah-logins,payrah-logs,payrah-flows,payrah-emails", timeField: "event.ingested"}
+  - name: PayRah alerts
+    uid: payrah-alerts
+    type: elasticsearch
+    access: proxy
+    url: http://opensearch:9200
+    jsonData: {index: "payrah-alerts", timeField: "@timestamp"}
+  - name: PayRah drift
+    uid: payrah-drift
+    type: elasticsearch
+    access: proxy
+    url: http://opensearch:9200
+    jsonData: {index: "payrah-drift", timeField: "@timestamp"}

@@ -81,8 +81,18 @@ def train_text(feedback_weight: float = 10.0) -> TextModel:
     return m
 
 
+_TEXT: tuple[float, TextModel] | None = None
+
+
 def load_text() -> TextModel:
-    return joblib.load(MODEL_PATH) if MODEL_PATH.exists() else train_text()
+    """Cached per process; reloaded automatically when the file changes (after a feedback retrain)."""
+    global _TEXT
+    if not MODEL_PATH.exists():
+        return train_text()
+    mtime = MODEL_PATH.stat().st_mtime
+    if _TEXT is None or _TEXT[0] != mtime:
+        _TEXT = (mtime, joblib.load(MODEL_PATH))
+    return _TEXT[1]
 
 
 # ---------------- headers / urls ----------------
@@ -135,8 +145,8 @@ Reply with ONLY a JSON object: {"label": "phishing" | "legitimate", "confidence"
 "reasons": ["short reason", ...]}"""
 
 
-def llm_zero_shot(text: str) -> dict:
-    out = llm.ask_json(ZS_SYSTEM, f"<email>\n{text[:2500]}\n</email>", max_tokens=300)
+def llm_zero_shot(text: str, model: str | None = None) -> dict:
+    out = llm.ask_json(ZS_SYSTEM, f"<email>\n{text[:2500]}\n</email>", max_tokens=300, model=model)
     p = float(out.get("confidence", 0.5))
     is_ph = str(out.get("label", "")).lower().startswith("phish")
     return {"label": int(is_ph), "p_phishing": p if is_ph else 1 - p, "reasons": out.get("reasons", [])}

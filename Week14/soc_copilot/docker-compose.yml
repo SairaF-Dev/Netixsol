@@ -1,5 +1,22 @@
-# Day 1 stack: Redpanda (Kafka API) + OpenSearch. Day 5 adds grafana, api and app.
-# Memory budget for a 16GB laptop: redpanda ~1GB, opensearch heap 1GB (~1.8GB total).
+# PayRah SOC Copilot: full stack.
+#   docker compose up -d                      redpanda, opensearch, grafana, api, app
+#   docker compose --profile replay run --rm replay     simulate + stream + detect + correlate
+# Memory budget for a 16 GB laptop: redpanda ~1 GB, opensearch heap 1 GB, the rest < 1.5 GB.
+x-app: &app
+  build: .
+  image: payrah-soc-copilot:latest
+  env_file: [{path: .env, required: false}]
+  environment:
+    KAFKA_BOOTSTRAP: redpanda:9092
+    OPENSEARCH_URL: http://opensearch:9200
+    API_URL: http://api:8014
+  volumes:
+    - ./data:/app/data
+    - ./reports:/app/reports
+    - ./eval/data:/app/eval/data:ro
+  depends_on:
+    opensearch: {condition: service_healthy}
+
 services:
   redpanda:
     image: redpandadata/redpanda:v24.2.7
@@ -26,18 +43,75 @@ services:
     environment:
       - discovery.type=single-node
       - OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g
-      - DISABLE_SECURITY_PLUGIN=true          # local dev only; never expose this port publicly
+      - DISABLE_SECURITY_PLUGIN=true          # local/demo only; the port is not published beyond localhost
       - DISABLE_INSTALL_DEMO_CONFIG=true
+      - compatibility.override_main_response_version=true   # lets Grafana's Elasticsearch datasource connect
     ulimits:
       memlock: { soft: -1, hard: -1 }
     ports:
-      - "9200:9200"
+      - "127.0.0.1:9200:9200"
     volumes:
       - osdata:/usr/share/opensearch/data
     healthcheck:
-      test: ["CMD-SHELL", "curl -s localhost:9200/_cluster/health | grep -vq red"]
+      test: ["CMD-SHELL", "curl -s localhost:9200/_cluster/health | grep -Eq '\"status\":\"(green|yellow)\"'"]
       interval: 10s
       retries: 20
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: soc-grafana
+    environment:
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-change-me}
+      - GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/var/lib/grafana/dashboards/payrah-soc.json
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      opensearch: {condition: service_healthy}
+
+  api:
+    <<: *app
+    container_name: soc-api
+    command: ["uvicorn", "soc.api.main:app", "--host", "0.0.0.0", "--port", "8014"]
+    ports:
+      - "8014:8014"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf localhost:8014/health || exit 1"]
+      interval: 15s
+      retries: 10
+
+  app:
+    <<: *app
+    container_name: soc-app
+    command: ["streamlit", "run", "app/analyst_app.py", "--server.port", "8501", "--server.address", "0.0.0.0",
+              "--server.headless", "true"]
+    ports:
+      - "8501:8501"
+    depends_on:
+      api: {condition: service_started}
+
+  # long-running consumer for a live demo stream. Only one consumer may feed payrah-* at a time,
+  # so it lives in its own profile (the replay profile runs its own, then exits).
+  consumer:
+    <<: *app
+    profiles: ["live"]
+    container_name: soc-consumer
+    command: ["python", "-m", "soc.pipeline.consumer", "--group", "live"]
+    depends_on:
+      opensearch: {condition: service_healthy}
+      redpanda: {condition: service_healthy}
+
+  replay:
+    <<: *app
+    profiles: ["replay"]
+    command: ["python", "scripts/rebuild.py"]
+    depends_on:
+      opensearch: {condition: service_healthy}
+      redpanda: {condition: service_healthy}
 
 volumes:
   osdata:

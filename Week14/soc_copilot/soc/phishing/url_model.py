@@ -63,7 +63,9 @@ def lexical(url: str) -> dict:
         "n_slash": url.count("/"), "has_at": int("@" in url), "is_https": int(p.scheme == "https"),
         "ip_host": int(bool(re.fullmatch(r"[\d.]+", host))), "n_subdomains": len([x for x in sub.split(".") if x]),
         "susp_words": sum(w in low for w in SUSPICIOUS_WORDS), "risky_tld": int(ext.suffix in RISKY_TLDS),
-        "brand_not_domain": int(any(b in low for b in BRANDS) and not any(b == ext.domain.lower() for b in BRANDS)),
+        # a brand in the HOST that is not the registered domain (paypal.evil.top); a brand only in
+        # the path (github.com/payrah/api) is normal
+        "brand_not_domain": int(any(b in host.lower() for b in BRANDS) and not any(b == ext.domain.lower() for b in BRANDS)),
         "shortener": int(host in SHORTENERS), "host_entropy": entropy(host), "has_port": int(p.port is not None),
         "double_slash_path": int("//" in p.path), "punycode": int("xn--" in host),
     }
@@ -75,8 +77,9 @@ def explain_url(url: str) -> list[str]:
     ext = _EXTRACT(urlparse(url if "://" in url else "http://" + url).hostname or "")
     flags = []
     if f["brand_not_domain"]:
-        brand = next(b for b in BRANDS if b in url.lower())
-        flags.append(f"mentions '{brand}' but the real website is '{ext.registered_domain}'")
+        host = (urlparse(url if "://" in url else "http://" + url).hostname or "").lower()
+        brand = next(b for b in BRANDS if b in host)
+        flags.append(f"mentions '{brand}' but the real website is '{ext.top_domain_under_public_suffix}'")
     if f["risky_tld"]:
         flags.append(f"uses the '.{ext.suffix}' ending, popular with throw-away scam sites")
     if f["ip_host"]:
@@ -138,12 +141,22 @@ def main():
 
 
 def registered_domain(url: str) -> str:
-    return _EXTRACT(urlparse(url if "://" in url else "http://" + url).hostname or "").registered_domain.lower()
+    return _EXTRACT(urlparse(url if "://" in url else "http://" + url).hostname or "").top_domain_under_public_suffix.lower()
+
+
+_BUNDLE = None
+
+
+def _bundle():
+    global _BUNDLE
+    if _BUNDLE is None:                      # load once per process, not once per URL
+        _BUNDLE = joblib.load(config.MODELS / "url_model.joblib")
+    return _BUNDLE
 
 
 def score_urls(urls: list[str], bundle=None) -> np.ndarray:
     """P(phishing) per URL: char n-gram model (best on the test set), capped for known-good domains."""
-    bundle = bundle or joblib.load(config.MODELS / "url_model.joblib")
+    bundle = bundle or _bundle()
     if not len(urls):
         return np.zeros(0)
     p = bundle["char"].predict_proba(list(urls))[:, 1]

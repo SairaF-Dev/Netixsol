@@ -64,7 +64,7 @@ def extract_regex(text: str) -> dict[str, list[str]]:
     out["hash"] = [h.lower() for h in HASH_RE.findall(t)]
     urls = [u.rstrip(".,;") for u in URL_RE.findall(t)]
     urls += [m for m in re.findall(r"(?<![/\w.])(?:bit\.ly|tinyurl\.com|t\.co|is\.gd|cutt\.ly)/\w+", t)]
-    out["url"] = [u for u in urls if _EXTRACT(re.sub(r"^https?://", "", u).split("/")[0].split(":")[0]).registered_domain
+    out["url"] = [u for u in urls if _EXTRACT(re.sub(r"^https?://", "", u).split("/")[0].split(":")[0]).top_domain_under_public_suffix
                   not in BENIGN - {"bit.ly", "telegram.org"} or "/" in re.sub(r"^https?://", "", u)]
     for m in IP_RE.finditer(t):
         ip = m.group(1)
@@ -82,7 +82,7 @@ def extract_regex(text: str) -> dict[str, list[str]]:
         d = d.lower()
         if not _valid_domain(d) or re.fullmatch(r"[\d.]+", d):
             continue
-        reg = _EXTRACT(d).registered_domain
+        reg = _EXTRACT(d).top_domain_under_public_suffix
         if reg in BENIGN or d in BENIGN:
             continue
         if d in email_domains and not any(d == h for h in url_hosts):

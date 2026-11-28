@@ -17,7 +17,12 @@ from soc import config
 from soc.phishing import data
 from soc.phishing import email_model as em
 
-LLM_SAMPLE = 300
+# LLM zero-shot runs on a free tier (about 10 requests/min), so it is scored on a stratified 100-email
+# sample of the public test set (plus all 40 UrduLish); TF-IDF and DistilBERT are ALSO scored on that
+# same sample, so the three are compared on identical emails. Answers are cached.
+LLM_SAMPLE = 100
+ZS_MODEL = None              # = the primary model in .env (LLM_MODEL)
+ZS_THREADS = 2
 
 
 def m(y, p, thr=0.5) -> dict:
@@ -32,9 +37,17 @@ def m(y, p, thr=0.5) -> dict:
     return out
 
 
-def llm_batch(texts: list[str]) -> list[dict]:
-    with ThreadPoolExecutor(8) as ex:
-        return list(ex.map(em.llm_zero_shot, texts))
+def _zs(text: str) -> dict | None:
+    try:
+        return em.llm_zero_shot(text, ZS_MODEL)
+    except Exception as e:                    # quota / outage: count it, do not crash the comparison
+        print(f"  zero-shot failed: {type(e).__name__}")
+        return None
+
+
+def llm_batch(texts: list[str]) -> list[dict | None]:
+    with ThreadPoolExecutor(ZS_THREADS) as ex:
+        return list(ex.map(_zs, texts))
 
 
 def main():
@@ -62,12 +75,15 @@ def main():
     t0 = time.time()
     z_s = llm_batch(sample.text.tolist())
     z_u = llm_batch(u.text.tolist())
-    res["llm_zero_shot"] = {"model": em.llm.MODEL,
-                            "public_test_llm_sample": m(sample.label, [z["p_phishing"] for z in z_s]),
-                            "urdulish": m(u.label, [z["p_phishing"] for z in z_u]),
+    ok_s = [i for i, z in enumerate(z_s) if z]
+    ok_u = [i for i, z in enumerate(z_u) if z]
+    res["llm_zero_shot"] = {"model": ZS_MODEL or em.llm.MODEL,
+                            "answered": f"{len(ok_s)}/{len(z_s)} public, {len(ok_u)}/{len(z_u)} urdulish",
+                            "public_test_llm_sample": m(sample.label.values[ok_s], [z_s[i]["p_phishing"] for i in ok_s]),
+                            "urdulish": m(u.label.values[ok_u], [z_u[i]["p_phishing"] for i in ok_u]),
                             "seconds_for_340_emails_8_threads_cached_or_not": round(time.time() - t0)}
     per_u = u[["id", "label"]].assign(tfidf=tm.predict_proba(u.text).round(2),
-                                      llm=[round(z["p_phishing"], 2) for z in z_u])
+                                      llm=[round(z["p_phishing"], 2) if z else None for z in z_u])
     if dpath.exists():
         per_u["distilbert"] = du.p.round(2).values
     res["urdulish_per_email"] = per_u.to_dict("records")

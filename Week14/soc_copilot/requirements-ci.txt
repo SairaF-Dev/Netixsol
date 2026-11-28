@@ -1,0 +1,31 @@
+# Light requirements for CI and the runtime image: pipeline, detection rules, correlation,
+# Copilot API/app. No torch / transformers (DistilBERT and the autoencoder are offline training).
+confluent-kafka>=2.5
+opensearch-py>=2.6
+drain3>=0.9.11
+faker>=26
+geoip2>=4.8
+python-dotenv>=1.0
+pyyaml>=6
+pandas>=2.2
+numpy>=1.26,<2.3
+pyarrow>=16
+matplotlib>=3.8
+scikit-learn>=1.5
+lightgbm>=4.5
+joblib>=1.4
+pySigma>=0.11
+pysigma-backend-opensearch>=1.0
+networkx>=3.3
+tldextract>=5.1
+openai>=1.50
+langgraph>=0.2
+langchain-openai>=0.2
+python-docx>=1.1
+fpdf2>=2.7
+fastapi>=0.115
+uvicorn[standard]>=0.30
+streamlit>=1.38
+httpx>=0.27
+pytest>=8
+ruff>=0.6

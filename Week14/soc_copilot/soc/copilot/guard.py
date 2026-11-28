@@ -42,8 +42,8 @@ _INJ = re.compile("|".join(f"(?:{p})" for p in INJECTION_PATTERNS), re.I | re.M)
 
 PII = [
     (re.compile(r"\b\d{5}-\d{7}-\d\b"), "[CNIC]"),
+    (re.compile(r"\bPK\d{2}\s?[A-Z]{4}(?:\s?\d{4}){4}\b"), "[IBAN]"),      # before cards: an IBAN holds digits too
     (re.compile(r"\b(?:\d[ -]?){13,19}\b"), "[CARD/ACCOUNT]"),
-    (re.compile(r"\bPK\d{2}\s?[A-Z]{4}(?:\s?\d{4}){4}\b"), "[IBAN]"),
     (re.compile(r"(?<!\w)(?:\+92|0)3\d{2}[ -]?\d{7}\b"), "[PHONE]"),
     (re.compile(r"(?i)\b(password|passwd|pwd|otp|pin|api[_-]?key|secret|token)\b\s*[:=]\s*\S+"), r"\1=[REDACTED]"),
     (re.compile(r"sk-[A-Za-z0-9-]{16,}"), "[API-KEY]"),

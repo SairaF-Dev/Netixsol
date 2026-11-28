@@ -1,0 +1,84 @@
+# CI for Week14/soc_copilot (AI SOC Copilot):
+#   1. lint + unit tests (no services)
+#   2. integration: Redpanda + OpenSearch via docker compose, replay the simulated week through the
+#      real pipeline, run detection + correlation, and assert each of the 3 attacks = 1 incident
+#   3. build the runtime Docker image
+name: SOC Copilot CI
+
+on:
+  push:
+    paths:
+      - "Week14/soc_copilot/**"
+      - ".github/workflows/week14-soc-copilot-ci.yml"
+  pull_request:
+    paths:
+      - "Week14/soc_copilot/**"
+      - ".github/workflows/week14-soc-copilot-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: soc-copilot-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: Week14/soc_copilot
+
+env:
+  PYTHONIOENCODING: utf-8
+
+jobs:
+  unit:
+    name: Lint + unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: Week14/soc_copilot/requirements-ci.txt
+      - run: pip install -r requirements-ci.txt -e .
+      - name: Lint (syntax errors and undefined names only)
+        run: ruff check --select E9,F63,F7,F82 soc eval app scripts tests
+      - name: Unit tests
+        run: pytest -q tests/test_units.py
+
+  integration:
+    name: Pipeline -> detection -> incidents
+    runs-on: ubuntu-latest
+    needs: unit
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: Week14/soc_copilot/requirements-ci.txt
+      - run: pip install -r requirements-ci.txt -e .
+      - name: Start Redpanda + OpenSearch
+        run: |
+          docker compose up -d redpanda opensearch
+          for i in $(seq 1 60); do curl -sf localhost:9200/_cluster/health && break; sleep 5; done
+      - name: Simulate, stream, detect, correlate
+        run: python scripts/rebuild.py
+      - name: Scenario + playbook tests (each attack = exactly 1 incident)
+        run: pytest -q tests/test_scenarios.py tests/test_playbooks.py
+      - name: Compose logs on failure
+        if: failure()
+        run: docker compose logs --tail 100
+
+  image:
+    name: Docker image
+    runs-on: ubuntu-latest
+    needs: unit
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t payrah-soc-copilot:ci .
+      - run: docker run --rm payrah-soc-copilot:ci python -c "import soc.api.main, soc.copilot.agent; print('ok')"
