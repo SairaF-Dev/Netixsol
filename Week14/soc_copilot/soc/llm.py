@@ -1,4 +1,11 @@
-"""Small LLM client for OpenRouter (OpenAI-compatible API), with an on-disk cache.
+"""Small LLM client for any OpenAI-compatible API (Google Gemini, Groq, OpenRouter, ...),
+with an on-disk cache and an optional fallback provider.
+
+.env:
+    LLM_BASE_URL / LLM_API_KEY / LLM_MODEL                    primary provider
+    LLM_FALLBACK_BASE_URL / LLM_FALLBACK_API_KEY / LLM_FALLBACK_MODEL   used when the primary
+                                                              is out of quota (402/429) or down
+OPENROUTER_API_KEY is still accepted as LLM_API_KEY for backwards compatibility.
 
 * Every call is cached by (model, messages, params) in SQLite, so evaluations are
   reproducible and re-running a notebook costs nothing.
@@ -20,20 +27,38 @@ from openai import OpenAI
 from soc import config
 
 MODEL = os.getenv("LLM_MODEL", "google/gemini-2.5-flash")
+FALLBACK_MODEL = os.getenv("LLM_FALLBACK_MODEL")
 _CACHE = config.PROCESSED / "llm_cache.sqlite"
 _lock = threading.Lock()
-_client: OpenAI | None = None
+_clients: dict[str, OpenAI] = {}
 
 
-def client() -> OpenAI:
-    global _client
-    if _client is None:
-        key = os.getenv("OPENROUTER_API_KEY")
-        if not key:
-            raise RuntimeError("OPENROUTER_API_KEY is not set (copy .env.example to .env)")
-        _client = OpenAI(base_url=os.getenv("LLM_BASE_URL", "https://openrouter.ai/api/v1"), api_key=key,
-                         timeout=90, max_retries=3)
-    return _client
+def provider(which: str = "primary") -> dict:
+    """base_url / api_key / model of the primary or fallback provider (also used by LangChain)."""
+    if which == "fallback":
+        return {"base_url": os.getenv("LLM_FALLBACK_BASE_URL"), "api_key": os.getenv("LLM_FALLBACK_API_KEY"),
+                "model": FALLBACK_MODEL}
+    return {"base_url": os.getenv("LLM_BASE_URL", "https://openrouter.ai/api/v1"),
+            "api_key": os.getenv("LLM_API_KEY") or os.getenv("OPENROUTER_API_KEY"), "model": MODEL}
+
+
+def has_fallback() -> bool:
+    p = provider("fallback")
+    return bool(p["base_url"] and p["api_key"] and p["model"])
+
+
+def client(which: str = "primary") -> OpenAI:
+    if which not in _clients:
+        p = provider(which)
+        if not p["api_key"]:
+            raise RuntimeError(f"no API key for the {which} LLM provider (see .env.example)")
+        _clients[which] = OpenAI(base_url=p["base_url"], api_key=p["api_key"], timeout=90, max_retries=2)
+    return _clients[which]
+
+
+def cache_model_name(model: str) -> str:
+    """Same model via another gateway shares the cache: 'google/gemini-2.5-flash' == 'gemini-2.5-flash'."""
+    return model.split("/")[-1]
 
 
 def _db():
@@ -45,23 +70,36 @@ def _db():
 def chat(messages: list[dict], model: str | None = None, temperature: float = 0.0,
          max_tokens: int = 800, use_cache: bool = True) -> str:
     model = model or MODEL
-    key = hashlib.sha256(json.dumps([model, messages, temperature, max_tokens], sort_keys=True).encode()).hexdigest()
+    h = lambda name: hashlib.sha256(json.dumps([name, messages, temperature, max_tokens],
+                                               sort_keys=True).encode()).hexdigest()
+    key = h(cache_model_name(model))
     if use_cache:
+        # also look under the full gateway name (entries written before names were normalised)
+        legacy = [h(n) for n in {model, f"google/{cache_model_name(model)}"} if n != cache_model_name(model)]
         with _lock, _db() as con:
-            row = con.execute("SELECT v FROM cache WHERE k = ?", (key,)).fetchone()
-        if row:
-            return row[0]
-    for attempt in range(4):
-        try:
-            r = client().chat.completions.create(model=model, messages=messages, temperature=temperature,
-                                                 max_tokens=max_tokens)
-            text = r.choices[0].message.content or ""
+            for k in [key, *legacy]:
+                row = con.execute("SELECT v FROM cache WHERE k = ?", (k,)).fetchone()
+                if row:
+                    return row[0]
+    routes = [("primary", model)] + ([("fallback", FALLBACK_MODEL)] if has_fallback() else [])
+    text, last_err = None, None
+    for which, m in routes:
+        for attempt in range(3):
+            try:
+                r = client(which).chat.completions.create(model=m, messages=messages, temperature=temperature,
+                                                          max_tokens=max_tokens)
+                text = r.choices[0].message.content or ""
+                break
+            except Exception as e:
+                last_err = e
+                code = getattr(e, "status_code", None)
+                if code in (401, 402, 403):          # no credit / bad key: retrying will not help
+                    break
+                time.sleep(2 ** attempt * 2)         # 429 / 5xx / network: back off and retry
+        if text is not None:
             break
-        except Exception as e:                       # rate limit / transient upstream error
-            if attempt == 3:
-                raise
-            time.sleep(2 ** attempt * 2)
-            last = e  # noqa: F841
+    if text is None:
+        raise last_err
     with _lock, _db() as con:
         con.execute("INSERT OR REPLACE INTO cache VALUES (?, ?, ?)", (key, text, time.time()))
     return text
