@@ -59,10 +59,14 @@ class TextModel:
 
     def top_terms(self, text: str, k: int = 5) -> list[str]:
         """Words/char-grams in this email that pushed the score towards phishing."""
-        x = self._x([text])
-        contrib = x.multiply(self.lr.coef_[0]).toarray()[0]
-        names = np.r_[self.word.get_feature_names_out(), self.char.get_feature_names_out()]
-        idx = np.argsort(contrib)[::-1][:k * 3]
+        x = self._x([text]).tocsr()
+        if getattr(self, "_names", None) is None:          # 300k names: build once, not per email
+            self._names = np.r_[self.word.get_feature_names_out(), self.char.get_feature_names_out()]
+        names = self._names
+        # only the non-zero features of this email can contribute (sparse, fast)
+        cols, vals = x.indices, x.data * self.lr.coef_[0][x.indices]
+        contrib = np.zeros(len(names)); contrib[cols] = vals
+        idx = cols[np.argsort(vals)[::-1][:k * 3]]
         out = []
         for i in idx:
             t = names[i].strip()
@@ -97,9 +101,10 @@ def load_text() -> TextModel:
 
 # ---------------- headers / urls ----------------
 def header_flags(e: dict) -> dict:
-    sender = e.get("sender", "")
+    s = lambda v: v if isinstance(v, str) else ""          # missing values arrive as None or NaN
+    sender = s(e.get("sender"))
     dom = sender.split("@")[-1].lower()
-    reply = (e.get("reply_to") or "").split("@")[-1].lower()
+    reply = s(e.get("reply_to")).split("@")[-1].lower()
     return {
         "spf_fail": e.get("spf") in ("fail", "softfail"),
         "dkim_fail": e.get("dkim") in ("fail",),
@@ -128,6 +133,12 @@ def score_email(e: dict, text_model: TextModel | None = None) -> dict:
     flags = header_flags(e)
     signals = {"text": p_text, "url": p_url, **{k: HEADER_WEIGHTS[k] for k, v in flags.items() if v}}
     score = 1 - np.prod([1 - min(s, 0.999) for s in signals.values()])
+    # Text alone is not trusted to flag mail: genuine vendor notices ("Security alert: new sign-in")
+    # read exactly like phishing (269 false positives in the simulated mailbox). Without a second
+    # signal (suspicious URL, blocklist, or a header flag) the score is capped below the threshold.
+    corroborated = p_url >= 0.5 or any(flags.values())
+    if not corroborated:
+        score = min(score, 0.6)
     return {"score": round(float(score), 4), "verdict": "phishing" if score >= 0.7 else "legitimate",
             "signals": {k: round(float(v), 3) for k, v in signals.items()}, "header_flags": flags,
             "urls": urls, "blocked_urls": blocked,
