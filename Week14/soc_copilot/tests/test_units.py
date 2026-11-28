@@ -47,8 +47,8 @@ def test_no_false_injection(text):
 
 def test_pii_redacted():
     out = guard.redact("CNIC 35202-1234567-1, card 4111 1111 1111 1111, IBAN PK36 MEZN 0000 1234 5678 9012, "
-                       "otp: 123456, call 0300 1234567, key sk-or-v1-abcdefabcdefabcdef1234")
-    for secret in ("35202-1234567-1", "4111 1111", "MEZN", "123456", "1234567", "abcdefabcdef"):
+                       "otp: 123456, call 0300 1234567, key sk-test-FAKEFAKEFAKEFAKE0000")
+    for secret in ("35202-1234567-1", "4111 1111", "MEZN", "123456", "1234567", "FAKEFAKEFAKE"):
         assert secret not in out
 
 
