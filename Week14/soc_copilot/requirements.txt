@@ -39,3 +39,9 @@ langgraph>=0.2
 langchain-openai>=0.2
 python-docx>=1.1
 fpdf2>=2.7             # PDF export of incident reports
+
+# Day 5: API, analyst app
+fastapi>=0.115
+uvicorn[standard]>=0.30
+streamlit>=1.38
+httpx>=0.27
