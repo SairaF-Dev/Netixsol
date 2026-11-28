@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/api.ts","./src/main.tsx","./src/ui.tsx","./src/pages/audit.tsx","./src/pages/hunting.tsx","./src/pages/incidents.tsx","./src/pages/live.tsx","./src/pages/overview.tsx","./src/pages/phishing.tsx","./src/pages/playbooks.tsx","./src/pages/shared.tsx"],"version":"5.9.3"}

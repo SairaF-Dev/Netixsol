@@ -26,3 +26,7 @@ Thumbs.db
 .vscode/
 logs/
 *.egg-info/
+
+# React app (web/): dependencies and build output
+web/node_modules/
+web/dist/

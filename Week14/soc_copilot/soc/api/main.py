@@ -217,3 +217,17 @@ def audit(limit: int = Query(100, le=1000)):
         return []
     lines = guard.AUDIT.read_text(encoding="utf-8").splitlines()[-limit:]
     return [json.loads(l) for l in reversed(lines)]
+
+
+# ---------------------------------------------------------------- React analyst app (web/)
+# `npm run build` in web/ writes web/dist; FastAPI serves it at "/" on the same port as the API.
+# The app uses hash routes (/#/incidents), so its pages never collide with the API's paths.
+_WEB = config.ROOT / "web" / "dist"
+if _WEB.exists():
+    from fastapi.staticfiles import StaticFiles
+
+    app.mount("/assets", StaticFiles(directory=_WEB / "assets"), name="web-assets")
+
+    @app.get("/", include_in_schema=False)
+    def web_index():
+        return FileResponse(_WEB / "index.html")

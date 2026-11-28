@@ -12,3 +12,5 @@ notebooks
 docs
 models/distilbert_phish
 models/anomaly_*
+web/node_modules
+web/dist
