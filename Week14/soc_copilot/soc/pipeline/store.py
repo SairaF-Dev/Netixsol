@@ -6,7 +6,7 @@ from opensearchpy import OpenSearch, helpers
 from soc import config
 
 TEMPLATE = {
-    "index_patterns": ["payrah-*"],
+    "index_patterns": ["payrah-*", "loadtest-*"],
     "template": {
         "settings": {"number_of_shards": 1, "number_of_replicas": 0, "refresh_interval": "2s"},
         "mappings": {

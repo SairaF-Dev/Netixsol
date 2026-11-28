@@ -48,13 +48,25 @@ REGEX_PARSERS: dict[str, re.Pattern] = {
 
 def make_miner() -> TemplateMiner:
     cfg = TemplateMinerConfig()
-    cfg.drain_sim_th = 0.5
-    cfg.drain_depth = 4
+    # 0.5 merged "Failed password" with "Accepted publickey" (they differ in 2 of ~10 tokens);
+    # a stricter threshold keeps failure and success apart, which matters for security.
+    cfg.drain_sim_th = 0.7
+    cfg.drain_depth = 5   # tree routes on the first 2 tokens, so "Failed" and "Accepted" never share a leaf
+    # order matters: the broad masks run first, so later ones do not cut them into pieces
     cfg.masking_instructions = [
+        MaskingInstruction(r"(?<=COMMAND=).+$", "CMD"),        # a command line is one variable
+        MaskingInstruction(r"(?<=CMD \().+(?=\)$)", "CMD"),
+        MaskingInstruction(r"(?<=Started )\S+(?=\.$)", "SERVICE"),
         MaskingInstruction(rf"{IP}", "IP"),
         MaskingInstruction(r"(?<=\w)\[\d+\]", "PID"),
-        MaskingInstruction(r"(?<==)[0-9a-f]{8,}\b", "HEX"),
-        MaskingInstruction(r"(?<![\w/])\d+(?![\w/])", "NUM"),
+        MaskingInstruction(r"(?<==)(?!<)[^\s,;'\"]+", "VAL"),     # key=value -> key=<VAL>
+        MaskingInstruction(r"(?<=for invalid user )\S+", "USER"),
+        MaskingInstruction(r"(?<=for )\S+(?= from)", "USER"),
+        MaskingInstruction(r"(?<=from user )\S+", "USER"),
+        MaskingInstruction(r"(?<=^sudo: )\S+", "USER"),
+        MaskingInstruction(r"'[^']+'", "QUOTED"),
+        MaskingInstruction(r'"[A-Z]+ \S+ HTTP/[\d.]+"', "REQUEST"),
+        MaskingInstruction(r"(?<![\w/<])\d+(?![\w/>])", "NUM"),
     ]
     cfg.profiling_enabled = False
     return TemplateMiner(config=cfg)

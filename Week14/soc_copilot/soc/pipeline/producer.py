@@ -65,7 +65,7 @@ def parse_ts(ts: str) -> float:
     return datetime.fromisoformat(ts.replace("Z", "+00:00")).timestamp()
 
 
-def run(sources: list[str], speed: float, day: str | None, limit: int | None) -> dict:
+def run(sources: list[str], speed: float, day: str | None, limit: int | None, rate: float = 0) -> dict:
     ensure_topics()
     p = Producer({"bootstrap.servers": config.KAFKA_BOOTSTRAP, "linger.ms": 20,
                   "batch.num.messages": 10000, "compression.type": "lz4",
@@ -74,7 +74,12 @@ def run(sources: list[str], speed: float, day: str | None, limit: int | None) ->
     first_ev_t = wall0 = None
     t0 = time.perf_counter()
     for ts, source, ev in merged(sources, day):
-        if speed > 0:
+        if rate > 0:                      # fixed events/sec (load test)
+            wait = sent / rate - (time.perf_counter() - t0)
+            if wait > 0:
+                p.poll(0)
+                time.sleep(wait)
+        elif speed > 0:
             ev_t = parse_ts(ts)
             if first_ev_t is None:
                 first_ev_t, wall0 = ev_t, time.perf_counter()
@@ -105,9 +110,10 @@ def main():
     ap.add_argument("--speed", type=float, default=0, help="0 = as fast as possible")
     ap.add_argument("--day", default=None, help="YYYY-MM-DD: replay only this day")
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--rate", type=float, default=0, help="fixed events/sec, overrides --speed")
     a = ap.parse_args()
     sources = list(config.SOURCES) if a.sources == "all" else a.sources.split(",")
-    print(json.dumps(run(sources, a.speed, a.day, a.limit)))
+    print(json.dumps(run(sources, a.speed, a.day, a.limit, a.rate)))
 
 
 if __name__ == "__main__":

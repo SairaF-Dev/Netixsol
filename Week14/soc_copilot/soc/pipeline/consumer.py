@@ -23,9 +23,10 @@ from soc.pipeline.ecs import Normalizer
 TOPIC_TO_SOURCE = {t: s for s, t in config.TOPICS.items()}
 
 
-def run(reset: bool, idle_exit: float | None, batch_size: int, group: str) -> dict:
+def run(reset: bool, idle_exit: float | None, batch_size: int, group: str, prefix: str = "payrah",
+        max_wait_ms: float = 1000) -> dict:
     os_client = store.client()
-    store.setup(os_client, reset=reset)
+    store.setup(os_client, reset=reset and prefix == "payrah")
     norm = Normalizer()
     c = Consumer({"bootstrap.servers": config.KAFKA_BOOTSTRAP, "group.id": group,
                   "auto.offset.reset": "earliest", "enable.auto.commit": False})
@@ -37,7 +38,7 @@ def run(reset: bool, idle_exit: float | None, batch_size: int, group: str) -> di
     first = last_msg = None
     try:
         while True:
-            msgs = c.consume(num_messages=2000, timeout=1.0)
+            msgs = c.consume(num_messages=batch_size, timeout=0.25)
             now = time.time()
             if not msgs:
                 if actions:
@@ -55,10 +56,11 @@ def run(reset: bool, idle_exit: float | None, batch_size: int, group: str) -> di
                 ts_ms = m.timestamp()[1]
                 created = datetime.fromtimestamp(ts_ms / 1000, timezone.utc).isoformat().replace("+00:00", "Z")
                 doc = norm(source, json.loads(m.value()), created=created)
-                actions.append({"_index": config.INDEX[source], "_source": doc})
+                actions.append({"_index": f"{prefix}-{source}", "_source": doc})
                 produce_ms.append(ts_ms)
                 counts[source] += 1
-            if len(actions) >= batch_size:
+            # flush on size OR age: a full batch is efficient, but no event waits > max_wait
+            if len(actions) >= batch_size or (produce_ms and now * 1000 - produce_ms[0] > max_wait_ms):
                 flush(os_client, c, actions, produce_ms, latencies_ms)
     except KeyboardInterrupt:
         pass
@@ -91,8 +93,9 @@ def main():
     ap.add_argument("--idle-exit", type=float, default=None)
     ap.add_argument("--batch-size", type=int, default=2000)
     ap.add_argument("--group", default="soc-normalizer")
+    ap.add_argument("--index-prefix", default="payrah", help="loadtest runs write to loadtest-*")
     a = ap.parse_args()
-    print(json.dumps(run(a.reset, a.idle_exit, a.batch_size, a.group), indent=2))
+    print(json.dumps(run(a.reset, a.idle_exit, a.batch_size, a.group, a.index_prefix), indent=2))
 
 
 if __name__ == "__main__":

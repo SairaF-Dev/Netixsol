@@ -29,6 +29,31 @@ def grouping_accuracy(truth: list[str], pred: list[int]) -> float:
     return correct / len(truth)
 
 
+def loghub_openssh() -> dict:
+    """Same Drain3 settings on 2,000 REAL OpenSSH lines labelled by the LogHub authors.
+
+    Our own logs were written together with the masks, so 100% there proves little; this
+    is the honest number. Download:
+    https://raw.githubusercontent.com/logpai/loghub/master/OpenSSH/OpenSSH_2k.log_structured.csv
+    """
+    import csv
+    path = config.RAW / "loghub" / "OpenSSH_2k.log_structured.csv"
+    if not path.exists():
+        return {"skipped": f"{path} not found"}
+    with open(path, encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    # LogHub "Content" is the message after "sshd[pid]: "; put the prefix back like a real line
+    msgs = [f"sshd[{r['Pid']}]: {r['Content']}" for r in rows]
+    truth = [r["EventId"] for r in rows]
+    parser = LogParser()
+    for m in msgs:
+        parser.miner.add_log_message(m)
+    pred = [(parser.miner.match(m) or type("x", (), {"cluster_id": -1})).cluster_id for m in msgs]
+    return {"lines": len(msgs), "true_templates": len(set(truth)),
+            "drain3_templates": len(parser.miner.drain.clusters),
+            "drain3_grouping_accuracy": round(grouping_accuracy(truth, pred), 4)}
+
+
 def main():
     lines, truth = [], []
     with open(config.REPLAY / "logs.jsonl", encoding="utf-8") as f:
@@ -53,6 +78,7 @@ def main():
         "drain3_grouping_accuracy": round(grouping_accuracy(truth, pred), 4),
         "regex_misses": {f"{t} -> {p}": n for (t, p), n in misses.most_common(10)},
         "drain3_templates_found": dict(sorted(templates.items())),
+        "loghub_openssh_real_logs": loghub_openssh(),
     }
     out = config.PROCESSED / "parsing_accuracy.json"
     out.write_text(json.dumps(result, indent=2))
