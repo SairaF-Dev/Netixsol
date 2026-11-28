@@ -201,8 +201,16 @@ def main():
     os_.indices.delete(index="payrah-alerts", ignore_unavailable=True)
     # "attack" is ground truth for evaluation only: it must never reach the index the Copilot reads
     docs = after.drop(columns=["day", "attack"])
-    helpers.bulk(os_, ({"_index": "payrah-alerts", "_source": {k: v for k, v in r.items()
-                                                                 if not (isinstance(v, float) and pd.isna(v))}}
+    # deterministic ids (content hash): re-running the scoring gives the same alert ids, so incident
+    # ids, Copilot investigations, reports and playbook actions stay linked across rebuilds
+    import hashlib
+
+    def alert_id(r: dict) -> str:
+        key = f"{r.get('rule')}|{r.get('@timestamp')}|{r.get('user')}|{(r.get('evidence') or [''])[0]}"
+        return "AL-" + hashlib.sha1(key.encode()).hexdigest()[:16]
+
+    helpers.bulk(os_, ({"_index": "payrah-alerts", "_id": alert_id(r),
+                        "_source": {k: v for k, v in r.items() if not (isinstance(v, float) and pd.isna(v))}}
                        for r in json.loads(docs.to_json(orient="records", date_format="iso"))), refresh=True)
 
     fig, ax = plt.subplots(figsize=(10, 4))

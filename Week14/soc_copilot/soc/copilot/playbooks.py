@@ -23,6 +23,7 @@ EDR isolation list, mail quarantine) in SQLite. Nothing touches a real system.
 from __future__ import annotations
 
 import ipaddress
+from contextlib import contextmanager
 import json
 import re
 import sqlite3
@@ -47,21 +48,37 @@ def now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def db() -> sqlite3.Connection:
+@contextmanager
+def db():
+    """One transaction on a connection that is CLOSED afterwards. (`with sqlite3.connect()` only
+    commits; the open handle kept the file locked on Windows, so reset() failed.)"""
     con = sqlite3.connect(DB)
     con.row_factory = sqlite3.Row
-    con.execute("""CREATE TABLE IF NOT EXISTS actions (
-        id INTEGER PRIMARY KEY AUTOINCREMENT, playbook TEXT, target TEXT, incident_id TEXT, reason TEXT,
-        evidence TEXT, proposed_by TEXT, proposed_at TEXT, status TEXT, approvals TEXT DEFAULT '[]',
-        approvals_needed INTEGER DEFAULT 1, executed_at TEXT, rolled_back_by TEXT, rolled_back_at TEXT,
-        decided_by TEXT, note TEXT)""")
-    for t in ENFORCEMENT.values():
-        con.execute(f"CREATE TABLE IF NOT EXISTS {t} (target TEXT PRIMARY KEY, action_id INTEGER, since TEXT)")
-    return con
+    try:
+        con.execute("""CREATE TABLE IF NOT EXISTS actions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, playbook TEXT, target TEXT, incident_id TEXT, reason TEXT,
+            evidence TEXT, proposed_by TEXT, proposed_at TEXT, status TEXT, approvals TEXT DEFAULT '[]',
+            approvals_needed INTEGER DEFAULT 1, executed_at TEXT, rolled_back_by TEXT, rolled_back_at TEXT,
+            decided_by TEXT, note TEXT)""")
+        for t in ENFORCEMENT.values():
+            con.execute(f"CREATE TABLE IF NOT EXISTS {t} (target TEXT PRIMARY KEY, action_id INTEGER, since TEXT)")
+        yield con
+        con.commit()
+    except Exception:
+        con.rollback()
+        raise
+    finally:
+        con.close()
 
 
 def reset():
-    DB.unlink(missing_ok=True)
+    """Empty all actions and enforcement tables (the file itself may be open in the API process)."""
+    with db() as con:
+        con.execute("DELETE FROM actions")
+        con.execute("DELETE FROM sqlite_sequence WHERE name='actions'") if con.execute(
+            "SELECT name FROM sqlite_master WHERE name='sqlite_sequence'").fetchone() else None
+        for t in ENFORCEMENT.values():
+            con.execute(f"DELETE FROM {t}")
 
 
 # ---------------- validation ----------------

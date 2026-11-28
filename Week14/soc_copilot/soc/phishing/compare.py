@@ -21,7 +21,7 @@ from soc.phishing import email_model as em
 # sample of the public test set (plus all 40 UrduLish); TF-IDF and DistilBERT are ALSO scored on that
 # same sample, so the three are compared on identical emails. Answers are cached.
 LLM_SAMPLE = 100
-ZS_MODEL = None              # = the primary model in .env (LLM_MODEL)
+ZS_MODEL = "gemini-3.5-flash-lite"   # one model for the whole zero-shot run (its own free quota)
 ZS_THREADS = 2
 
 

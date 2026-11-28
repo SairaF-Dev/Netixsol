@@ -88,13 +88,14 @@ class State(TypedDict, total=False):
 
 def _chat_model(tools_: list | None = None):
     """Primary provider, with the fallback provider (if configured) behind it."""
-    def make(which):
+    def make(which, model=None):
         p = llm.provider(which)
-        m = ChatOpenAI(model=p["model"], base_url=p["base_url"], api_key=p["api_key"], temperature=0,
-                       max_tokens=3000, timeout=120, max_retries=2, reasoning_effort=llm.REASONING)
+        m = ChatOpenAI(model=model or p["model"], base_url=p["base_url"], api_key=p["api_key"], temperature=0,
+                       max_tokens=3000, timeout=120, max_retries=1, reasoning_effort=llm.REASONING)
         return m.bind_tools(tools_) if tools_ else m
-    primary = make("primary")
-    return primary.with_fallbacks([make("fallback")]) if llm.has_fallback() else primary
+    # every model in LLM_MODEL (own free quota each), then the fallback provider
+    chain = [make("primary", m) for m in llm.MODELS] + ([make("fallback")] if llm.has_fallback() else [])
+    return chain[0].with_fallbacks(chain[1:]) if len(chain) > 1 else chain[0]
 
 
 LC_TOOLS = [StructuredTool.from_function(fn, name=name) for name, fn in tools.TOOLS.items()]

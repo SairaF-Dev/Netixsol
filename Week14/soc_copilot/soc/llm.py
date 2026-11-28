@@ -26,7 +26,11 @@ from openai import OpenAI
 
 from soc import config
 
-MODEL = os.getenv("LLM_MODEL", "google/gemini-2.5-flash")
+# LLM_MODEL may list several models of the primary provider, best first:
+#   LLM_MODEL=gemini-3.5-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite
+# Free tiers give each model its own quota, so when one is rate-limited (429) the next one answers.
+MODELS = [m.strip() for m in os.getenv("LLM_MODEL", "google/gemini-2.5-flash").split(",") if m.strip()]
+MODEL = MODELS[0]
 FALLBACK_MODEL = os.getenv("LLM_FALLBACK_MODEL")
 # Gemini 3.x and gpt-oss "think" before answering; the thinking uses max_tokens too. Low effort
 # keeps answers fast and cheap on free quotas. Set LLM_REASONING_EFFORT= (empty) to omit it.
@@ -84,10 +88,13 @@ def chat(messages: list[dict], model: str | None = None, temperature: float = 0.
                 row = con.execute("SELECT v FROM cache WHERE k = ?", (k,)).fetchone()
                 if row:
                     return row[0]
-    routes = [("primary", model)] + ([("fallback", FALLBACK_MODEL)] if has_fallback() else [])
+    chain = [model] + [m for m in MODELS if m != model] if model in MODELS else [model]
+    routes = [("primary", m) for m in chain] + ([("fallback", FALLBACK_MODEL)] if has_fallback() else [])
     text, last_err = None, None
     for which, m in routes:
         for attempt in range(3):
+            if attempt and getattr(last_err, "status_code", None) == 429 and len(routes) > 1:
+                break                                # quota hit: the next model has its own quota
             try:
                 extra = {"reasoning_effort": REASONING} if REASONING else {}
                 r = client(which).chat.completions.create(model=m, messages=messages, temperature=temperature,

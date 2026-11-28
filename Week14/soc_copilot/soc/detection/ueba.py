@@ -95,8 +95,16 @@ def load_events(os_: OpenSearch) -> list[tuple[str, str, dict]]:
 
 
 class UEBA:
-    def __init__(self, start: datetime):
+    # Day 5 adversarial fix: a low-and-slow brute force (1 try / 3 min for hours) never reaches 20
+    # failures in 10 minutes, so a second, long window counts failures per source IP over 24 h.
+    SLOW_WINDOW = timedelta(hours=24)
+    SLOW_THRESHOLD = 40
+
+    def __init__(self, start: datetime, slow_window: bool = True):
         self.start = start
+        self.slow_window = slow_window
+        self.long_fails: dict[str, deque] = defaultdict(deque)
+        self.slow_alerted: dict[str, datetime] = {}
         self.users: dict[str, UserState] = defaultdict(UserState)
         self.fails: dict[str, deque] = defaultdict(deque)         # ip -> deque[(ts, ref, user)]
         self.bf_ips: dict[str, datetime] = {}                     # ip -> last brute-force alert time
@@ -123,7 +131,7 @@ class UEBA:
             self.on_failure(ts, ref, ip, user, g(d, "host.name"))
             return
         st = self.users[user]
-        if ip in self.bf_ips and ts - self.bf_ips[ip] < timedelta(minutes=30):
+        if self._recent_brute_force(ip, ts):
             self.alert(ts, "brute_force_success", user,
                        f"Successful login for {user} from {ip} right after a brute-force burst from the same IP",
                        [ref], src_ip=ip, host=g(d, "host.name"), country=cc)
@@ -159,13 +167,30 @@ class UEBA:
                        [r for _, r, _ in q], src_ip=ip, host=host, targets=users)
         if len(q) >= 20:
             self.bf_ips[ip] = ts
+        if self.slow_window:
+            lq = self.long_fails[ip]
+            lq.append((ts, ref, user))
+            while lq and ts - lq[0][0] > self.SLOW_WINDOW:
+                lq.popleft()
+            if len(lq) >= self.SLOW_THRESHOLD:
+                if ip not in self.slow_alerted and ip not in self.bf_ips:   # a fast burst already alerted
+                    users = sorted({u for _, _, u in lq if u})
+                    self.alert(ts, "brute_force", users[0] if len(users) == 1 else ",".join(users[:5]),
+                               f"slow brute force: {len(lq)} failed logins from {ip} in 24 h against "
+                               f"{len(users)} account(s): {', '.join(users[:5])}" + (f" on {host}" if host else ""),
+                               [r for _, r, _ in lq], src_ip=ip, host=host, targets=users)
+                self.slow_alerted[ip] = ts
+
+    def _recent_brute_force(self, ip, ts) -> bool:
+        return (ip in self.bf_ips and ts - self.bf_ips[ip] < timedelta(minutes=30)) or \
+               (ip in self.slow_alerted and ts - self.slow_alerted[ip] < timedelta(hours=1))
 
     def on_ssh(self, ts, ref, d):
         if g(d, "event.outcome") == "failure":
             self.on_failure(ts, ref, g(d, "source.ip"), g(d, "user.name"), g(d, "host.name"))
         else:
             ip, user = g(d, "source.ip"), g(d, "user.name")
-            if ip in self.bf_ips and ts - self.bf_ips[ip] < timedelta(minutes=30):
+            if self._recent_brute_force(ip, ts):
                 self.alert(ts, "brute_force_success", user,
                            f"SSH login accepted for '{user}' on {g(d, 'host.name')} from {ip} right after "
                            f"a brute-force burst from the same IP", [ref], src_ip=ip, host=g(d, "host.name"))
