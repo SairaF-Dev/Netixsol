@@ -26,3 +26,15 @@ shap>=0.46
 torch>=2.4             # CPU build is enough (autoencoder, DeepLog LSTM)
 pySigma>=0.11
 pysigma-backend-opensearch>=1.0
+
+# Day 3: phishing, threat intel, correlation
+transformers>=4.45
+sentence-transformers>=3.0
+openai>=1.50            # OpenAI-compatible client, pointed at OpenRouter
+networkx>=3.3
+tldextract>=5.1
+
+# Day 4: copilot
+langgraph>=0.2
+langchain-openai>=0.2
+python-docx>=1.1

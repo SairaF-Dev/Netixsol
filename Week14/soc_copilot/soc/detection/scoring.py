@@ -199,10 +199,11 @@ def main():
 
     # store the scored alerts for correlation (Day 3) and the Copilot (Day 4)
     os_.indices.delete(index="payrah-alerts", ignore_unavailable=True)
-    docs = after.drop(columns=["day"]).assign(day=None).drop(columns=["day"])
+    # "attack" is ground truth for evaluation only: it must never reach the index the Copilot reads
+    docs = after.drop(columns=["day", "attack"])
     helpers.bulk(os_, ({"_index": "payrah-alerts", "_source": {k: v for k, v in r.items()
                                                                  if not (isinstance(v, float) and pd.isna(v))}}
-                       for r in json.loads(docs.to_json(orient="records", date_format="iso"))))
+                       for r in json.loads(docs.to_json(orient="records", date_format="iso"))), refresh=True)
 
     fig, ax = plt.subplots(figsize=(10, 4))
     per_day[["before_low_value", "after_low_value"]].plot.bar(ax=ax, color=["tab:gray", "tab:green"])
