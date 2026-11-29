@@ -39,6 +39,9 @@ for _ in $(seq 1 45); do docker info >/dev/null 2>&1 && break; sleep 2; done
 docker compose up -d redpanda opensearch grafana >/dev/null 2>&1
 for _ in $(seq 1 90); do curl -fs localhost:9200/_cluster/health >/dev/null 2>&1 && break; sleep 2; done
 
+# proposals from the saved investigations if the playbook DB is empty (no-op otherwise)
+python scripts/seed_playbooks.py >>"$LOG" 2>&1 || true
+
 # 4. already running?
 if curl -fs "http://127.0.0.1:$PORT/health" >/dev/null 2>&1; then
   echo "SOC Copilot already running on port $PORT"; exit 0

@@ -20,5 +20,6 @@ for _ in $(seq 1 90); do curl -fs localhost:9200/_cluster/health >/dev/null 2>&1
 
 echo "== 4/4 the simulated week: stream, detect, correlate (about 3-5 minutes)"
 python scripts/rebuild.py
+python scripts/seed_playbooks.py     # proposals from the saved investigations
 
 echo "setup done"
