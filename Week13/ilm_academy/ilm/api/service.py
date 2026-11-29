@@ -7,6 +7,7 @@ a whitelist: the grader's raw per-test results stay on the server.
 from __future__ import annotations
 
 import json
+import re
 import os
 import sqlite3
 import threading
@@ -62,7 +63,26 @@ def exercise_summary(q) -> dict:
     taught = c.get("taught_in", [])
     return {"id": q.id, "function": q.function, "concept": c["name"], "concept_id": c["id"],
             "difficulty": q.difficulty, "lesson": lesson_label(taught[0]) if taught else None,
-            "first_line": q.stem.split(". ")[0][:120]}
+            "first_line": first_sentence(q.stem)}
+
+
+_SENTENCE_END = re.compile(r"(?<!e\.g)(?<!i\.e)(?<!etc)[.!?](?=\s+(?:[A-Z(\"'`]|\w+\())")   # next: a capital, or a call like to_celsius(212)
+
+
+def first_sentence(stem: str, limit: int = 120) -> str:
+    """The stem's first sentence for list views. Not fooled by "e.g." (it used to cut
+    "...followed by the name, e.g"), and shortened at a word boundary with an ellipsis."""
+    m = _SENTENCE_END.search(stem)
+    s = " ".join((stem[:m.start() + 1] if m else stem).split())
+    if len(s) > limit:
+        s = s[:limit].rsplit(" ", 1)[0]
+        for o, c in ("()", "[]", "{}"):              # never end inside an open bracket: "...// 10 (no"
+            if s.count(o) > s.count(c):
+                s = s[:s.rfind(o)]
+        if s.count('"') % 2:                         # ...or an open quote
+            s = s[:s.rfind('"')]
+        s = s.rstrip(" ,;:") + "…"
+    return s
 
 
 def list_exercises() -> list[dict]:

@@ -31,9 +31,19 @@ export default function QuestionPage() {
   )
 }
 
+// Students see mastery in words only; the model's P(known) is for teachers and reports.
+const level = (m: Mastery) => (m.mastered ? 'Mastered' : knownLabel(m.p_known ?? 0))
+
 function MasteryLine({ m }: { m: Mastery }) {
   if (m.p_known == null) return null
-  return <>{m.mastered ? 'Mastered' : knownLabel(m.p_known)} <span className="muted">(P(known) {m.p_known.toFixed(2)})</span></>
+  return <>{level(m)}</>
+}
+
+function MasteryChange({ before, after }: { before: Mastery; after: Mastery }) {
+  if (before.p_known == null || after.p_known == null) return null
+  const a = level(before), b = level(after)
+  if (a !== b) return <>{a} → <strong>{b}</strong></>
+  return <>{after.p_known > before.p_known ? `Still ${b.toLowerCase()}, one step closer` : `Still ${b.toLowerCase()}`}</>
 }
 
 function Asker({ q, concept, position, total }: { q: PracticeQuestion; concept: string; position: number; total: number }) {
@@ -120,13 +130,8 @@ function Asker({ q, concept, position, total }: { q: PracticeQuestion; concept: 
           {!result.correct && <p>The answer is <code>{result.right_answer}</code>.</p>}
           {result.misconception && <p>That option comes from a common mix-up: {result.misconception}.</p>}
           {result.output != null && <p className="small muted">The program really prints: <code>{result.output}</code></p>}
-          <p className="small muted num">
-            {result.before.p_known != null && result.after.p_known != null && (
-              <>
-                {result.after.mastered ? 'Mastered' : knownLabel(result.after.p_known)} · P(known){' '}
-                {result.before.p_known.toFixed(2)} → {result.after.p_known.toFixed(2)}
-              </>
-            )}
+          <p className="small muted">
+            <MasteryChange before={result.before} after={result.after} />
           </p>
           <button className="btn btn-primary" onClick={next} autoFocus>Next question</button>
         </div>

@@ -130,13 +130,13 @@ function Workspace({ ex }: { ex: Ex }) {
         </div>
         <div className="editor-bar">
           <button className="btn btn-primary" onClick={onRun} disabled={running || !draft.code.trim()}>
-            <Play size={16} strokeWidth={1.5} /> {running ? 'Running…' : 'Run tests'}
+            <Play size={16} strokeWidth={1.5} /> {running ? 'Running…' : <><span className="hide-sm">Run tests</span><span className="show-sm">Run</span></>}
           </button>
           <button className="btn btn-ghost" onClick={onReset} title="Back to the starting code">
             <RotateCcw size={16} strokeWidth={1.5} /> <span className="hide-sm">Reset</span>
           </button>
           <span className="small muted saved">
-            {draft.savedAt ? `Saved on this device ${draft.savedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}
+            {draft.savedAt ? <>Saved<span className="hide-sm"> on this device</span> {draft.savedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</> : ''}
           </span>
         </div>
       </section>

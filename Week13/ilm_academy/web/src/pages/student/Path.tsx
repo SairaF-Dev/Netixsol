@@ -38,7 +38,7 @@ export default function PathPage() {
                     <span>{s.name}</span>
                     <span className="small muted">{locked ? s.status.replace(/^after /, 'After ') : 'Ready'}</span>
                   </div>
-                  <div className="known" title={`P(known) ${s.p_known.toFixed(2)}`}>
+                  <div className="known">
                     <span className="known-bar" aria-hidden="true"><span style={{ width: `${Math.round(s.p_known * 100)}%` }} /></span>
                     <span className="small muted">{knownLabel(s.p_known)}</span>
                   </div>

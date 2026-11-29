@@ -167,6 +167,7 @@ section > .label { margin-bottom: var(--s-2); display: block; }
 .next-step { border-left: 3px solid var(--accent); padding-left: var(--s-3); display: flex; flex-direction: column; gap: var(--s-1); }
 .next-step p { font-size: var(--t-md); }
 
+.show-sm { display: none; }          /* before the media rule below, which turns it on for phones */
 @media (max-width: 860px) {
   .exercise { display: flex; flex-direction: column; height: auto; min-height: calc(100vh - 110px); }
   .ex-tabs {
@@ -179,7 +180,10 @@ section > .label { margin-bottom: var(--s-2); display: block; }
   .ex-task.is-active, .ex-result.is-active { display: flex; flex-direction: column; padding: var(--s-4); }
   .ex-code.is-active { display: flex; height: calc(100vh - 160px); }
   .hide-sm { display: none; }
+  .show-sm { display: inline; }
 }
+.editor-bar .btn { white-space: nowrap; }
+.editor-bar .saved { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 
 /* ---------- teacher: shared ---------- */
 .page.wide { max-width: 1200px; }

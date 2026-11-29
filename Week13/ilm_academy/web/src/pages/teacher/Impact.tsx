@@ -165,7 +165,7 @@ function AbTest({ d }: { d: ImpactData }) {
         see dropout fall from {pct(t.baseline)} to {pct(t.baseline - t.mde)}. It ships the adaptive path only if
         students also learn at least as much.
       </p>
-      <div className="panel">
+      <div className="panel pad">
         <p className="small">
           Rehearsed on {r.students.toLocaleString()} fresh simulated students, analysed as the real test will be:
           dropout before week 4 {pts(r.dropout.diff)} ({pts(r.dropout.low)} to {pts(r.dropout.high)}), learning
