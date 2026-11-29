@@ -440,6 +440,43 @@
     }
    }
   },
+  "/api/class/contacted": {
+   "post": {
+    "summary": "Class Contacted",
+    "description": "Mark at-risk students as contacted (or not). Saved on the server with the teacher's name.",
+    "operationId": "class_contacted_api_class_contacted_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ContactedIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/review": {
    "get": {
     "summary": "Review Queue",
@@ -519,6 +556,44 @@
       }
      }
     },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/review/{item_id}/undo": {
+   "post": {
+    "summary": "Review Undo",
+    "description": "Reopen a review item: the Undo shown for 10 seconds after a decision.",
+    "operationId": "review_undo_api_review__item_id__undo_post",
+    "parameters": [
+     {
+      "name": "item_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Item Id"
+      }
+     }
+    ],
     "responses": {
      "200": {
       "description": "Successful Response",
@@ -702,6 +777,29 @@
      "message"
     ],
     "title": "AskIn"
+   },
+   "ContactedIn": {
+    "properties": {
+     "students": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 500,
+      "minItems": 1,
+      "title": "Students"
+     },
+     "contacted": {
+      "type": "boolean",
+      "title": "Contacted",
+      "default": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "students"
+    ],
+    "title": "ContactedIn"
    },
    "DecisionIn": {
     "properties": {

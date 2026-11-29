@@ -82,7 +82,9 @@ def heatmap(m: pd.DataFrame, sections: dict[str, int], order: list[str], names: 
     m = m[m.concept.isin(cols)].assign(section=m["student_id"].map(sections))
     cell = m.groupby(["section", "concept"])["p_known"].mean().unstack()
     rows = sorted(cell.index)
-    return {"concepts": [{"id": c, "name": names[c]} for c in cols],
+    from ilm.graph.concept_graph import load_concepts
+    lecture = {c["id"]: (c.get("taught_in") or ["other"])[0] for c in load_concepts()}
+    return {"concepts": [{"id": c, "name": names[c], "lecture": lecture.get(c, "other")} for c in cols],
             "sections": [{"name": f"Section {s}", "students": int((pd.Series(sections) == s).sum()),
                           "values": [round(float(cell.at[s, c]), 3) for c in cols]} for s in rows]}
 
@@ -117,6 +119,7 @@ def build() -> dict:
     risk = model.predict_proba(now[D.FEATURES])[:, 1]
     sv = D._shap(model, now[D.FEATURES])
     now = now.assign(risk=risk, level=[D.level(s, cuts) for s in risk])
+    prev = snap[snap.week == WEEK - 1]                    # the same class a week earlier, for trends
 
     concepts = load_concepts()
     names = {c["id"]: c["name"] for c in concepts}
@@ -159,6 +162,10 @@ def build() -> dict:
         "active_this_week": int((now.answers_this_week > 0).sum()),
         "high": int((now.level == "high").sum()), "medium": int((now.level == "medium").sum()),
         "avg_mastered": round(float(mastered_per_student.mean()), 1), "concepts_total": len(order),
+        "last_week": {"week": WEEK - 1, "in_class": len(prev), "active": int((prev.answers_this_week > 0).sum()),
+                      "avg_mastered": round(float(mastery_table(t_log[t_log.week <= WEEK - 1], params,
+                                                                prev["student_id"].tolist())
+                                                  .groupby("student_id")["mastered"].sum().mean()), 1)},
         "weakest": weakest,
         "heatmap": heatmap(m, sections, order, names),
         "section_note": f"Demo cohort: sections are {SECTION_SIZE} students each, in enrolment order.",
@@ -167,6 +174,35 @@ def build() -> dict:
     CACHE.parent.mkdir(parents=True, exist_ok=True)
     CACHE.write_text(json.dumps(out), encoding="utf-8")
     return out
+
+
+def _outreach_db():
+    from ilm.api import service
+    con = service._db()
+    con.execute("CREATE TABLE IF NOT EXISTS outreach (student TEXT PRIMARY KEY, teacher TEXT, at REAL)")
+    return con
+
+
+def contacted() -> dict[str, dict]:
+    """Students a teacher has marked as contacted (shared by every teacher and device)."""
+    from ilm.api import service
+    with service._db_lock, _outreach_db() as con:
+        rows = con.execute("SELECT student, teacher, at FROM outreach").fetchall()
+    return {s: {"teacher": t, "at": at} for s, t, at in rows}
+
+
+def set_contacted(students: list[str], teacher: str, done: bool) -> dict:
+    import time as _t
+    from ilm.api import service
+    known = {s["student_id"] for s in load()["at_risk"]}
+    students = [s for s in students if s in known][:500]
+    with service._db_lock, _outreach_db() as con:
+        for s in students:
+            if done:
+                con.execute("INSERT OR REPLACE INTO outreach VALUES (?, ?, ?)", (s, teacher, _t.time()))
+            else:
+                con.execute("DELETE FROM outreach WHERE student = ?", (s,))
+    return {"updated": len(students), "contacted": done}
 
 
 @lru_cache(maxsize=1)

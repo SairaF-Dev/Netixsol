@@ -49,6 +49,7 @@ class data, and pulls the sandbox image: about 15-20 minutes. Watch it in the *C
 | "ILM_DEMO_PASSWORD is not set" | add the secret (step 1), then *Codespaces → ⋯ → Restart* |
 | a run says "Grading is not available right now" | Docker in the codespace is not ready (just after a start) or stopped: wait 30 s; else `docker info` in the terminal |
 | tutor says it is unavailable | `LLM_API_KEY` missing, or the free daily Gemini quota is used up |
+| Class overview shows no "vs week 2" trends after an update | the class data was built by an older version: `cd Week13/ilm_academy && python -m ilm.api.classroom`, then restart |
 | anything else | `tail -50 /tmp/ilm-academy.log` in the codespace terminal |
 
 ## What runs where

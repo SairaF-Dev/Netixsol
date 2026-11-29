@@ -43,3 +43,10 @@ export function ago(ts: number): string {
   if (s < 86400) return `${Math.floor(s / 3600)} h ago`
   return new Date(ts * 1000).toLocaleDateString()
 }
+
+/** True while the user types in a text field: page shortcuts (j/k, 1-3, x, c) must not fire then.
+ *  Safe for any event target (window, document, an element). Checkboxes do not count as typing. */
+export function typingIn(e: KeyboardEvent): boolean {
+  const t = e.target
+  return t instanceof Element && !!t.closest('textarea, select, input:not([type="checkbox"]), [contenteditable="true"]')
+}

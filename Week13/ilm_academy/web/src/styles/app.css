@@ -472,3 +472,31 @@ a.sq:hover, a.sq:focus-visible { outline: 2px solid var(--ink); outline-offset: 
   .lecture > summary .lec-count { order: 4; width: 100%; padding-left: 28px; }
   .lecture > summary .squares { padding-left: 28px; }
 }
+
+/* ---------- phase 4: teacher triage ---------- */
+.trend { font-variant-numeric: tabular-nums; }
+.trend.up { color: var(--ok); }
+.trend.down { color: var(--bad); }
+.heat-toggle { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-3) var(--s-3) 0; }
+.heat-lec { font-size: 11px; font-weight: 600; color: var(--ink-2); text-align: left; padding: 4px 2px; border-left: 1px solid var(--line-strong); white-space: nowrap; }
+.heat-avg th, .heat-avg td { border-top: 2px solid var(--line-strong); }
+.check-label { display: inline-flex; align-items: center; gap: var(--s-2); cursor: pointer; }
+.check-label input { width: 16px; height: 16px; accent-color: var(--accent); }
+.kbd-legend { margin-left: auto; }
+.bulk-bar { position: sticky; top: var(--s-2); z-index: 5; display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-3); background: var(--ink); color: var(--paper); border-radius: var(--r); }
+.bulk-bar .btn-ghost { color: var(--paper); }
+.risk-group { overflow: hidden; }
+.risk-group-head { display: flex; gap: var(--s-3); align-items: flex-start; padding: var(--s-3) var(--s-4); background: var(--surface-2); border-bottom: 1px solid var(--line); }
+.risk-group-head .check-label { margin-top: 4px; }
+.risk-reason { font-size: var(--t-md); }
+.data.compact td { padding-top: 6px; padding-bottom: 6px; vertical-align: middle; }
+.data.compact tr.is-focus td { box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
+.data.compact tr.is-done { color: var(--ink-3); }
+.cell-check { width: 32px; }
+.cell-action { width: 130px; text-align: right; }
+.why-cell { color: var(--ink-2); }
+.review-progress { height: 4px; border-radius: 2px; background: var(--surface-2); overflow: hidden; margin: var(--s-1) 0; }
+.review-progress > span { display: block; height: 100%; background: var(--accent); }
+.decide-buttons .btn kbd { margin-right: 4px; }
+.toast { position: fixed; bottom: var(--s-5); left: 50%; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4); background: var(--ink); color: var(--paper); border-radius: var(--r); box-shadow: var(--shadow-float); }
+@media (max-width: 860px) { .why-cell, .data.compact td:nth-child(5) { display: none; } }

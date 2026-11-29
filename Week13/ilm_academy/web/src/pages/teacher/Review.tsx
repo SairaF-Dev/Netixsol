@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { teacherApi, type ReviewDetail, type ReviewItem, type ReviewKind } from '../../api'
+import { typingIn } from '../../format'
 
 const KIND: Record<ReviewKind, { label: string; badge: string }> = {
   similarity: { label: 'Possible copying', badge: 'Possible copying - needs teacher review' },
@@ -18,6 +19,7 @@ export default function Review() {
   if (q.isError) return <div className="page"><p className="error-box">{(q.error as Error).message}</p></div>
   const { items, open } = q.data!
   const current = selected ?? items.find((i) => !i.decision)?.id ?? items[0]?.id
+  const decided = items.length - open
 
   return (
     <div className="review">
@@ -25,6 +27,10 @@ export default function Review() {
         <header className="review-list-head">
           <h1>Review queue</h1>
           <p className="small muted num">{open} open of {items.length}. Nothing here changes a mark on its own.</p>
+          <div className="review-progress" aria-label={`${decided} of ${items.length} decided`}>
+            <span style={{ width: `${items.length ? (100 * decided) / items.length : 0}%` }} />
+          </div>
+          <p className="small muted num">{decided} decided{q.data!.decided_today ? ` · ${q.data!.decided_today} today` : ''} · <kbd>j</kbd>/<kbd>k</kbd> move · <kbd>1</kbd>-<kbd>3</kbd> decide</p>
         </header>
         {(['similarity', 'tampering', 'low_mark'] as ReviewKind[]).map((k) => {
           const group = items.filter((i) => i.kind === k)
@@ -52,8 +58,8 @@ function ListRow({ item, active, onClick }: { item: ReviewItem; active: boolean;
     <li>
       <button className={`review-row ${active ? 'is-active' : ''}`} onClick={onClick} aria-current={active}>
         <span className="review-row-main">
-          <span>{item.title}</span>
-          <span className="small muted mono">{item.exercise}</span>
+          <span className="num">{item.short ?? item.title}</span>
+          <span className="small muted"><code>{item.function ?? item.exercise}</code>{item.kind === 'similarity' ? ` · ${item.score.toFixed(2)}` : ''}</span>
         </span>
         {item.decision ? <span className="pill pill-ok">{item.decision}</span> : <span className="pill">Open</span>}
       </button>
@@ -65,16 +71,47 @@ function Detail({ id, items, onDone }: { id: string; items: ReviewItem[]; onDone
   const qc = useQueryClient()
   const d = useQuery({ queryKey: ['review', id], queryFn: () => teacherApi.reviewItem(id) })
   const [note, setNote] = useState('')
+  const [undoable, setUndoable] = useState<{ id: string; title: string; decision: string } | null>(null)
+  const refresh = () => {
+    qc.invalidateQueries({ queryKey: ['review'] })
+    qc.invalidateQueries({ queryKey: ['overview'] })
+  }
   const decide = useMutation({
     mutationFn: (decision: string) => teacherApi.decide(id, decision, note),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['review'] })
-      qc.invalidateQueries({ queryKey: ['overview'] })
+    onSuccess: (_res, decision) => {
+      refresh()
+      const item = items.find((x) => x.id === id)
+      // offer Undo only for an item that was open: undo reopens it, it cannot restore an older decision
+      if (item && !item.decision) setUndoable({ id, title: item.short ?? item.title, decision })
       const i = items.findIndex((x) => x.id === id)
       const next = items.slice(i + 1).find((x) => !x.decision)
       setNote('')
       onDone(next?.id ?? null)
     },
+  })
+  const undo = useMutation({
+    mutationFn: (itemId: string) => teacherApi.undo(itemId),
+    onSuccess: (_r, itemId) => { setUndoable(null); refresh(); onDone(itemId) },
+  })
+  useEffect(() => {
+    if (!undoable) return
+    const t = setTimeout(() => setUndoable(null), 10_000)
+    return () => clearTimeout(t)
+  }, [undoable])
+
+  // 1/2/3 decide, j/k move between items; ignored while typing the note
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (typingIn(e) || e.ctrlKey || e.metaKey || e.altKey) return
+      const opts = d.data?.options ?? []
+      const n = Number(e.key)
+      if (n >= 1 && n <= opts.length && !decide.isPending) { e.preventDefault(); decide.mutate(opts[n - 1]) }
+      const i = items.findIndex((x) => x.id === id)
+      if (e.key === 'j' && i < items.length - 1) onDone(items[i + 1].id)
+      if (e.key === 'k' && i > 0) onDone(items[i - 1].id)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
   })
 
   if (d.isLoading) return <div className="skeleton" style={{ height: 360 }} />
@@ -114,14 +151,20 @@ function Detail({ id, items, onDone }: { id: string; items: ReviewItem[]; onDone
         </label>
         <div className="decide-buttons">
           {/* all options look the same: the interface must not nudge the teacher towards one */}
-          {r.options.map((o) => (
+          {r.options.map((o, i) => (
             <button key={o} className="btn" disabled={decide.isPending} onClick={() => decide.mutate(o)}>
-              {o}
+              <kbd aria-hidden="true">{i + 1}</kbd> {o}
             </button>
           ))}
         </div>
         {decide.isError && <p className="error-box">{(decide.error as Error).message}</p>}
       </div>
+      {undoable && (
+        <div className="toast" role="status">
+          <span>{undoable.title}: <strong>{undoable.decision}</strong></span>
+          <button className="btn btn-sm" onClick={() => undo.mutate(undoable.id)} disabled={undo.isPending}>Undo</button>
+        </div>
+      )}
     </div>
   )
 }

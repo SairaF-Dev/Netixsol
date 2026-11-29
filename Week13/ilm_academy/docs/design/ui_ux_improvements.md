@@ -211,7 +211,7 @@ Desktop:
 | **1. Bugs** | B1-B5 | half a day | **done 2026-11-29**, checked on fresh screenshots |
 | **2. Exercise workspace** | 4.4: two columns, results as rows, Run vs Submit, hint ladder in the task column, shortcuts | 2 days | **done 2026-11-29**: checked on screenshots (desktop and phone); task rules come from the grader's own parser |
 | **3. Path and Today** | 4.1 to 4.3: the skill map, collapsed lectures, the 4-step scale, Continue, Practice status | 2 days | **done 2026-11-29**: one `GET /api/me/progress` (live mastery from app answers); "Mastered" now only from the mastery rule, which fixed Path (11) disagreeing with Today (3) |
-| **4. Teacher triage** | 4.6 to 4.8: grouped At risk with keyboard and bulk actions, faster review | 1.5 days | |
+| **4. Teacher triage** | 4.6 to 4.8: grouped At risk with keyboard and bulk actions, faster review | 1.5 days | **done 2026-11-29**: contacted marks moved from the browser to the server; review Undo; trends vs week 2 from the same simulator snapshot |
 | **5. Polish** | Question layout, the Impact summary strip, skeleton states checked on slow 3G, an accessibility pass (focus order, screen-reader labels on squares) | 1 day | |
 
 **API additions, all small:**

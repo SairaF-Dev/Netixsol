@@ -90,12 +90,30 @@ def _items() -> list[dict]:
     return sorted(items, key=lambda i: (order[i["kind"]], -i["score"]))
 
 
+def _short(item: dict) -> str:
+    """"Submission s01 and Submission s04" -> "s01 ↔ s04"; "Submission s12" -> "s12"."""
+    ids = [w for w in item["title"].replace(" and ", " ").split() if w != "Submission"]
+    return " ↔ ".join(ids)
+
+
 def queue() -> dict:
     decided = _decisions()
-    items = [{**i, "decision": decided.get(i["id"], {}).get("decision"), "options": DECISIONS[i["kind"]]}
+    bank = service.bank()
+    items = [{**i, "decision": decided.get(i["id"], {}).get("decision"), "options": DECISIONS[i["kind"]],
+              "short": _short(i), "function": getattr(bank.get(i["exercise"]), "function", i["exercise"])}
              for i in _items()]
+    today = time.time() - 24 * 3600
     return {"items": items, "open": sum(i["decision"] is None for i in items),
+            "decided_today": sum(1 for d in decided.values() if (d.get("at") or 0) >= today),
             "counts": {k: sum(i["kind"] == k for i in items) for k in DECISIONS}}
+
+
+def undo(item_id: str) -> dict:
+    """Reopen an item (the 10-second Undo after a decision). Only the decision row goes."""
+    _decisions()
+    with service._db_lock, service._db() as con:
+        con.execute("DELETE FROM review_decisions WHERE item = ?", (item_id,))
+    return {"item": item_id, "decision": None}
 
 
 def detail(item_id: str) -> dict | None:

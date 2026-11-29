@@ -336,3 +336,30 @@ def test_prod_refuses_the_published_dev_password(monkeypatch):
         auth._password()
     monkeypatch.setattr(config, "DEMO_PASSWORD", "a-password-only-the-owner-knows")
     assert auth._password() == "a-password-only-the-owner-knows"
+
+
+# ------------------------------------------------------------------ UI phase 4: triage ----
+def test_contacted_marks_are_shared_on_the_server(teacher):
+    r = teacher.post("/api/class/contacted", json={"students": ["s1", "not-a-student"], "contacted": True})
+    assert r.status_code == 200 and r.json()["updated"] == 1          # unknown ids are ignored
+    c = teacher.get("/api/class/at-risk").json()["contacted"]
+    assert set(c) == {"s1"} and c["s1"]["teacher"] == "teacher"
+    teacher.post("/api/class/contacted", json={"students": ["s1"], "contacted": False})
+    assert teacher.get("/api/class/at-risk").json()["contacted"] == {}
+
+
+def test_students_cannot_mark_contacted(client):
+    login(client, "ali")
+    assert client.post("/api/class/contacted", json={"students": ["s1"]}).status_code == 403
+
+
+def test_review_items_are_short_and_undo_reopens(teacher):
+    q = teacher.get("/api/review").json()
+    item = next(i for i in q["items"] if i["kind"] == "similarity" and i["decision"] is None)
+    assert "↔" in item["short"] and item["function"]
+    assert teacher.post(f"/api/review/{item['id']}", json={"decision": item["options"][0]}).status_code == 200
+    after = teacher.get("/api/review").json()
+    assert after["open"] == q["open"] - 1 and after["decided_today"] >= 1
+    assert teacher.post(f"/api/review/{item['id']}/undo").status_code == 200
+    assert teacher.get("/api/review").json()["open"] == q["open"]
+    assert teacher.post("/api/review/no-such-item/undo").status_code == 404

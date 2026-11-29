@@ -209,14 +209,25 @@ def class_overview(user: User = Depends(require("teacher"))):
     q = review.queue()
     return {k: c[k] for k in ("cohort", "week", "enrolled", "in_class", "left_before_week", "active_this_week",
                               "high", "medium", "avg_mastered", "concepts_total", "weakest", "heatmap",
-                              "section_note")} | {"review_open": q["open"]}
+                              "section_note")} | {"review_open": q["open"], "last_week": c.get("last_week")}
 
 
 @app.get("/api/class/at-risk")
 def class_at_risk(user: User = Depends(require("teacher"))):
     """Students the dropout model flags this week, with the reason in words and a suggested action."""
     c = classroom.load()
-    return {"week": c["week"], "in_class": c["in_class"], "students": c["at_risk"]}
+    return {"week": c["week"], "in_class": c["in_class"], "students": c["at_risk"], "contacted": classroom.contacted()}
+
+
+class ContactedIn(BaseModel):
+    students: list[str] = Field(min_length=1, max_length=500)
+    contacted: bool = True
+
+
+@app.post("/api/class/contacted")
+def class_contacted(body: ContactedIn, user: User = Depends(require("teacher"))):
+    """Mark at-risk students as contacted (or not). Saved on the server with the teacher's name."""
+    return classroom.set_contacted(body.students, user.username, body.contacted)
 
 
 @app.get("/api/review")
@@ -232,6 +243,14 @@ def review_item(item_id: str, user: User = Depends(require("teacher"))):
     if d is None:
         raise HTTPException(404, "No such review item.")
     return d
+
+
+@app.post("/api/review/{item_id}/undo")
+def review_undo(item_id: str, user: User = Depends(require("teacher"))):
+    """Reopen a review item: the Undo shown for 10 seconds after a decision."""
+    if review.detail(item_id) is None:
+        raise HTTPException(404, "No such review item.")
+    return review.undo(item_id)
 
 
 @app.post("/api/review/{item_id}")

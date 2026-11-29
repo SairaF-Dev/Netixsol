@@ -10,9 +10,9 @@ Log in with the teacher account. The menu has six pages.
 
 | | |
 |---|---|
-| **Top row** | students in class, active this week, at risk of dropping out (high and medium), average concepts mastered, items waiting in the review queue |
+| **Top row** | students in class, active this week, at risk of dropping out (high and medium), average concepts mastered, items waiting in the review queue. Where last week is known, a change is shown against it ("+0.6 vs week 2"). The risk and review numbers open those pages |
 | **Weakest concepts** | the concepts the class knows least, among those at least 20% of the class has practised. These are good topics for the next live session |
-| **Mastery by section and concept** | a heatmap; each cell is the share of a section that has mastered a concept, from "Few know it" to "Most know it". Look for a whole column that is pale (a hard concept for everyone), or a pale row (a section falling behind) |
+| **Mastery by section and concept** | a heatmap; each cell is the share of a section that has mastered a concept, from "Few know it" to "Most know it". Columns are grouped by lecture, and the last row is the whole class. Look for a whole column that is pale (a hard concept for everyone), or a pale row (a section falling behind). Tick **Only concepts the class finds hard** to keep just those columns |
 
 ## At risk
 
@@ -23,14 +23,22 @@ These are the students the dropout warning flags this week.
 | **High** | call within 24 hours | about 39% |
 | **Medium** | a personal message in the app or on WhatsApp | about 21% |
 
-**Each row shows:**
+**The page works like an inbox.** It opens on **High** risk students you have not contacted
+yet, grouped by reason (for example *Inactive*, *Struggling*).
 
-- the **reason in words**, for example "struggling: several wrong answers in a row";
-- the **Suggested action** for that reason;
-- the last answer, and the student's section and mastery.
+- **Each group says its suggested action once**, at the top.
+- **Each row shows** the student, their section and mastery, why they were flagged, their last
+  answer and their last 10 answers.
+- **Press Contacted** on a row when you have reached that student.
+- **To contact several at once**, tick their boxes, or the group's box for all of them, then
+  press **Mark contacted** in the dark bar.
+- **Contacted students leave the list.** Tick **Show contacted** to see them again. Pressing
+  **Contacted ✓** undoes the mark.
+- **Marks are saved on the server with your name**, so every teacher and device sees the same
+  list.
 
-Filter by level or reason. Press **Mark contacted** when you have reached a student. It is saved
-in this browser only.
+**Keyboard:** j / k move down and up · x selects the row · c marks it contacted (or all the
+selected rows).
 
 The warning is as good as the visible activity allows: the high and medium groups together
 hold about 47% of the students who will leave. A student who is not flagged can still
@@ -46,6 +54,17 @@ optional note.
 | **Possible copying: needs teacher review** | two submissions to the same exercise are unusually similar. You see both programs side by side, with matching lines marked | Not copying · Talk to both students · Escalate |
 | **Low mark to check** | a mark under 4. Tests can miss a good idea, such as an off-by-one loop or printing instead of returning | Keep the mark · Raise the mark · Talk to the student |
 | **Output imitated a test result** | the program printed something that looks like the grader's output (often harmless debugging, sometimes an attempt to fake a pass; the mark is never affected by it) | Harmless output · Talk to the student · Escalate |
+
+**Working through the queue:**
+
+- **The list on the left** shows each item in one line: the students, the exercise and, for
+  copying, the similarity.
+- **The bar** shows how many you have decided, and how many today.
+- **Deciding:** press a decision button, or its number key (1, 2, 3). The queue moves on to the
+  next open item. A notice offers **Undo** for 10 seconds.
+- **Moving without deciding:** j and k move to the next or previous item.
+- The decision buttons all look the same on purpose: the page should not nudge you towards any
+  of them.
 
 **On copying:**
 

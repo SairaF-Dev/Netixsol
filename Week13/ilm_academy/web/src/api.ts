@@ -152,7 +152,7 @@ export const api = {
 // ---------------- teacher ----------------
 export interface Weak { id: string; name: string; known: number; mastered: number; practised: number }
 export interface Heatmap {
-  concepts: { id: string; name: string }[]
+  concepts: { id: string; name: string; lecture?: string }[]
   sections: { name: string; students: number; values: number[] }[]
 }
 export interface Overview {
@@ -170,6 +170,7 @@ export interface Overview {
   heatmap: Heatmap
   section_note: string
   review_open: number
+  last_week?: { week: number; in_class: number; active: number; avg_mastered: number } | null
 }
 export interface RiskStudent {
   student_id: string
@@ -195,6 +196,8 @@ export interface ReviewItem {
   score: number
   decision: string | null
   options: string[]
+  short?: string        // "s01 ↔ s04"
+  function?: string     // the exercise's function name
 }
 export interface ReviewDetail extends Omit<ReviewItem, 'decision'> {
   stem: string
@@ -207,8 +210,11 @@ export interface ReviewDetail extends Omit<ReviewItem, 'decision'> {
 
 export const teacherApi = {
   overview: () => call<Overview>('/class/overview'),
-  atRisk: () => call<{ week: number; in_class: number; students: RiskStudent[] }>('/class/at-risk'),
-  review: () => call<{ items: ReviewItem[]; open: number; counts: Record<ReviewKind, number> }>('/review'),
+  atRisk: () => call<{ week: number; in_class: number; students: RiskStudent[]; contacted?: Record<string, { teacher: string; at: number }> }>('/class/at-risk'),
+  setContacted: (students: string[], contacted: boolean) =>
+    call<{ updated: number }>('/class/contacted', { method: 'POST', body: JSON.stringify({ students, contacted }) }),
+  review: () => call<{ items: ReviewItem[]; open: number; decided_today?: number; counts: Record<ReviewKind, number> }>('/review'),
+  undo: (id: string) => call<{ item: string }>(`/review/${encodeURIComponent(id)}/undo`, { method: 'POST' }),
   reviewItem: (id: string) => call<ReviewDetail>(`/review/${encodeURIComponent(id)}`),
   decide: (id: string, decision: string, note: string) =>
     call<{ item: string; decision: string }>(`/review/${encodeURIComponent(id)}`, {
