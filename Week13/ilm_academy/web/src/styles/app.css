@@ -415,3 +415,60 @@ kbd { font-family: var(--mono); font-size: 11px; padding: 1px 5px; border: 1px s
   .live-grid, .calc, .stats-3 { grid-template-columns: 1fr; }
   .health-row { flex-direction: column; }
 }
+
+/* ---------- phase 3: skill map, lectures, Today, Practice status ---------- */
+/* one 4-step scale (format.ts LEVELS); mixed from the accent so it works in dark mode too */
+.lvl-new { --lvl: var(--surface-2); }
+.lvl-getting { --lvl: color-mix(in srgb, var(--accent) 28%, var(--surface)); }
+.lvl-probably { --lvl: color-mix(in srgb, var(--accent) 62%, var(--surface)); }
+.lvl-mastered { --lvl: var(--accent); }
+.sq { display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: var(--lvl); border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); flex: none; }
+a.sq:hover, a.sq:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.squares { display: inline-flex; flex-wrap: wrap; gap: 3px; }
+.squares-sm .sq { width: 10px; height: 10px; }
+.legend { list-style: none; margin: 0 0 var(--s-2); padding: 0; display: flex; gap: var(--s-4); flex-wrap: wrap; font-size: var(--t-xs); color: var(--ink-2); }
+.legend li { display: inline-flex; align-items: center; gap: 6px; }
+
+.lectures { display: flex; flex-direction: column; gap: var(--s-2); }
+.lecture > summary { list-style: none; display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-4); cursor: pointer; }
+.lecture > summary::-webkit-details-marker { display: none; }
+.lecture .chev { flex: none; color: var(--ink-3); transition: transform var(--speed); }
+.lecture[open] .chev { transform: rotate(90deg); }
+.lec-name { flex: 1; min-width: 0; font-weight: 500; }
+.lec-count { white-space: nowrap; }
+.lecture[open] > summary { border-bottom: 1px solid var(--line); }
+.lecture .rows { border-top: none; }
+.lvl-word { display: inline-flex; align-items: center; gap: 6px; width: 150px; font-size: var(--t-xs); color: var(--ink-2); }
+.path-page .path-row .path-action { width: 84px; }
+@media (max-width: 640px) {
+  .lecture > summary { flex-wrap: wrap; }
+  .lecture > summary .squares { order: 3; width: 100%; }
+  .lvl-word { width: auto; }
+}
+
+.today-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--s-6); align-items: start; }
+.today-main { display: flex; flex-direction: column; gap: var(--s-6); min-width: 0; }
+.today-side { padding: var(--s-4); display: flex; flex-direction: column; gap: var(--s-3); position: sticky; top: var(--s-5); }
+.prog-big { font-size: var(--t-md); }
+.prog-big strong { font-size: var(--t-2xl); }
+.skillmap { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.skillmap li { display: grid; grid-template-columns: 70px 1fr auto; align-items: center; gap: var(--s-2); }
+.sm-lecture { white-space: nowrap; }
+.cont-row { border-left: 3px solid var(--line-strong); }
+@media (max-width: 1000px) {
+  .today-grid { grid-template-columns: 1fr; }
+  .today-side { position: static; }
+}
+
+.ex-status { white-space: nowrap; }
+.ex-concept { white-space: nowrap; }
+.page.today { max-width: 1180px; }
+@media (max-width: 640px) {
+  /* concept rows: name on its own line, then level · time · action, so names never wrap word by word */
+  .path-page .path-row { flex-wrap: wrap; row-gap: var(--s-1); }
+  .path-page .path-row .path-name { flex: 1 1 100%; }
+  .path-page .path-row .lvl-word { flex: 1; }
+  .path-page .path-row .path-min { width: auto; }
+  .lecture > summary .lec-count { order: 4; width: 100%; padding-left: 28px; }
+  .lecture > summary .squares { padding-left: 28px; }
+}

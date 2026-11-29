@@ -71,6 +71,7 @@ function Asker({ q, concept, position, total }: { q: PracticeQuestion; concept: 
   function next() {
     qc.invalidateQueries({ queryKey: ['practice', concept] })
     qc.invalidateQueries({ queryKey: ['path'] })
+    qc.invalidateQueries({ queryKey: ['progress'] })
   }
 
   // keyboard: 1-5 pick an option, Enter checks / goes on

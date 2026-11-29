@@ -58,6 +58,25 @@ export interface Plan {
   path: PathStep[]
 }
 
+export interface ConceptProgress {
+  id: string
+  name: string
+  lecture_id: string
+  lecture: string
+  p_known: number | null
+  mastered: boolean
+  kind: 'learn' | 'quick check' | null
+  status: string            // 'ready', 'after <names>', or 'mastered'
+  est_minutes: number | null
+  answers: number           // answers given in the app (they update p_known live)
+}
+export interface ExerciseStatus { best_mark: number | null; tries: number; last: number | null; passed_all: boolean }
+export interface Progress {
+  concepts: ConceptProgress[]
+  exercises: Record<string, ExerciseStatus>
+  continue: { kind: 'exercise' | 'concept'; id: string; title: string; at: number; mark?: number | null; examples?: boolean; passed?: number; total?: number } | null
+}
+
 export interface ExerciseSummary {
   id: string
   function: string
@@ -115,6 +134,7 @@ export const api = {
     call<Me>('/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) }),
   logout: () => call<{ ok: boolean }>('/auth/logout', { method: 'POST' }),
   path: () => call<Plan>('/me/path'),
+  progress: () => call<Progress>('/me/progress'),
   exercises: () => call<ExerciseSummary[]>('/exercises'),
   exercise: (id: string) => call<Exercise>(`/exercises/${encodeURIComponent(id)}`),
   submit: (exercise: string, code: string, mode: RunMode = 'submit') =>

@@ -65,6 +65,7 @@ function Workspace({ ex }: { ex: Ex }) {
   useEffect(() => {
     if (run.data && ['done', 'error'].includes(run.data.status)) {
       qc.invalidateQueries({ queryKey: ['exercise', ex.id] })
+      qc.invalidateQueries({ queryKey: ['progress'] })
     }
   }, [run.data, qc, ex.id])
 

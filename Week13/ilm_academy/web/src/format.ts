@@ -13,10 +13,25 @@ export function minutes(m: number): string {
   return `${h.toFixed(h < 10 ? 1 : 0)} h`
 }
 
+// One 4-step scale everywhere a student sees mastery (Path, Today, questions): words, never P(known).
+export type Level = 'new' | 'getting' | 'probably' | 'mastered'
+export const LEVELS: { key: Level; label: string }[] = [
+  { key: 'new', label: 'New to you' }, { key: 'getting', label: 'Getting there' },
+  { key: 'probably', label: 'Probably known' }, { key: 'mastered', label: 'Mastered' },
+]
+// "Mastered" comes ONLY from the mastery rule (P(known) >= 0.95 AND 3 right in a row, decided on
+// the server). A high estimate alone is "Probably known", so every page counts mastery the same way.
+export function levelOf(p: number | null, mastered = false): Level {
+  if (mastered) return 'mastered'
+  if ((p ?? 0) >= 0.8) return 'probably'
+  if ((p ?? 0) >= 0.4) return 'getting'
+  return 'new'
+}
+export const levelLabel = (l: Level) => LEVELS.find((x) => x.key === l)!.label
+
 // P(known) in words, so a number is never the only signal
 export function knownLabel(p: number): string {
-  if (p >= 0.95) return 'Mastered'
-  if (p >= 0.8) return 'Probably known'
+  if (p >= 0.8) return 'Probably known'           // 'Mastered' needs the mastery rule, not a number
   if (p >= 0.4) return 'Getting there'
   return 'New to you'
 }

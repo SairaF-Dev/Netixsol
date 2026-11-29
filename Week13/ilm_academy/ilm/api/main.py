@@ -87,6 +87,13 @@ def my_path(user: User = Depends(require("student"))):
     return plan
 
 
+@app.get("/api/me/progress")
+def my_progress(user: User = Depends(require("student"))):
+    """Skill map (every concept, live level), best mark per exercise, and what to continue."""
+    from ilm.api import progress
+    return progress.progress(user.username, user.learner)
+
+
 @app.get("/api/exercises")
 def exercises(user: User = Depends(current_user)):
     """All coding exercises in learning order (function, concept, difficulty, lesson)."""

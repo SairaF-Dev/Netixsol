@@ -190,6 +190,14 @@ def lesson_index():
 
 def warm_up():
     threading.Thread(target=lesson_index, daemon=True).start()
+    threading.Thread(target=_warm_mastery, daemon=True).start()
+
+
+def _warm_mastery():
+    """Load the BKT tracker once at start-up: the first progress or practice call took seconds."""
+    from ilm.api import practice
+    from ilm.tracing.mastery import MasteryTracker
+    MasteryTracker(practice.bkt_params())
 
 
 def _grade(sid: str, qid: str, code: str, mode: str = "submit"):

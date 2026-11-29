@@ -110,6 +110,23 @@
     }
    }
   },
+  "/api/me/progress": {
+   "get": {
+    "summary": "My Progress",
+    "description": "Skill map (every concept, live level), best mark per exercise, and what to continue.",
+    "operationId": "my_progress_api_me_progress_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/exercises": {
    "get": {
     "summary": "Exercises",

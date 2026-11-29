@@ -14,23 +14,41 @@ in for 8 hours. On a phone, the menu is at the bottom of the screen.
 This is your starting page.
 
 - **The heading** shows how many days your plan takes at your daily study time.
-- **Next step** is the concept to learn now. Press it to start.
+- **Next** is the concept to learn now. Press **Start**.
+- **Continue** takes you back to the last exercise or concept you worked on, with your last
+  mark.
 - **Quick checks · you probably know these** are concepts the platform thinks you already know.
   A few questions confirm it, so you don't spend time re-learning them.
+- **Your progress** (on the right, or below on a phone) is your whole course as small squares,
+  one row per lecture. A square fills in as you practise. Press a square to practise that
+  concept.
 - **Your plan in UrduLish** is the same plan, explained in Roman Urdu.
 
 ## Path
 
-Your whole route through the course, in order:
+Your whole course, one row per lecture. Each row shows its concepts as squares, how many you
+have mastered, and the time left. The lecture you are on is open. Press another to open it.
 
-- what you have **mastered**;
-- what is **ready** (its prerequisites are done);
-- what comes later and **after** which concept;
-- time estimates for each concept;
-- the lecture that teaches each concept.
+**Every concept has a level, in four steps:**
 
-**Mastered** means you got the last 3 questions on it right and the platform is at least 95%
-sure you know it. If you then miss questions, the concept can come back for review.
+| level | means |
+|---|---|
+| New to you | not yet practised, or mostly missed |
+| Getting there | some right answers |
+| Probably known | the platform thinks you know it; a quick check confirms it |
+| Mastered | your last 3 answers were right **and** the platform is at least 95% sure |
+
+A high estimate alone is "Probably known", never "Mastered". If you miss questions on a
+mastered concept, it can come back for review.
+
+**The button on each concept says why you would press it:**
+
+| button | when |
+|---|---|
+| Start | ready to learn |
+| Check | you probably know it, so a few questions confirm it |
+| Review | mastered |
+| Preview | the concepts before it come first (listed under its name), but you can look |
 
 ## Practising a concept
 
@@ -47,7 +65,10 @@ When the concept has a coding exercise, **Try the coding exercise** takes you th
 
 ## Coding exercises
 
-Open **Practice** to see all exercises, or follow the link from a concept.
+Open **Practice** to see all exercises, or follow the link from a concept. Each exercise shows
+its status: **Not started**, your **best mark and tries**, or **Passed 10/10**. The buttons at
+the top show only the exercises you haven't started, have tried, or have passed. Lectures you
+have finished start folded up.
 
 1. Read the task. **Task rule** shows any rule, for example "don't use max()". Breaking a rule
    caps the mark at 4, even if every test passes.
