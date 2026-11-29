@@ -68,20 +68,26 @@ export interface ExerciseSummary {
   first_line: string
 }
 export interface VisibleTest { call: string; expect: string | null; raises: string | null }
-export interface RecentRun { id: string; status: string; created: number; mark: number | null; passed: number | null; total: number | null }
+export interface RecentRun { id: string; status: string; created: number; mark: number | null; passed: number | null; total: number | null; mode?: RunMode }
+export type RunMode = 'submit' | 'examples'
 export interface Exercise extends ExerciseSummary {
   stem: string
   code: string | null
   starter: string
   visible_tests: VisibleTest[]
   hidden_tests: number
+  rules?: string[]          // the task's rules in words; breaking one caps the mark at 4
   recent?: RecentRun[]
 }
 
 export interface Result {
-  mark: number
+  mode?: RunMode
+  mark: number | null              // null for "Run examples": the examples alone are not a mark
   passed: number
   total: number
+  visible?: { call: string; expected: string; passed: boolean }[]   // the tests the exercise page shows
+  hidden_total?: number
+  hidden_passed?: number
   visible_failed: { call: string; expected: string; got: string; why: string }[]
   hidden_failed: number
   hidden_failed_how: { how: string; count: number }[]
@@ -111,8 +117,8 @@ export const api = {
   path: () => call<Plan>('/me/path'),
   exercises: () => call<ExerciseSummary[]>('/exercises'),
   exercise: (id: string) => call<Exercise>(`/exercises/${encodeURIComponent(id)}`),
-  submit: (exercise: string, code: string) =>
-    call<{ id: string }>('/submissions', { method: 'POST', body: JSON.stringify({ exercise, code }) }),
+  submit: (exercise: string, code: string, mode: RunMode = 'submit') =>
+    call<{ id: string }>('/submissions', { method: 'POST', body: JSON.stringify({ exercise, code, mode }) }),
   submission: (id: string) => call<Submission>(`/submissions/${encodeURIComponent(id)}`),
   nextQuestion: (concept: string) => call<PracticeState>(`/practice/next?concept=${encodeURIComponent(concept)}`),
   answer: (question: string, choice: number | null, text: string | null) =>

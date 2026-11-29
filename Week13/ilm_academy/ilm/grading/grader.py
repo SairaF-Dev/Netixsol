@@ -118,6 +118,8 @@ def run_tests(code: str, tests: list[dict]) -> sandbox.SandboxResult:
 
 def grade(sub: dict, q, test_set: str = "edge", use_rules: bool = True, use_speed: bool = True) -> dict:
     tests = [t.model_dump() for t in q.tests]
+    if test_set == "visible":                        # "Run examples": only the tests the student can see
+        tests = [t for t in tests if not t.get("hidden")]
     if test_set == "edge":
         tests += [{"call": c, "expect": e, "hidden": True} for c, e in EDGE.get(q.id, [])]
     r = run_tests(sub["code"], tests)

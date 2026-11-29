@@ -58,7 +58,8 @@ flowchart LR
 
 ## How a code submission flows
 
-1. The student presses **Run tests**. `POST /api/submissions` checks:
+1. The student presses **Submit**, or **Run examples**, which runs only the visible tests and gives no mark.
+   `POST /api/submissions` (with `mode`) checks:
    - the role (students only);
    - the exercise exists;
    - the code is under 20,000 characters;

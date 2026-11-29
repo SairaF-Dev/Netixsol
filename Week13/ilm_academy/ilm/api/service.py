@@ -97,7 +97,16 @@ def exercise_detail(qid: str) -> dict | None:
         return None
     visible = [{"call": t.call, "expect": t.expect, "raises": t.raises} for t in q.tests if not t.hidden]
     return {**exercise_summary(q), "stem": q.stem, "code": q.code, "starter": starter_code(q),
-            "visible_tests": visible, "hidden_tests": hidden_count(q)}
+            "visible_tests": visible, "hidden_tests": hidden_count(q), "rules": task_rules(q)}
+
+
+def task_rules(q) -> list[str]:
+    """The task's rules in words, from the SAME parser the grader enforces (grader.rules_from_stem),
+    so the page never promises a rule the grader does not check, or misses one it does."""
+    from ilm.grading.grader import rules_from_stem
+    words = {"recursive": "solve it recursively: the function calls itself", "for_loop": "use a for loop",
+             "while_loop": "use a while loop", "try_except": "use try/except"}
+    return [words.get(r, f"don't use {r[3:]}()" if r.startswith("no_") else r) for r in rules_from_stem(q.stem)]
 
 
 def starter_code(q) -> str:
@@ -149,12 +158,17 @@ def rate_limited(username: str) -> bool:
     return False
 
 
-def submit(username: str, qid: str, code: str) -> str:
+MODES = ("submit", "examples")    # examples: only the visible tests, quick, no mark
+
+
+def submit(username: str, qid: str, code: str, mode: str = "submit") -> str:
+    if mode not in MODES:
+        raise ValueError(f"mode must be one of {MODES}")
     sid = uuid.uuid4().hex[:16]
     with _db_lock, _db() as con:
         con.execute("INSERT INTO submissions VALUES (?, ?, ?, ?, 'queued', NULL, ?, NULL)",
                     (sid, username, qid, code, time.time()))
-    _pool.submit(_grade, sid, qid, code)
+    _pool.submit(_grade, sid, qid, code, mode)
     return sid
 
 
@@ -178,7 +192,7 @@ def warm_up():
     threading.Thread(target=lesson_index, daemon=True).start()
 
 
-def _grade(sid: str, qid: str, code: str):
+def _grade(sid: str, qid: str, code: str, mode: str = "submit"):
     """Runs in a worker thread: sandbox -> grader -> feedback; stores only the public result."""
     from ilm.grading.feedback import feedback, forbidden_calls, quality
     from ilm.grading.grader import grade
@@ -186,9 +200,13 @@ def _grade(sid: str, qid: str, code: str):
         _save(sid, status="running")
         q = bank()[qid]
         qa_future = _side.submit(quality, code, forbidden_calls(q))     # static checks, in parallel
-        graded = grade({"id": sid, "code": code}, q, test_set="edge")
+        examples = mode == "examples"
+        graded = grade({"id": sid, "code": code}, q, test_set="visible" if examples else "edge", use_speed=not examples)
         fb = feedback(graded, q, code, lesson_index(), qa=qa_future.result())
-        _save(sid, status="done", result=json.dumps(public_result(fb, graded)), finished=time.time())
+        result = public_result(fb, graded)
+        if examples:
+            result.update(mode="examples", mark=None)    # the examples alone are not a mark
+        _save(sid, status="done", result=json.dumps(result), finished=time.time())
     except Exception as e:                    # never leave a submission spinning
         from ilm.grading.sandbox import SandboxUnavailable
         msg = ("Grading is not available right now, so your code was not marked. Try again in a minute."
@@ -200,7 +218,12 @@ def public_result(fb: dict, graded: dict) -> dict:
     """Whitelist of what a student may see. Hidden tests: count and kind only."""
     from ilm.grading.feedback import rule_hint
     t = fb["tests"]
-    return {"mark": fb["mark"], "passed": t["passed"], "total": t["total"],
+    results = graded.get("test_results", [])
+    visible = [{"call": r["call"], "expected": r["expect"] if r["expect"] is not None else f"raises {r['raises']}",
+                "passed": bool(r.get("passed"))} for r in results if not r.get("hidden")]   # the same tests the exercise page shows
+    hidden = [r for r in results if r.get("hidden")]
+    return {"mode": "submit", "mark": fb["mark"], "passed": t["passed"], "total": t["total"],
+            "visible": visible, "hidden_total": len(hidden), "hidden_passed": sum(bool(r.get("passed")) for r in hidden),
             "visible_failed": [{"call": v["call"], "expected": v["expected"], "got": v["got"], "why": v["why"]}
                                for v in t["visible_failed"]],
             "hidden_failed": t["hidden_failed"],
@@ -232,7 +255,7 @@ def recent_submissions(username: str, qid: str, n: int = 5) -> list[dict]:
     out = []
     for sid, status, result, created in rows:
         r = json.loads(result) if result else {}
-        out.append({"id": sid, "status": status, "created": created, "mark": r.get("mark"),
+        out.append({"id": sid, "status": status, "created": created, "mark": r.get("mark"), "mode": r.get("mode", "submit"),
                     "passed": r.get("passed"), "total": r.get("total")})
     return out
 

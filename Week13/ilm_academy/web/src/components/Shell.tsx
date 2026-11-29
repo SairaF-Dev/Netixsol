@@ -1,6 +1,6 @@
 import { BookOpen, ClipboardCheck, Code2, LayoutGrid, Library, LogOut, MessageCircleQuestion, Route as RouteIcon, ShieldCheck, TrendingUp, UserRoundX } from "lucide-react"
 import type { ReactNode } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useLogout, useMe } from '../auth'
 import { TutorPanel, TutorProvider, useTutor, useTutorOptional } from './Tutor'
 
@@ -46,8 +46,11 @@ function Shell({ items, area, tutor = false }: { items: Item[]; area: string; tu
   const { data: me } = useMe()
   const logout = useLogout()
   const tutorState = useTutorOptional()
+  // On an exercise the hints live in the task column and the code needs its width, so the
+  // tutor opens over the page instead of docking as a fourth column.
+  const noDock = useLocation().pathname.startsWith('/student/exercise')
   return (
-    <div className={`shell${tutorState?.open ? ' tutor-open' : ''}`}>
+    <div className={`shell${tutorState?.open ? ' tutor-open' : ''}${noDock ? ' no-dock' : ''}`}>
       <aside className="sidebar" aria-label={`${area} navigation`}>
         <Brand />
         <nav className="side-nav">

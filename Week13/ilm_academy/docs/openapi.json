@@ -818,6 +818,12 @@
       "type": "string",
       "maxLength": 20000,
       "title": "Code"
+     },
+     "mode": {
+      "type": "string",
+      "pattern": "^(submit|examples)$",
+      "title": "Mode",
+      "default": "submit"
      }
     },
     "type": "object",

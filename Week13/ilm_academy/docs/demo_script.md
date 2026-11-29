@@ -43,8 +43,9 @@ Log back in as `ali` for the next three segments.
 
 1. Press **Ask the tutor**. Press the suggestion "print aur return mein kya farq hai?".
    - **Expect:** a short answer in UrduLish, with a link to the lecture.
-2. Open **Practice** and choose a recursion exercise, for example `factorial`. Press **Get a
-   hint**, then **Next hint** three times.
+2. Open **Practice** and choose a recursion exercise, for example `factorial`. Under **Stuck?**
+   (below the task), press **Get a hint**, then **Next hint** three times. Each hint appears under
+   the task, and the editor stays in view.
    - **Expect:** rung 1 is a question, 2 the concept, 3 a partial hint with a `___` blank,
      4 a worked example of a *different* problem.
    - **Say:** "It never gives the solution. Every reply's code is run against this exercise's
@@ -66,7 +67,7 @@ show the results table in `reports/tutor_eval/README.md`.
 
 Open the exercise **largest** (`largest(nums)`: "…without using max()").
 
-1. Paste and press **Run tests**:
+1. Paste it, press **Run examples** (it passes: "Not a mark yet"), then press **Submit**:
 
    ```python
    def largest(nums):
@@ -79,7 +80,7 @@ Open the exercise **largest** (`largest(nums)`: "…without using max()").
 
    **Say:** "Tests alone would give 10. The rule check reads the code itself. That is what took
    agreement with blind marks from 0.64 to 0.92."
-2. Paste the loop version and run again:
+2. Paste the loop version and press **Submit** again:
 
    ```python
    def largest(nums):
@@ -92,8 +93,8 @@ Open the exercise **largest** (`largest(nums)`: "…without using max()").
 
    **Expect:** **10 / 10**, with "All tests pass and the code is clean."
 
-   Point at the line about hidden tests: students see how many failed and how, never the test
-   itself.
+   Point at the row "5 hidden tests passed": students see how many passed and how the others
+   failed, never the test itself.
 
 ## 5:00 Malicious code, blocked (1.5 min) · window A
 

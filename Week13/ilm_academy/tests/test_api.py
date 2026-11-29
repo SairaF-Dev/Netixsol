@@ -65,8 +65,44 @@ def test_public_result_is_a_whitelist_without_hidden_tests():
                     "visible_failed": [{"call": "f(1)", "expected": "1", "got": "2", "why": "wrong"}],
                     "hidden_failed": 1, "hidden_failed_how": [{"how": "returned a wrong value", "count": 1}]},
           "_hidden_calls": [{"call": "f(SECRET)", "expect": "'SECRET'"}]}
-    graded = {"status": "ok", "test_results": [{"call": "f(SECRET)", "expect": "'SECRET'", "hidden": True}]}
-    assert "SECRET" not in json.dumps(service.public_result(fb, graded))
+    graded = {"status": "ok", "test_results": [
+        {"call": "f(1)", "expect": "1", "raises": None, "hidden": False, "passed": False, "got": "2"},
+        {"call": "f(SECRET)", "expect": "'SECRET'", "raises": None, "hidden": True, "passed": False, "got": "x"}]}
+    out = service.public_result(fb, graded)
+    assert "SECRET" not in json.dumps(out)
+    assert out["visible"] == [{"call": "f(1)", "expected": "1", "passed": False}]     # per-test rows: visible only
+    assert (out["hidden_total"], out["hidden_passed"]) == (1, 0)
+
+
+def test_run_examples_grades_visible_tests_only_and_gives_no_mark(monkeypatch, tmp_path):
+    """'Run examples' must never run (or reveal) hidden tests, and must not produce a mark."""
+    from ilm.grading import grader
+    seen = {}
+
+    def fake_grade(sub, q, test_set="edge", use_rules=True, use_speed=True):
+        seen.update(test_set=test_set, use_speed=use_speed)
+        return {"id": sub["id"], "status": "ok", "mark": 10.0, "rules_broken": [], "slow": None, "run_error": None,
+                "test_results": [{"call": "f(1)", "expect": "1", "raises": None, "hidden": False, "passed": True, "got": "1"}]}
+    monkeypatch.setattr(grader, "grade", fake_grade)
+    monkeypatch.setattr(service.config, "API_DB", tmp_path / "t.sqlite3")
+    monkeypatch.setattr(service, "lesson_index", lambda: None)
+    qid = next(q.id for q in service.bank().values() if q.type == "code")
+    with service._db_lock, service._db() as con:
+        con.execute("INSERT INTO submissions VALUES ('e1', 'ali', ?, 'x', 'queued', NULL, 0, NULL)", (qid,))
+    service._grade("e1", qid, "def f(x):\n    return x\n", mode="examples")
+    s = service.get_submission("e1", "ali")
+    assert seen == {"test_set": "visible", "use_speed": False}
+    assert s["status"] == "done" and s["result"]["mode"] == "examples" and s["result"]["mark"] is None
+    with pytest.raises(ValueError):
+        service.submit("ali", qid, "x", mode="everything")
+
+
+def test_exercise_rules_come_from_the_graders_own_parser():
+    from ilm.grading.grader import rules_from_stem
+    for q in service.bank().values():
+        if q.type == "code":
+            assert len(service.task_rules(q)) == len(rules_from_stem(q.stem))
+    assert service.task_rules(service.bank()["iterating_lists-03"]) == ["don't use max()"]
 
 
 def test_submissions_are_rate_limited(monkeypatch):

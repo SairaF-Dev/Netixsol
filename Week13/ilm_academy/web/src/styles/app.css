@@ -167,6 +167,41 @@ section > .label { margin-bottom: var(--s-2); display: block; }
 .next-step { border-left: 3px solid var(--accent); padding-left: var(--s-3); display: flex; flex-direction: column; gap: var(--s-1); }
 .next-step p { font-size: var(--t-md); }
 
+/* Phase 2 workspace: once there is a result it gets real room (the feedback is the point),
+   instead of a strip under a big empty editor. */
+.exercise.has-result { grid-template-rows: minmax(0, 1fr) minmax(240px, 46vh); }
+.exercise.has-result .ex-result { max-height: none; border-top: 1px solid var(--line); }
+.ex-title { display: flex; flex-direction: column; gap: 2px; }
+.note-rule { background: var(--warn-soft); border-left: 3px solid var(--warn); }
+.example-list { list-style: none; margin: var(--s-2) 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-1); }
+.example-list li { padding: var(--s-2) var(--s-3); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); font-size: var(--t-sm); }
+
+.stuck { display: flex; flex-direction: column; gap: var(--s-2); padding-top: var(--s-4); border-top: 1px solid var(--line); }
+.stuck .ladder { grid-template-columns: repeat(2, 1fr); }
+.stuck .ladder li { font-size: 12px; }
+.stuck-hint { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-3); background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--r); }
+.stuck-hint p { overflow-wrap: anywhere; }
+.stuck-actions { display: flex; gap: var(--s-2); flex-wrap: wrap; }
+
+.score-main .score-of { font-size: var(--t-md); color: var(--ink-3); font-weight: 500; }
+.test-rows { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.test-row { display: flex; gap: var(--s-2); align-items: flex-start; padding: var(--s-2) var(--s-3); border-top: 1px solid var(--line); }
+.test-row:first-child { border-top: none; }
+.test-row .t-icon { flex: none; margin-top: 3px; }
+.test-row.is-pass .t-icon { color: var(--ok); }
+.test-row.is-fail .t-icon { color: var(--bad); }
+.test-row.is-fail { background: var(--bad-soft); }
+.t-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.t-body code { overflow-wrap: anywhere; }
+.how-list { margin: 0; padding-left: var(--s-4); }
+.next-submit { align-self: flex-start; margin-top: var(--s-1); }
+.quality-box summary { cursor: pointer; }
+.quality-box[open] summary { margin-bottom: var(--s-2); }
+.kbd-hint { white-space: nowrap; }
+kbd { font-family: var(--mono); font-size: 11px; padding: 1px 5px; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 4px; background: var(--surface); }
+.tab-dot { display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: var(--accent); vertical-align: middle; }
+.editor-bar .saved { margin-left: auto; }
+
 .show-sm { display: none; }          /* before the media rule below, which turns it on for phones */
 @media (max-width: 860px) {
   .exercise { display: flex; flex-direction: column; height: auto; min-height: calc(100vh - 110px); }
@@ -323,8 +358,8 @@ section > .label { margin-bottom: var(--s-2); display: block; }
 }
 /* wide screens: the tutor docks beside the content instead of covering the student's work */
 @media (min-width: 1100px) {
-  .shell.tutor-open .content { margin-right: 400px; }
-  .shell.tutor-open .tutor { box-shadow: none; }
+  .shell.tutor-open:not(.no-dock) .content { margin-right: 400px; }
+  .shell.tutor-open:not(.no-dock) .tutor { box-shadow: none; }
 }
 
 /* ---------- question practice ---------- */

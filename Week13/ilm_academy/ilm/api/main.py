@@ -40,6 +40,7 @@ class LoginIn(BaseModel):
 class SubmissionIn(BaseModel):
     exercise: str = Field(max_length=60)
     code: str = Field(max_length=service.MAX_CODE_CHARS)
+    mode: str = Field(default="submit", pattern="^(submit|examples)$")   # examples: visible tests only, no mark
 
 
 def _me(user: User) -> dict:
@@ -112,7 +113,7 @@ def submit(body: SubmissionIn, user: User = Depends(require("student"))):
         raise HTTPException(422, "Write some code first.")
     if service.rate_limited(user.username):
         raise HTTPException(429, "That's a lot of runs in one minute. Wait a moment and try again.")
-    return {"id": service.submit(user.username, body.exercise, body.code)}
+    return {"id": service.submit(user.username, body.exercise, body.code, body.mode)}
 
 
 @app.get("/api/submissions/{sid}")

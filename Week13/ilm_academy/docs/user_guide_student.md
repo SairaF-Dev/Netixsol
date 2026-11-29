@@ -49,20 +49,28 @@ When the concept has a coding exercise, **Try the coding exercise** takes you th
 
 Open **Practice** to see all exercises, or follow the link from a concept.
 
-1. Read the task. **Task rule** shows any rule, for example "do not use `max()`". Breaking it
-   costs marks even if the tests pass.
-2. Write your function in the editor. The **Example tests** show some of the calls the grader
-   tries.
-3. Press **Run tests**. Your code runs in a safe sandbox with no internet and a 10-second limit,
-   so a mistake can't break anything. The result usually takes 1-2 seconds.
+1. Read the task. **Task rule** shows any rule, for example "don't use max()". Breaking a rule
+   caps the mark at 4, even if every test passes.
+2. Write your function in the editor. **Examples** shows calls the grader tries, and what each
+   should give.
+3. Try it:
+   - **Run examples** (Ctrl+Enter) checks only the examples. It is quick and gives no mark, so
+     try as often as you like.
+   - **Submit** (Ctrl+Shift+Enter) runs every test, including the hidden ones, and gives your
+     mark.
+
+   Your code runs in a safe sandbox with no internet and a 10-second limit, so a mistake can't
+   break anything. A result usually takes 1-2 seconds.
 4. The result shows:
-   - **your mark out of 10**;
-   - **every example test that failed**, with what was expected and what your code returned;
-   - **how many hidden tests failed and how** (wrong value, error, too slow). The hidden tests
-     themselves stay secret, so the mark shows whether you solved the problem, not whether you
-     matched the examples;
+   - **your mark out of 10** (after Submit);
+   - **one row per test**, with a tick or a cross. A failed example shows what your code
+     returned;
+   - **the hidden tests:** how many passed, and how the others failed (wrong value, error, too
+     slow). The tests themselves stay secret, so the mark shows whether you solved the problem,
+     not just the examples;
+   - **any broken task rule**;
    - **Next step**: the one most useful thing to fix first;
-   - **Code quality** tips, and a link to the lecture on the concept.
+   - **Code quality** tips (press to open), and a link to the lecture on the concept.
 5. Fix your code and run again. **Your recent runs** keeps your last 5.
 
 You can run up to 12 times a minute. If you see "That's a lot of runs in one minute", wait a
@@ -82,7 +90,8 @@ Press **Ask the tutor** (on a phone, **Ask**) on any page.
 
 - **Ask anything about the course**, in English or UrduLish, for example "print aur return mein
   kya farq hai?". The answer comes from the course lectures, with links to the lesson.
-- **On an exercise, press Get a hint.** Each further press goes one step further:
+- **On an exercise, use Stuck? → Get a hint** below the task. The hint appears right there, and
+  the editor stays in view. Each further press goes one step further:
   1. a question that helps you notice the problem;
   2. the concept you need;
   3. a partial hint pointing at your code;
