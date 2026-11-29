@@ -42,10 +42,16 @@ function Detail({ id }: { id: string }) {
   const [showAlerts, setShowAlerts] = useState(false);
   const q = useQuery({ queryKey: ["incident", id], queryFn: () => api<Incident>(`/incidents/${id}`) });
   const run = useMutation({
-    mutationFn: () => api<{ proposals: { proposed: unknown[]; refused_by_policy: unknown[] } }>(
+    mutationFn: () => api<{ proposals: { proposed: unknown[];
+        refused_by_policy: { playbook: string; target: string; why: string }[] } }>(
       `/incidents/${id}/investigate`, { method: "POST", analyst: me }),
     onSuccess: (r) => {
-      toast(`Investigation done. ${r.proposals.proposed.length} action(s) proposed for approval.`);
+      // a re-run re-proposes the same actions: those duplicates are not news, real policy refusals are
+      const refused = r.proposals.refused_by_policy.filter((x) => !x.why.includes("already exists"));
+      const dups = r.proposals.refused_by_policy.length - refused.length;
+      toast(`Investigation done. ${r.proposals.proposed.length} action(s) proposed for approval` +
+        (dups ? `, ${dups} already proposed` : "") + "." +
+        refused.map((x) => ` Policy refused ${x.playbook} ${x.target}: ${x.why}.`).join(""));
       qc.invalidateQueries({ queryKey: ["incident", id] }); qc.invalidateQueries({ queryKey: ["summary"] });
     },
     onError: (e) => toast((e as Error).message, true),

@@ -85,7 +85,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const push = useCallback((text: string, err = false) => {
     const id = Date.now() + Math.random();
     setItems((xs) => [...xs, { id, text, err }]);
-    setTimeout(() => setItems((xs) => xs.filter((x) => x.id !== id)), err ? 7000 : 4000);
+    setTimeout(() => setItems((xs) => xs.filter((x) => x.id !== id)), err || text.length > 90 ? 9000 : 4000);   // long messages stay longer
   }, []);
   return (
     <ToastCtx.Provider value={push}>
