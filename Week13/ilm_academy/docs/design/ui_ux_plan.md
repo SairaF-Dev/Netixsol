@@ -1,5 +1,7 @@
 # Ilm Academy: UI/UX plan (Day 5)
 
+> Next round, from screenshots of the running app: [ui_ux_improvements.md](ui_ux_improvements.md).
+
 What the student app and the teacher app look like, what each screen does, and the rules
 that keep them looking like a product people use, not a template. Every example on this page
 is real content from this project (the reports and data in this repo); nothing is invented
