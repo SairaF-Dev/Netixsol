@@ -90,10 +90,14 @@ function Asker({ q, concept, position, total }: { q: PracticeQuestion; concept: 
   })
 
   return (
-    <section className="question panel" aria-labelledby="q-stem">
-      <p className="small muted num">Question {Math.min(position, total)} of {total} · Level {q.difficulty}</p>
-      <p id="q-stem" className="q-stem">{q.stem}</p>
-      {q.code && <pre className="code-block">{q.code}</pre>}
+    <section className={`question panel${q.code ? ' has-code' : ''}`} aria-labelledby="q-stem">
+      {/* wide screens + code: the code on the left, the answer on the right, so neither scrolls away */}
+      <div className="q-left">
+        <p className="small muted num">Question {Math.min(position, total)} of {total} · Level {q.difficulty}</p>
+        <p id="q-stem" className="q-stem">{q.stem}</p>
+        {q.code && <pre className="code-block">{q.code}</pre>}
+      </div>
+      <div className="q-right">
 
       {q.type === 'mcq' ? (
         <div className="options" role="radiogroup" aria-labelledby="q-stem">
@@ -137,6 +141,7 @@ function Asker({ q, concept, position, total }: { q: PracticeQuestion; concept: 
           <button className="btn btn-primary" onClick={next} autoFocus>Next question</button>
         </div>
       )}
+      </div>
     </section>
   )
 }

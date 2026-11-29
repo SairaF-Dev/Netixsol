@@ -19,7 +19,8 @@ const theme = EditorView.theme({
   '.cm-gutters': { backgroundColor: 'var(--code-bg)', color: 'var(--ink-3)', border: 'none', borderRight: '1px solid var(--line)' },
   '.cm-activeLine': { backgroundColor: 'color-mix(in srgb, var(--accent-soft) 45%, transparent)' },
   '.cm-activeLineGutter': { backgroundColor: 'transparent', color: 'var(--ink-2)' },
-  '&.cm-focused': { outline: 'none' },
+  // a visible focus ring: keyboard users must see that the editor has focus
+  '&.cm-focused': { outline: '2px solid var(--accent)', outlineOffset: '-2px' },
   '.cm-selectionBackground, &.cm-focused .cm-selectionBackground, ::selection': { backgroundColor: 'var(--accent-soft) !important' },
   '.cm-cursor': { borderLeftColor: 'var(--accent)' },
   '.cm-scroller': { fontFamily: 'var(--mono)', lineHeight: '1.6' },
@@ -32,7 +33,8 @@ export default function CodeEditor({ value, onChange, label }: { value: string; 
       onChange={onChange}
       height="100%"
       theme="none"
-      extensions={[python(), theme, syntaxHighlighting(highlight)]}
+      // the name goes on the editable area itself (role textbox), where screen readers announce it
+      extensions={[python(), theme, syntaxHighlighting(highlight), EditorView.contentAttributes.of({ 'aria-label': label })]}
       basicSetup={{ foldGutter: false, highlightActiveLineGutter: true, autocompletion: false, searchKeymap: false }}
       aria-label={label}
       className="code-editor"

@@ -10,6 +10,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel, Field
 
 from ilm import config
@@ -28,6 +29,9 @@ async def lifespan(_app):
 
 app = FastAPI(title="Ilm Academy API", version="0.1", docs_url="/api/docs", openapi_url="/api/openapi.json",
               lifespan=lifespan)
+# Students are often on mobile data: compress JS, CSS and JSON (the main bundle is 379 KB raw, about
+# 120 KB gzipped). Measured on simulated slow 3G before this: 21.5 s to the exercise page.
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.add_middleware(CORSMiddleware, allow_origins=config.CORS_ORIGINS, allow_credentials=True,
                    allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 
@@ -307,7 +311,16 @@ if _DIST.exists():
     from fastapi.responses import FileResponse
     from fastapi.staticfiles import StaticFiles
 
-    app.mount("/assets", StaticFiles(directory=_DIST / "assets"), name="assets")
+    class _Assets(StaticFiles):
+        """Vite gives every built file a content hash in its name, so a file never changes under
+        the same name: browsers may keep it for a year. index.html is not cached (below)."""
+        async def get_response(self, path, scope):
+            r = await super().get_response(path, scope)
+            if r.status_code == 200:
+                r.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+            return r
+
+    app.mount("/assets", _Assets(directory=_DIST / "assets"), name="assets")
 
     @app.get("/{path:path}", include_in_schema=False)
     def web_app(path: str):
@@ -316,4 +329,5 @@ if _DIST.exists():
         f = (_DIST / path).resolve()
         if path and f.is_file() and _DIST.resolve() in f.parents:      # favicon.svg etc., never outside dist
             return FileResponse(f)
-        return FileResponse(_DIST / "index.html")
+        # always re-checked, so a new build's asset names reach the browser at once
+        return FileResponse(_DIST / "index.html", headers={"Cache-Control": "no-cache"})

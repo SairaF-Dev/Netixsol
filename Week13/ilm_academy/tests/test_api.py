@@ -363,3 +363,10 @@ def test_review_items_are_short_and_undo_reopens(teacher):
     assert teacher.post(f"/api/review/{item['id']}/undo").status_code == 200
     assert teacher.get("/api/review").json()["open"] == q["open"]
     assert teacher.post("/api/review/no-such-item/undo").status_code == 404
+
+
+def test_responses_are_compressed_for_slow_connections(client):
+    """Students are often on mobile data: JSON (and the app's JS/CSS) go out gzipped."""
+    login(client, "ali")
+    r = client.get("/api/exercises", headers={"Accept-Encoding": "gzip"})
+    assert r.status_code == 200 and r.headers.get("content-encoding") == "gzip"

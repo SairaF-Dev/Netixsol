@@ -17,13 +17,37 @@ export default function Impact() {
         <h1>Impact</h1>
         <p className="muted">What the platform changes, measured so far. Each section names the report its numbers come from.</p>
       </header>
-      <Adaptive d={d} />
-      <Hours d={d} />
+      <Summary d={d} />
+      <div id="adaptive"><Adaptive d={d} /></div>
+      <div id="hours"><Hours d={d} /></div>
       <Dropout d={d} />
-      <Grading d={d} />
-      <Safety d={d} />
+      <div id="grading"><Grading d={d} /></div>
+      <div id="safety"><Safety d={d} /></div>
       <AbTest d={d} />
     </div>
+  )
+}
+
+/** The four headline numbers, each saying what it is and how sure it is, each linking to its section. */
+function Summary({ d }: { d: ImpactData }) {
+  const drop = d.adaptive.diff.dropped_by_week3.diff
+  const hours = Math.round((3000 * (1 - d.review_share) * 3) / 60)
+  const tiles = [
+    { href: '#adaptive', big: pts(drop), what: 'Dropout before week 4, adaptive vs fixed', how: 'simulated students' },
+    { href: '#grading', big: d.grading.kappa_final.toFixed(2), what: 'Grading agreement with blind marks (kappa)', how: '50 submissions' },
+    { href: '#safety', big: `${d.sandbox.contained}/${d.sandbox.attacks}`, what: 'Sandbox attacks contained', how: 'attack suite' },
+    { href: '#hours', big: `~${hours} h`, what: 'Teacher time saved a week by auto-grading', how: 'assumes 3 min a submission' },
+  ]
+  return (
+    <dl className="stats impact-summary">
+      {tiles.map((t) => (
+        <div key={t.href} className="stat">
+          <dt>{t.what}</dt>
+          <dd className="num"><a href={t.href}>{t.big}</a></dd>
+          <span className="small muted">{t.how}</span>
+        </div>
+      ))}
+    </dl>
   )
 }
 
