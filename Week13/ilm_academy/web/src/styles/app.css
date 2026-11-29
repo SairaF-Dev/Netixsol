@@ -511,3 +511,12 @@ a.sq:hover, a.sq:focus-visible { outline: 2px solid var(--ink); outline-offset: 
 .impact-summary .stat dt { min-height: 2.6em; }
 .impact-summary dd a { text-decoration: none; }
 .impact [id] { scroll-margin-top: var(--s-5); }
+
+/* login: show/hide password */
+.password-wrap { position: relative; }
+.password-wrap input { width: 100%; padding-right: 44px; }
+.password-eye { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); width: 36px; height: 36px; display: grid; place-items: center; border: none; border-radius: var(--r); background: none; color: var(--ink-2); cursor: pointer; }
+.password-eye:hover { color: var(--ink); background: var(--surface-2); }
+.password-eye:focus-visible { outline: none; box-shadow: var(--focus); }
+/* Edge adds its own reveal eye to password fields: hide it, ours is the one control */
+.password-wrap input::-ms-reveal, .password-wrap input::-ms-clear { display: none; }
