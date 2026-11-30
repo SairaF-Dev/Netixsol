@@ -1,0 +1,22 @@
+{
+  "nodes_count": 111662,
+  "edges_count": 291423,
+  "total_directed_road_km": 21677.18,
+  "highway_breakdown_km": {
+    "residential": 15434.92,
+    "living_street": 2012.73,
+    "tertiary": 1559.27,
+    "unclassified": 919.1,
+    "secondary": 879.96,
+    "primary": 389.51,
+    "motorway": 143.98,
+    "trunk": 100.39,
+    "motorway_link": 80.2,
+    "busway": 52.75,
+    "primary_link": 39.21,
+    "secondary_link": 29.15,
+    "trunk_link": 25.58,
+    "tertiary_link": 10.21,
+    "crossing": 0.23
+  }
+}

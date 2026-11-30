@@ -1,0 +1,15 @@
+@channel
+:loudspeaker: Week 15 Capstone: AI Last-Mile Logistics Platform
+Day 1: Geospatial Foundation, Address Intelligence & Data Generation
+
+Scenario: Our client RaftarExpress (Lahore, 25,000 orders/day, 800 riders) loses money on long routes, wrong ETAs and messy addresses. Today you set up the map, routing engine, address pipeline and realistic data.
+
+Tasks
+:one: Road Network & Routing: Lahore network with OSMnx, OSRM/Valhalla in Docker, and travel-time matrices. Compare straight-line vs real road distance.
+:two: H3 Indexing: convert hubs, orders and riders to H3 hexagons (justify the resolution) and aggregate into heatmaps.
+:three: Address Intelligence: normalise text, parse with an LLM (house, street, block, area, landmark), geocode with Nominatim + landmark matching, and add a confidence score. Evaluate on 200 labelled addresses (% within 100 m).
+:four: Synthetic Data Generator: 60 days of orders and riders with peaks (lunch, dinner, Ramadan, rain, sale days), traffic and COD refusal behaviour. Store in PostgreSQL + PostGIS and document the assumptions.
+:five: Geospatial EDA: order heatmaps, delivery time by area, late and refusal hotspots, rider utilisation, and supply vs demand at peaks, each with an insight.
+
+:package: Deliverable: routing engine, address pipeline, data generator and EDA maps pushed to GitHub.
+:warning: OpenStreetMap + synthetic data only. No real customer details.

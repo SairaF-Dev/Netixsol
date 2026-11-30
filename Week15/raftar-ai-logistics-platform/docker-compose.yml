@@ -1,0 +1,40 @@
+services:
+  postgis:
+    image: postgis/postgis:16-3.4
+    container_name: raftar_postgis
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-raftar_logistics}
+      POSTGRES_USER: ${POSTGRES_USER:-raftar}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-raftar_secret_pw}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - raftar_pgdata:/var/lib/postgresql/data
+      - ./sql/01_day1_foundation.sql:/docker-entrypoint-initdb.d/01_day1_foundation.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-raftar} -d ${POSTGRES_DB:-raftar_logistics}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - raftar-net
+
+  osrm:
+    image: ghcr.io/project-osrm/osrm-backend:latest
+    container_name: raftar_osrm
+    restart: unless-stopped
+    command: osrm-routed --algorithm mld --max-table-size 5000 /data/lahore.osrm
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./data/osrm:/data
+    networks:
+      - raftar-net
+
+volumes:
+  raftar_pgdata:
+
+networks:
+  raftar-net:
+    driver: bridge

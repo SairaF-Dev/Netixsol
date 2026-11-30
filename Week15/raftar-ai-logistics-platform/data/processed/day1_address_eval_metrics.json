@@ -1,0 +1,14 @@
+{
+  "total_evaluated": 200,
+  "pct_within_100m": 95.0,
+  "pct_within_250m": 95.5,
+  "median_error_m": 40.56,
+  "mean_error_m": 217.9,
+  "mean_confidence": 0.939,
+  "high_conf_pct_within_100m": 95.0,
+  "parser_mode": "gemini-3.8-flash",
+  "source_breakdown": {
+    "osm_landmark_matched": 148,
+    "nominatim+landmark_verified": 52
+  }
+}
