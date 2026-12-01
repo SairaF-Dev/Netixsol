@@ -1,0 +1,81 @@
+{
+  "test_cod_orders": 45000,
+  "base_refusal_rate_pct": 5.96,
+  "scale_pos_weight_used": 14.22,
+  "unweighted_pr_auc": 0.1107,
+  "imbalance_lgbm_pr_auc": 0.1045,
+  "roc_auc": 0.6511,
+  "recall_at_top_10pct": 22.72,
+  "precision_at_top_10pct": 13.53,
+  "lift_at_top_10pct": 2.27,
+  "mean_calibrated_prob_pct": 6.31,
+  "weekly_protected_gmv_pkr": 1829472,
+  "top_5_shap_features": [
+    {
+      "feature": "hex_hist_cod_refusal_rate",
+      "mean_abs_shap": 0.05
+    },
+    {
+      "feature": "address_confidence",
+      "mean_abs_shap": 0.0447
+    },
+    {
+      "feature": "order_value_pkr",
+      "mean_abs_shap": 0.008
+    },
+    {
+      "feature": "is_late_night",
+      "mean_abs_shap": 0.0046
+    },
+    {
+      "feature": "is_high_value_cod",
+      "mean_abs_shap": 0.0042
+    }
+  ],
+  "action_tiers": [
+    {
+      "risk_tier": "CRITICAL",
+      "recommended_action": "Require Partial/Full Prepayment (JazzCash/Card) or Call-Center Verification",
+      "orders_count": 1028,
+      "share_of_cod_pct": 2.28,
+      "mean_pred_prob_pct": 18.62,
+      "empirical_refusal_rate_pct": 17.61,
+      "refused_orders_captured": 181,
+      "share_of_all_refusals_pct": 6.75,
+      "est_protected_gmv_pkr_per_week": 502130
+    },
+    {
+      "risk_tier": "HIGH",
+      "recommended_action": "Offer PKR 100 Instant Prepayment Discount or Better Off-Peak Time Slot",
+      "orders_count": 5238,
+      "share_of_cod_pct": 11.64,
+      "mean_pred_prob_pct": 12.19,
+      "empirical_refusal_rate_pct": 12.12,
+      "refused_orders_captured": 635,
+      "share_of_all_refusals_pct": 23.69,
+      "est_protected_gmv_pkr_per_week": 692118
+    },
+    {
+      "risk_tier": "MEDIUM",
+      "recommended_action": "Send Automated WhatsApp OTP Confirmation + Live GPS Pin Check",
+      "orders_count": 16479,
+      "share_of_cod_pct": 36.62,
+      "mean_pred_prob_pct": 6.98,
+      "empirical_refusal_rate_pct": 6.36,
+      "refused_orders_captured": 1048,
+      "share_of_all_refusals_pct": 39.1,
+      "est_protected_gmv_pkr_per_week": 635224
+    },
+    {
+      "risk_tier": "LOW",
+      "recommended_action": "Standard Frictionless COD Dispatch",
+      "orders_count": 22255,
+      "share_of_cod_pct": 49.46,
+      "mean_pred_prob_pct": 3.86,
+      "empirical_refusal_rate_pct": 3.67,
+      "refused_orders_captured": 816,
+      "share_of_all_refusals_pct": 30.45,
+      "est_protected_gmv_pkr_per_week": 0
+    }
+  ]
+}

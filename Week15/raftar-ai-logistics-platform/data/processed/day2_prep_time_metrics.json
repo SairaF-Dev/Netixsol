@@ -1,0 +1,15 @@
+{
+  "hub_median_baseline_mae_mins": 2.336,
+  "lgbm_prep_mae_mins": 1.518,
+  "mae_improvement_pct": 35.02,
+  "naive_avg_rider_wait_mins": 7.48,
+  "static_hold_avg_rider_wait_mins": 2.49,
+  "ml_jit_avg_rider_wait_mins": 1.83,
+  "avg_rider_wait_saved_mins_per_order": 5.65,
+  "rider_wait_reduction_pct": 75.5,
+  "daily_fleet_hours_saved_at_25k_orders": 2353.6,
+  "equivalent_fte_riders_unlocked": 294.2,
+  "naive_avg_food_wait_mins": 0.0,
+  "ml_jit_avg_food_wait_mins": 0.1,
+  "pct_orders_food_waits_over_3m": 0.07
+}

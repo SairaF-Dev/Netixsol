@@ -1,0 +1,70 @@
+{
+  "active_h3_res8_cells": 720,
+  "forecast_horizon_hours": 24,
+  "overall_seasonal_naive_24h_wape_pct": 71.09,
+  "overall_seasonal_naive_168h_wape_pct": 80.54,
+  "overall_lightgbm_wape_pct": 55.19,
+  "wape_improvement_pct": 22.4,
+  "regime_breakdown": [
+    {
+      "regime": "Overall (18 Test Days, 24h Horizon)",
+      "hex_hours": 397440,
+      "total_actual_orders": 556843,
+      "seasonal_naive_24h_wape_pct": 71.09,
+      "seasonal_naive_168h_wape_pct": 80.54,
+      "lightgbm_wape_pct": 55.19,
+      "lightgbm_mae_orders": 0.773,
+      "wape_reduction_vs_naive24_pct": 22.4
+    },
+    {
+      "regime": "Regular Days",
+      "hex_hours": 172800,
+      "total_actual_orders": 243586,
+      "seasonal_naive_24h_wape_pct": 72.92,
+      "seasonal_naive_168h_wape_pct": 92.73,
+      "lightgbm_wape_pct": 54.57,
+      "lightgbm_mae_orders": 0.769,
+      "wape_reduction_vs_naive24_pct": 25.2
+    },
+    {
+      "regime": "Ramadan Days (Sehri & Pre-Iftar)",
+      "hex_hours": 224640,
+      "total_actual_orders": 313257,
+      "seasonal_naive_24h_wape_pct": 69.68,
+      "seasonal_naive_168h_wape_pct": 71.05,
+      "lightgbm_wape_pct": 55.67,
+      "lightgbm_mae_orders": 0.776,
+      "wape_reduction_vs_naive24_pct": 20.1
+    },
+    {
+      "regime": "Sale Surge Days",
+      "hex_hours": 34560,
+      "total_actual_orders": 68377,
+      "seasonal_naive_24h_wape_pct": 60.59,
+      "seasonal_naive_168h_wape_pct": 75.51,
+      "lightgbm_wape_pct": 46.99,
+      "lightgbm_mae_orders": 0.93,
+      "wape_reduction_vs_naive24_pct": 22.4
+    },
+    {
+      "regime": "Rainy Hours",
+      "hex_hours": 8640,
+      "total_actual_orders": 18828,
+      "seasonal_naive_24h_wape_pct": 58.59,
+      "seasonal_naive_168h_wape_pct": 64.05,
+      "lightgbm_wape_pct": 47.44,
+      "lightgbm_mae_orders": 1.034,
+      "wape_reduction_vs_naive24_pct": 19.0
+    },
+    {
+      "regime": "Ramadan <-> Regular Transition Day",
+      "hex_hours": 17280,
+      "total_actual_orders": 22165,
+      "seasonal_naive_24h_wape_pct": 108.21,
+      "seasonal_naive_168h_wape_pct": 102.58,
+      "lightgbm_wape_pct": 57.47,
+      "lightgbm_mae_orders": 0.737,
+      "wape_reduction_vs_naive24_pct": 46.9
+    }
+  ]
+}

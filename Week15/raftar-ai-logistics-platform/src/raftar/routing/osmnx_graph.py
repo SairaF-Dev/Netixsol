@@ -213,7 +213,7 @@ def run_circuity_analysis(
     m = folium.Map(
         location=[settings.lahore_center_lat, settings.lahore_center_lon],
         zoom_start=12,
-        tiles="CartoDB positron",
+        tiles="OpenStreetMap",
     )
     colors = ["#e41a1c", "#377eb8", "#4daf4a", "#984ea3", "#ff7f00"]
 

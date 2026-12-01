@@ -1,0 +1,53 @@
+{
+  "nominal_vs_empirical_coverage_pct": {
+    "P10_target_10pct": 12.88,
+    "P50_target_50pct": 52.23,
+    "P90_target_90pct": 90.6
+  },
+  "p50_mae_mins": 1.683,
+  "mean_p50_to_p90_buffer_mins": 3.28,
+  "pct_delivered_on_or_before_p90": 90.6,
+  "pct_late_under_old_promise": 3.34,
+  "conformal_offsets_mins": {
+    "p10": -0.1138,
+    "p50": -0.0533,
+    "p90": 0.0728
+  },
+  "sample_customer_messages": [
+    {
+      "area_name": "Gulberg III",
+      "eta_p50_mins": 13.729999542236328,
+      "eta_p90_mins": 16.770000457763672,
+      "customer_eta_range": "13\u201318 min",
+      "actual_delivery_mins": 16.0
+    },
+    {
+      "area_name": "Garden Town",
+      "eta_p50_mins": 13.0600004196167,
+      "eta_p90_mins": 16.09000015258789,
+      "customer_eta_range": "12\u201318 min",
+      "actual_delivery_mins": 13.4
+    },
+    {
+      "area_name": "Cantt",
+      "eta_p50_mins": 16.989999771118164,
+      "eta_p90_mins": 19.700000762939453,
+      "customer_eta_range": "16\u201321 min",
+      "actual_delivery_mins": 18.2
+    },
+    {
+      "area_name": "DHA Phase 5",
+      "eta_p50_mins": 20.18000030517578,
+      "eta_p90_mins": 22.84000015258789,
+      "customer_eta_range": "15\u201325 min",
+      "actual_delivery_mins": 19.2
+    },
+    {
+      "area_name": "Gulberg III",
+      "eta_p50_mins": 16.459999084472656,
+      "eta_p90_mins": 19.93000030517578,
+      "customer_eta_range": "15\u201320 min",
+      "actual_delivery_mins": 17.6
+    }
+  ]
+}

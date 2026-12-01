@@ -1,0 +1,5 @@
+segment,orders,empirical_p10_cov_pct,empirical_p50_cov_pct,empirical_p90_cov_pct,mean_p50_p90_width_mins
+Overall Test Set,61297,12.88,52.23,90.6,3.28
+Clear Weather,61297,12.88,52.23,90.6,3.28
+Sale Surge Days,12682,23.63,60.56,92.67,3.29
+Messy Address (<0.50),10756,12.3,50.95,90.12,3.27

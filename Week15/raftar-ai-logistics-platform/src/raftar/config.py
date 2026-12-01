@@ -24,6 +24,9 @@ class Settings:
     reports_day1_dir: Path = PROJECT_ROOT / "reports" / "day1"
     maps_day1_dir: Path = PROJECT_ROOT / "reports" / "day1" / "maps"
     figures_day1_dir: Path = PROJECT_ROOT / "reports" / "day1" / "figures"
+    reports_day2_dir: Path = PROJECT_ROOT / "reports" / "day2"
+    figures_day2_dir: Path = PROJECT_ROOT / "reports" / "day2" / "figures"
+    models_day2_dir: Path = PROJECT_ROOT / "models" / "day2"
     sql_dir: Path = PROJECT_ROOT / "sql"
 
     # Greater Lahore Bounding Box (West, South, East, North)
@@ -50,7 +53,7 @@ class Settings:
     osrm_base_url: str = os.getenv("OSRM_BASE_URL", "http://localhost:5000")
 
     # LLM & Geocoding
-    gemini_api_key: str = os.getenv("GEMINI_API_KEY", "")
+    gemini_api_key: str = os.getenv("GEMINI_API_KEY") or os.getenv("Gemini_Api_Key") or ""
     gemini_model: str = (
         "gemini-3.8-flash"
         if os.getenv("GEMINI_MODEL", "gemini-3.8-flash") in ("", "gemini-2.5-flash")
@@ -72,6 +75,8 @@ class Settings:
             self.processed_dir,
             self.maps_day1_dir,
             self.figures_day1_dir,
+            self.figures_day2_dir,
+            self.models_day2_dir,
         ):
             directory.mkdir(parents=True, exist_ok=True)
 

@@ -8,9 +8,14 @@ import re
 _REPLACEMENTS: list[tuple[re.Pattern[str], str]] = [
     # House prefixes
     (re.compile(r"\b(?:h\s*#\s*|h\.?\s*no\.?\s*|ho\.?\s*no\.?\s*|house\s*#\s*|makan\s*(?:no\.?|#)?\s*|plot\s*(?:no\.?|#)?\s*)", re.I), "House "),
+    # Roman Urdu post-positional street & landmark phrases (must run BEFORE generic gali/samne rules!)
+    (re.compile(r"\b([A-Za-z0-9\-]+)\s+wali\s+gali\b", re.I), r"Street \1"),
+    (re.compile(r"\bwali\s+gali\b", re.I), "Street"),
+    (re.compile(r"([^,;()]+?)\s+\b(?:ke\s+samne|k\s+samne|k\s+samny|amne\s+samne)\b", re.I), r"Opposite \1"),
+    (re.compile(r"([^,;()]+?)\s+\b(?:ke\s+paas|k\s+pas|ke\s+qareeb|k\s+qareeb|nazdeek)\b", re.I), r"Near \1"),
+    (re.compile(r"([^,;()]+?)\s+\b(?:ke\s+peechay|k\s+pichay|pichli\s+side)\b", re.I), r"Behind \1"),
     # Street / Gali prefixes
     (re.compile(r"\b(?:st\.?\s*#\s*|st\.?\s*no\.?\s*|st\.?(?=\s*\d)|street\s*#\s*|gali\s*(?:no\.?|#)?\s*|lane\s*#\s*)", re.I), "Street "),
-    (re.compile(r"\bwali\s+gali\b", re.I), "Street"),
     # Block / Sector / Phase
     (re.compile(r"\b(?:blk\.?\s*#?\s*|block\s*#\s*)", re.I), "Block "),
     (re.compile(r"\b(?:sec\.?\s*#?\s*|sector\s*#\s*)", re.I), "Sector "),

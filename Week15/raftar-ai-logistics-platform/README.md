@@ -1,5 +1,9 @@
 # RaftarExpress — AI Last-Mile Logistics Platform (Week 15 Capstone)
 
+**Unified Live Platform (Day 1 + Day 2 Workbench):** https://sairafatima193-raftar-ai-logistics-platform.static.hf.space  
+**Hugging Face Space Repository:** https://huggingface.co/spaces/sairafatima193/raftar-ai-logistics-platform  
+**Day 1 Standalone Archive Link:** https://sairafatima193-raftar-ai-logistics-day1.static.hf.space
+
 Production-grade monorepo for **RaftarExpress** (Lahore, ~25,000 orders/day, 800 riders, 15 dark-store hubs). Designed as **one unified platform across Week 15** (`src/raftar/` + shared **PostGIS 16** & **OSRM** Docker stack) with clean **day-by-day runnable pipelines, notebooks, and reports**.
 
 > **Data & Privacy Policy:** Uses **OpenStreetMap** road/POI extracts and **100% synthetic operational data** only. Zero real customer PII.
@@ -11,10 +15,23 @@ Production-grade monorepo for **RaftarExpress** (Lahore, ~25,000 orders/day, 800
 | Day | Module Focus | Runnable Pipeline | Notebook & Deliverables | Status |
 | :-: | :--- | :--- | :--- | :-: |
 | **Day 1** | Geospatial Foundation, H3 Indexing, AI Address Intelligence & 60-Day PostGIS Simulation | `pipelines/run_day1.py` | [`notebooks/day1_geospatial_eda.ipynb`](notebooks/day1_geospatial_eda.ipynb) · [`docs/day1_submission_summary.md`](docs/day1_submission_summary.md) · [`docs/day1_simulation_assumptions.md`](docs/day1_simulation_assumptions.md) | Completed |
-| **Day 2** | Demand Forecasting & ML ETA Prediction *(Upcoming)* | `pipelines/run_day2.py` | Plugs directly into `orders`, `h3_res8`, and `OSRMClient` | Planned |
-| **Day 3** | Dynamic Dispatch & VRP Route Optimization *(Upcoming)* | `pipelines/run_day3.py` | Uses `OSRMClient.travel_time_matrix` & `riders` | Planned |
-| **Day 4** | COD Refusal Risk & Real-Time Ops Copilot *(Upcoming)* | `pipelines/run_day4.py` | Uses `address_confidence` & `orders` risk features | Planned |
-| **Day 5** | Unified FastAPI Backend, Live Dashboard & MLOps *(Upcoming)* | `pipelines/run_day5.py` | End-to-end platform serving | Planned |
+| **Day 2** | ETA Prediction, Quantile ETA, 24h H3 Demand Forecasting, COD Risk & Prep-Time JIT | `pipelines/run_day2.py` | [`notebooks/day2_ml_predictions.ipynb`](notebooks/day2_ml_predictions.ipynb) · [`docs/day2_evaluation_report.md`](docs/day2_evaluation_report.md) | Completed |
+
+
+---
+
+## Day 2 Key Results Snapshot
+
+- **Task 1 — Point ETA Benchmark (`OSRM` vs `LinearReg` vs `LightGBM` vs `XGBoost`)**:
+  - Cut MAE by **43.4%** vs. static OSRM baseline (`2.974 min` → **`1.682 min`**) and lifted **% within ±5 minutes from `83.99%` to `96.73%`** across `61,297` unseen test deliveries.
+- **Task 2 — Probabilistic Quantile ETA & Live Updates**:
+  - Conformalized LightGBM Quantile Regression achieved **`52.23%` empirical P50 coverage** (target `50%`) and **`90.60%` empirical P90 coverage** (target `90%`), generating trustworthy customer banners (`"13–18 min"`) and live 4-stage milestone updates (`LiveETATracker`).
+- **Task 3 — 24-Hour H3 Hexagon Demand Forecasting**:
+  - Walk-forward Tweedie LightGBM across all `724` active H3 Res-8 hexagons reduced WAPE from **`71.09%`** (Seasonal Naive) to **`55.19%`** (`-22.4%`), including a **`-46.9%` WAPE reduction** on Ramadan-to-Regular transition days (`108.21%` → `57.47%`).
+- **Task 4 — COD Failed-Delivery Risk, SHAP & Action Tiers**:
+  - Imbalance-weighted + Isotonic-calibrated LightGBM achieved **`2.27x` Lift** (`22.72%` Recall @ Top 10%, `PR-AUC = 0.1045`), explained via `SHAP` (`hex_hist_cod_refusal_rate`, `address_confidence`, `order_value_pkr`, `pred_delay_p90_mins`) and mapped to 4 operational intervention tiers protecting **~PKR 5.2M/week** citywide.
+- **Task 5 — Prep-Time Model & Just-in-Time (JIT) Rider Dispatch**:
+  - Reduced prep-time MAE by **35.0%** (`2.34m` → **`1.52m`**) and cut rider counter waiting time by **75.5%** (`7.48m` → **`1.83m`**, saving **`5.65 min/order`** = **`2,354` fleet-hours/day** while keeping food shelf-wait at `0.10m`).
 
 ---
 
@@ -85,11 +102,14 @@ Copy-Item .env.example .env
 docker compose up -d postgis osrm
 ```
 
-### 3. Run Day 1 Pipeline & Tests
+### 3. Run Pipelines & Tests
 ```powershell
-# Run full Day 1 pipeline (or individual stages: routing, simulate, h3, address, eda)
+# Day 1: Geospatial foundation, H3, Address AI, 60d PostGIS simulation & EDA
 .\.venv\Scripts\python.exe pipelines\run_day1.py --step all
 
-# Run automated verification tests
-.\.venv\Scripts\pytest.exe tests\test_day1_foundation.py -v
+# Day 2: Prep-Time JIT, Point & Quantile ETA, 24h H3 Demand & COD Risk + SHAP
+.\.venv\Scripts\python.exe pipelines\run_day2.py --step all
+
+# Run full automated verification suite (Day 1 + Day 2: 10 tests)
+.\.venv\Scripts\pytest.exe tests\ -v
 ```

@@ -185,7 +185,7 @@ def _build_address_accuracy_map(res_df: pd.DataFrame, metrics: dict) -> Path:
     m = folium.Map(
         location=[settings.lahore_center_lat, settings.lahore_center_lon],
         zoom_start=12,
-        tiles="CartoDB positron",
+        tiles="OpenStreetMap",
     )
     fg_ok = folium.FeatureGroup(name=f"Within 100m ({metrics['pct_within_100m']:.1f}%)", show=True)
     fg_miss = folium.FeatureGroup(name="> 100m Error", show=True)

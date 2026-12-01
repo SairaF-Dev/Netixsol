@@ -178,7 +178,7 @@ def build_h3_hex_heatmap(
     m = folium.Map(
         location=[settings.lahore_center_lat, settings.lahore_center_lon],
         zoom_start=11,
-        tiles="CartoDB dark_matter",
+        tiles="OpenStreetMap",
     )
 
     for res, show_default in [(7, False), (8, True), (9, False)]:

@@ -268,7 +268,7 @@ def generate_all_day1_eda() -> dict:
 
 
 def _map_order_density(hex_df: pd.DataFrame, hubs_df: pd.DataFrame) -> Path:
-    m = folium.Map(location=[settings.lahore_center_lat, settings.lahore_center_lon], zoom_start=11, tiles="CartoDB dark_matter")
+    m = folium.Map(location=[settings.lahore_center_lat, settings.lahore_center_lon], zoom_start=11, tiles="OpenStreetMap")
     vmax = float(hex_df["total_orders"].quantile(0.97))
     cmap = cm.LinearColormap(["#1d4ed8", "#10b981", "#facc15", "#f97316", "#ef4444"], vmin=20, vmax=vmax, caption="60-Day Orders per H3 Res-8 Cell")
     cmap.add_to(m)
@@ -301,7 +301,7 @@ def _map_order_density(hex_df: pd.DataFrame, hubs_df: pd.DataFrame) -> Path:
 
 
 def _map_delivery_time_by_area(area_df: pd.DataFrame, hex_df: pd.DataFrame) -> Path:
-    m = folium.Map(location=[settings.lahore_center_lat, settings.lahore_center_lon], zoom_start=12, tiles="CartoDB positron")
+    m = folium.Map(location=[settings.lahore_center_lat, settings.lahore_center_lon], zoom_start=12, tiles="OpenStreetMap")
     vmin = float(hex_df["avg_delivery_mins"].quantile(0.05))
     vmax = float(hex_df["avg_delivery_mins"].quantile(0.95))
     cmap = cm.LinearColormap(["#2b83ba", "#abdda4", "#ffffbf", "#fdae61", "#d7191c"], vmin=vmin, vmax=vmax, caption="Mean Actual Delivery Time (mins)")
@@ -349,7 +349,7 @@ def _map_delivery_time_by_area(area_df: pd.DataFrame, hex_df: pd.DataFrame) -> P
 
 
 def _map_late_and_cod_hotspots(hex_df: pd.DataFrame, hubs_df: pd.DataFrame) -> Path:
-    m = folium.Map(location=[settings.lahore_center_lat, settings.lahore_center_lon], zoom_start=12, tiles="CartoDB dark_matter")
+    m = folium.Map(location=[settings.lahore_center_lat, settings.lahore_center_lon], zoom_start=12, tiles="OpenStreetMap")
     vmax = float(hex_df["cod_refusal_pct"].quantile(0.96))
     cmap = cm.LinearColormap(["#fef0d9", "#fdcc8a", "#fc8d59", "#e34a33", "#b30000"], vmin=2.0, vmax=max(vmax, 8.0), caption="COD Refusal Rate (%)")
     cmap.add_to(m)
@@ -387,7 +387,7 @@ def _map_late_and_cod_hotspots(hex_df: pd.DataFrame, hubs_df: pd.DataFrame) -> P
 
 
 def _map_rider_utilization(rider_hub_df: pd.DataFrame) -> Path:
-    m = folium.Map(location=[settings.lahore_center_lat, settings.lahore_center_lon], zoom_start=12, tiles="CartoDB positron")
+    m = folium.Map(location=[settings.lahore_center_lat, settings.lahore_center_lon], zoom_start=12, tiles="OpenStreetMap")
     cmap = cm.LinearColormap(["#2b83ba", "#abdda4", "#fdae61", "#d7191c"], vmin=45.0, vmax=88.0, caption="Mean Rider Shift Utilization (%)")
     cmap.add_to(m)
 
@@ -414,7 +414,7 @@ def _map_rider_utilization(rider_hub_df: pd.DataFrame) -> Path:
 
 
 def _map_peak_supply_vs_demand(peak_hex_df: pd.DataFrame, hubs_df: pd.DataFrame) -> Path:
-    m = folium.Map(location=[settings.lahore_center_lat, settings.lahore_center_lon], zoom_start=11, tiles="CartoDB dark_matter")
+    m = folium.Map(location=[settings.lahore_center_lat, settings.lahore_center_lon], zoom_start=11, tiles="OpenStreetMap")
     peak_hex_df = peak_hex_df.copy()
     peak_hex_df["dinner_ratio"] = peak_hex_df["dinner_orders_hr"] / peak_hex_df["effective_riders_per_cell"].clip(lower=0.25)
     peak_hex_df["iftar_ratio"] = peak_hex_df["iftar_orders_hr"] / peak_hex_df["effective_riders_per_cell"].clip(lower=0.25)

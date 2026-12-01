@@ -4,9 +4,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-import geopandas as gpd
 import numpy as np
-import osmnx as ox
 import pandas as pd
 
 from raftar.config import settings
@@ -73,6 +71,9 @@ def build_or_load_osm_gazetteer(force: bool = False) -> pd.DataFrame:
     gaz_path = settings.processed_dir / "lahore_osm_gazetteer.csv"
     if gaz_path.exists() and not force:
         return pd.read_csv(gaz_path)
+
+    import geopandas as gpd
+    import osmnx as ox
 
     lahore_pbf = settings.osrm_dir / "lahore.osm.pbf"
     frames: list[gpd.GeoDataFrame] = []

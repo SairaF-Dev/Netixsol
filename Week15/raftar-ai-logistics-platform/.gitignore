@@ -17,10 +17,13 @@ data/osrm/*
 !data/raw/.gitkeep
 data/processed/*.graphml
 data/processed/*.gpkg
+data/processed/*.parquet
 
-# Local Caches
+# Local Caches & Model Weights
 osmnx_cache/
 cache/
+models/**/*.joblib
+models/**/*.pkl
 
 # OS / IDE
 .DS_Store
