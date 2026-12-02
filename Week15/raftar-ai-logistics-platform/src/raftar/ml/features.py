@@ -237,9 +237,28 @@ def load_or_build_order_feature_frame(
         .mean()
         .rename(columns={"implied_drive_ratio": "hist_traffic_index"})
     )
+    hub_hr_rain_profile = (
+        train_sub.groupby(["hub_id", "order_hour", "is_rain"], as_index=False)["implied_drive_ratio"]
+        .mean()
+        .rename(columns={"implied_drive_ratio": "_fb_hub_hr_rain"})
+    )
+    rain_profile = (
+        train_sub.groupby(["is_rain"], as_index=False)["implied_drive_ratio"]
+        .mean()
+        .rename(columns={"implied_drive_ratio": "_fb_rain"})
+    )
     fallback_traffic = float(train_sub["implied_drive_ratio"].mean())
     df = df.merge(traffic_profile, on=["hub_id", "order_hour", "is_ramadan", "is_rain"], how="left")
-    df["hist_traffic_index"] = df["hist_traffic_index"].fillna(fallback_traffic).astype(np.float32)
+    df = df.merge(hub_hr_rain_profile, on=["hub_id", "order_hour", "is_rain"], how="left")
+    df = df.merge(rain_profile, on=["is_rain"], how="left")
+    df["hist_traffic_index"] = (
+        df["hist_traffic_index"]
+        .fillna(df["_fb_hub_hr_rain"])
+        .fillna(df["_fb_rain"])
+        .fillna(fallback_traffic)
+        .astype(np.float32)
+    )
+    df = df.drop(columns=["_fb_hub_hr_rain", "_fb_rain"])
 
     # Historical H3 hexagon COD refusal rate fit STRICTLY on `train` COD orders!
     train_cod = train_sub[train_sub["payment_method"] == "COD"]

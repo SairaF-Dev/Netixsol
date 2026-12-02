@@ -6,10 +6,13 @@ import json
 import shutil
 import sys
 from pathlib import Path
+import joblib
+import numpy as np
 import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PROCESSED = PROJECT_ROOT / "data" / "processed"
+MODELS_D2 = PROJECT_ROOT / "models" / "day2"
 MAPS_D1 = PROJECT_ROOT / "reports" / "day1" / "maps"
 FIGS_D1 = PROJECT_ROOT / "reports" / "day1" / "figures"
 FIGS_D2 = PROJECT_ROOT / "reports" / "day2" / "figures"
@@ -331,7 +334,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <button class="nav-btn" onclick="openView('d1-dataset', this)">60-Day PostGIS Log</button>
     </nav>
 
-    <div class="meta-strip mono">Lahore &middot; 1,482,411 orders &middot; 10/10 tests passing</div>
+    <div class="meta-strip mono">Lahore &middot; 1,479,874 orders &middot; 11/11 tests passing</div>
   </div>
 
   <!-- ===================================================================== -->
@@ -342,16 +345,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div id="view-d2-eta" class="view active">
     <div class="workbench">
       <div class="box">
-        <div class="box-hd">Order &amp; Telemetry Inputs</div>
+        <div class="box-hd">Order &amp; Telemetry Inputs (Live GBDT Tree Inference)</div>
         <div class="box-bd">
           <div class="field">
             <label><span>Origin Hub</span></label>
             <select id="etaHub" onchange="updateEtaSim()">
-              <option value="1.00">Gulberg III</option>
-              <option value="1.08">Johar Town</option>
-              <option value="1.18">DHA Phase 5</option>
-              <option value="0.96">Model Town</option>
-              <option value="1.12">Anarkali / Walled City</option>
+              <option value="HUB_GUL">Gulberg III (HUB_GUL)</option>
+              <option value="HUB_JHR">Johar Town (HUB_JHR)</option>
+              <option value="HUB_DH5">DHA Phase 5 (HUB_DH5)</option>
+              <option value="HUB_MDL">Model Town (HUB_MDL)</option>
+              <option value="HUB_WPD">Wapda Town (HUB_WPD)</option>
+              <option value="HUB_ANK">Anarkali / Walled City (HUB_ANK)</option>
             </select>
           </div>
           <div class="field">
@@ -369,10 +373,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="field">
             <label><span>Regime &amp; Weather</span></label>
             <select id="etaRegime" onchange="updateEtaSim()">
-              <option value="clear_offpeak">Clear &middot; Off-Peak (1.18x traffic)</option>
-              <option value="clear_dinner" selected>Clear &middot; Dinner Peak 20:00 (1.52x traffic)</option>
-              <option value="ramadan_iftar">Ramadan Pre-Iftar Surge 17:30 (1.95x traffic)</option>
-              <option value="rain_peak">Heavy Rain Storm + Peak (2.18x traffic)</option>
+              <option value="clear_offpeak">Clear &middot; Off-Peak 14:00</option>
+              <option value="clear_dinner" selected>Clear &middot; Dinner Peak 20:00</option>
+              <option value="ramadan_iftar">Ramadan Pre-Iftar Surge 17:00</option>
+              <option value="rain_peak">Heavy Rain Storm + Peak 19:00</option>
             </select>
           </div>
           <div class="field">
@@ -387,17 +391,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="stat-tile">
             <div class="sk">Legacy Straight-Line ETA</div>
             <div class="sv" id="outLegacyEta">--</div>
-            <div class="ss">Day 1 broken formula (76.4% &le; &plusmn;5m)</div>
+            <div class="ss">Day 1 broken formula (73.9% &le; &plusmn;5m)</div>
           </div>
           <div class="stat-tile">
-            <div class="sk">XGBoost / LightGBM Point ETA</div>
+            <div class="sk">LightGBM Point ETA (Live Trees)</div>
             <div class="sv" id="outMlPointEta">--</div>
-            <div class="ss">Test MAE: 1.68 min (96.7% &le; &plusmn;5m)</div>
+            <div class="ss">MAE: 1.68m (Rain: 2.16m &middot; XGB: 1.68m)</div>
           </div>
           <div class="stat-tile" style="border-color: var(--ink); background:#ffffff;">
             <div class="sk">Customer Range Promise (P50&ndash;P90)</div>
             <div class="sv" id="outCustomerBanner">--</div>
-            <div class="ss">Conformal P90 coverage: 90.6%</div>
+            <div class="ss">P90 cov: 90.7% (Rain: 93.0%)</div>
           </div>
         </div>
 
@@ -407,7 +411,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <div class="scroll-table"><table id="tblLiveStages"></table></div>
           </div>
           <div class="box">
-            <div class="box-hd">Task 1 Benchmark (n = 61,297 Unseen Test Orders)</div>
+            <div class="box-hd">Task 1 Benchmark (n = 63,385 Unseen Test Orders, incl. 3,214 Rain)</div>
             <div class="scroll-table"><table id="tblEtaModels"></table></div>
           </div>
         </div>
@@ -434,18 +438,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="split-3" style="margin-bottom:16px;">
       <div class="stat-tile">
         <div class="sk">Spatial-Temporal Panel</div>
-        <div class="sv">724 Hexes &times; 24h</div>
+        <div class="sv">720 Hexes &times; 24h</div>
         <div class="ss">397,440 walk-forward test hex-hours</div>
       </div>
       <div class="stat-tile">
         <div class="sk">Seasonal Naive (24h) WAPE</div>
-        <div class="sv">71.09%</div>
-        <div class="ss">108.21% on Ramadan transition day</div>
+        <div class="sv">70.92%</div>
+        <div class="ss">111.86% on Ramadan transition day</div>
       </div>
       <div class="stat-tile" style="border-color: var(--ink); background:#ffffff;">
         <div class="sk">LightGBM Tweedie 24h WAPE</div>
-        <div class="sv">55.19%</div>
-        <div class="ss">-22.4% overall &middot; -46.9% transition error</div>
+        <div class="sv">54.40%</div>
+        <div class="ss">-23.3% overall &middot; -50.0% transition error</div>
       </div>
     </div>
 
@@ -464,7 +468,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div id="view-d2-cod" class="view">
     <div class="workbench">
       <div class="box">
-        <div class="box-hd">Pre-Dispatch COD Risk Scorer</div>
+        <div class="box-hd">Pre-Dispatch COD Risk Scorer (Live LightGBM + Isotonic)</div>
         <div class="box-bd">
           <div class="field">
             <label><span>COD Basket Value (PKR)</span><span class="mono" id="lblCodVal">3,200 PKR</span></label>
@@ -479,11 +483,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <input type="range" id="codDelay" min="-2" max="35" step="1" value="16" oninput="updateCodSim()" />
           </div>
           <div class="field">
-            <label><span>Neighborhood Refusal Baseline</span></label>
+            <label><span>Neighborhood Zone</span></label>
             <select id="codZone" onchange="updateCodSim()">
-              <option value="0.028">DHA / Model Town (2.8% baseline)</option>
-              <option value="0.052" selected>Johar Town / Iqbal Town (5.2% baseline)</option>
-              <option value="0.075">Mughalpura / Anarkali (7.5% baseline)</option>
+              <option value="HUB_DH5">DHA Phase 5 (Low refusal zone)</option>
+              <option value="HUB_GUL">Gulberg III (Commercial core)</option>
+              <option value="HUB_JHR" selected>Johar Town (Suburban hub)</option>
+              <option value="HUB_MGH">Mughalpura (High cash-refusal zone)</option>
+              <option value="HUB_ANK">Anarkali / Old City (High cash-refusal zone)</option>
             </select>
           </div>
           <div class="field">
@@ -510,23 +516,23 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="split-3" style="margin-bottom:16px;">
           <div class="stat-tile">
             <div class="sk">Imbalance LightGBM PR-AUC</div>
-            <div class="sv" id="kpiCodPrauc">0.1045</div>
-            <div class="ss">scale_pos_weight = 14.1 + Isotonic</div>
+            <div class="sv" id="kpiCodPrauc">0.1191</div>
+            <div class="ss">92.0% of Bayes ceiling (0.1240) &middot; F1 0.18 vs 0.00</div>
           </div>
           <div class="stat-tile">
             <div class="sk">Recall @ Top 10% Riskiest</div>
-            <div class="sv" id="kpiCodRec10">22.72%</div>
-            <div class="ss">2.27x lift over random selection</div>
+            <div class="sv" id="kpiCodRec10">23.00%</div>
+            <div class="ss">2.30x lift over random selection</div>
           </div>
           <div class="stat-tile">
             <div class="sk">Protected GMV (Citywide Est.)</div>
-            <div class="sv">PKR 5.2M/wk</div>
-            <div class="ss">49.5% orders stay frictionless COD</div>
+            <div class="sv">PKR 5.3M/wk</div>
+            <div class="ss">57.4% orders stay frictionless COD</div>
           </div>
         </div>
 
         <div class="box" style="margin-bottom:16px;">
-          <div class="box-hd">Calibrated Risk Tiers &amp; Action Policy (45,000 Test COD Orders)</div>
+          <div class="box-hd">Calibrated Risk Tiers &amp; Action Policy (46,654 Test COD Orders)</div>
           <div class="scroll-table"><table id="tblCodTiers"></table></div>
         </div>
 
@@ -548,7 +554,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div id="view-d2-prep" class="view">
     <div class="workbench">
       <div class="box">
-        <div class="box-hd">Just-in-Time Dispatch Calculator</div>
+        <div class="box-hd">Just-in-Time Dispatch Calculator (Live LightGBM Trees)</div>
         <div class="box-bd">
           <div class="field">
             <label><span>Hub Concurrent Queue Load</span><span class="mono" id="lblPrepLoad">1.05x cap</span></label>
@@ -562,14 +568,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <label><span>Sale Campaign Active</span></label>
             <select id="prepSale" onchange="updatePrepSim()">
               <option value="0">Normal Operational Day</option>
-              <option value="1">Mega-Sale Day (+3.8m kitchen backlog)</option>
+              <option value="1">Mega-Sale Day (Kitchen Surge)</option>
             </select>
           </div>
           <ul class="kv-list" style="margin-top:12px; border-top:1px solid var(--border); padding-top:8px;">
-            <li><span class="k">Predicted Prep (P50 / P38)</span><span class="v" id="outPredPrep">--</span></li>
+            <li><span class="k">LightGBM Prep (P50 / P38)</span><span class="v" id="outPredPrep">--</span></li>
             <li><span class="k">Recommended Dispatch Hold</span><span class="v" id="outJitHold">--</span></li>
-            <li><span class="k">Rider Wait (Immediate Dispatch)</span><span class="v" id="outNaiveWait">--</span></li>
-            <li><span class="k">Rider Wait (ML JIT Dispatch)</span><span class="v" id="outJitWait">--</span></li>
+            <li><span class="k">Wait (Immediate Dispatch)</span><span class="v" id="outNaiveWait">--</span></li>
+            <li><span class="k">Wait (Simple Fixed Hold)</span><span class="v" id="outStaticWait">--</span></li>
+            <li><span class="k">Wait (LightGBM JIT)</span><span class="v" id="outJitWait">--</span></li>
           </ul>
         </div>
       </div>
@@ -578,18 +585,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="split-3" style="margin-bottom:16px;">
           <div class="stat-tile">
             <div class="sk">Prep-Time Model MAE</div>
-            <div class="sv">1.518 min</div>
-            <div class="ss">-35.0% vs Hub Median (2.336 min)</div>
+            <div class="sv">1.483 min</div>
+            <div class="ss">-37.7% vs Hub Median (2.379 min)</div>
           </div>
           <div class="stat-tile" style="border-color: var(--ink); background:#ffffff;">
-            <div class="sk">Rider Counter Wait Saved</div>
-            <div class="sv">5.65 min/ord</div>
-            <div class="ss">7.48 min &rarr; 1.83 min (-75.5%)</div>
+            <div class="sk">Incremental ML Gain vs Fixed Hold</div>
+            <div class="sv">0.64 min/ord</div>
+            <div class="ss">2.64m &rarr; 2.00m (-24.2% &middot; 33.4 FTEs)</div>
           </div>
           <div class="stat-tile">
-            <div class="sk">Daily Fleet Capacity Unlocked</div>
-            <div class="sv">2,354 hrs/d</div>
-            <div class="ss">0.10 min avg food shelf wait</div>
+            <div class="sk">Total Gain vs Immediate Dispatch</div>
+            <div class="sv">5.64 min/ord</div>
+            <div class="ss">7.64m &rarr; 2.00m (2,348 hrs/d &middot; 0.05m shelf)</div>
           </div>
         </div>
 
@@ -750,7 +757,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 
   <script>
-    let DATA = null, GAZ = [], EVAL = [];
+    let DATA = null, MODELS = null, GAZ = [], EVAL = [];
     let pinMap = null, pinMarker = null;
 
     const AREAS = {
@@ -797,7 +804,37 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       el.innerHTML = th + tb;
     }
 
-    // ---------------- DAY 2 INTERACTIVE SIMULATORS ----------------
+    // ---------------- DAY 2 REAL GBDT TREE & CALIBRATOR INFERENCE ----------------
+    function evalTree(node, x) {
+      while (Array.isArray(node)) {
+        const f = node[0];
+        const goLeft = f >= 0 ? (x[f] <= node[1]) : (((node[1] >>> (x[~f] | 0)) & 1) !== 0);
+        node = goLeft ? node[2] : node[3];
+      }
+      return node;
+    }
+
+    function predictLgbm(modelSpec, x) {
+      let sum = 0.0;
+      const trees = modelSpec.trees;
+      for (let i = 0; i < trees.length; i++) sum += evalTree(trees[i], x);
+      return sum;
+    }
+
+    function interpIsotonic(score, xs, ys) {
+      if (score <= xs[0]) return ys[0];
+      const n = xs.length;
+      if (score >= xs[n - 1]) return ys[n - 1];
+      let lo = 0, hi = n - 1;
+      while (hi - lo > 1) {
+        const mid = (lo + hi) >> 1;
+        if (xs[mid] <= score) lo = mid; else hi = mid;
+      }
+      const dx = xs[hi] - xs[lo];
+      if (dx <= 1e-12) return ys[lo];
+      return ys[lo] + ((score - xs[lo]) / dx) * (ys[hi] - ys[lo]);
+    }
+
     function formatBanner(p50, p90, isRain) {
       const low = Math.max(5, Math.round(p50 - 1));
       let base;
@@ -813,11 +850,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     function updateEtaSim() {
-      const hubMult = parseFloat(document.getElementById('etaHub').value);
+      if (!MODELS) return;
+      const hubId = document.getElementById('etaHub').value;
       const roadKm = parseFloat(document.getElementById('etaKm').value);
       const circ = parseFloat(document.getElementById('etaCirc').value);
       const stops = parseInt(document.getElementById('etaStops').value, 10);
-      const regime = document.getElementById('etaRegime').value;
+      const regimeKey = document.getElementById('etaRegime').value;
       const conf = parseFloat(document.getElementById('etaConf').value);
 
       document.getElementById('lblEtaKm').textContent = roadKm.toFixed(1) + ' km';
@@ -825,27 +863,48 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       document.getElementById('lblEtaStops').textContent = String(stops);
       document.getElementById('lblEtaConf').textContent = conf.toFixed(2);
 
-      const straightKm = roadKm / circ;
+      const straightKm = Math.max(0.25, roadKm / circ);
       const legacyEta = 11.5 + 3.15 * straightKm;
 
-      const regimeSpec = {
-        clear_offpeak: { traffic: 1.18, prep: 8.8, spread: 3.1, rain: false },
-        clear_dinner:  { traffic: 1.52, prep: 11.4, spread: 3.6, rain: false },
-        ramadan_iftar: { traffic: 1.95, prep: 14.8, spread: 4.8, rain: false },
-        rain_peak:     { traffic: 2.18, prep: 13.5, spread: 5.6, rain: true }
-      }[regime];
+      const hp = MODELS.hub_profiles[hubId];
+      const reg = hp.regimes[regimeKey];
+      const hr = reg.hour;
+      const hrSin = Math.sin(2.0 * Math.PI * hr / 24.0);
+      const hrCos = Math.cos(2.0 * Math.PI * hr / 24.0);
+      const isRam = reg.is_ramadan;
+      const isRain = reg.is_rain;
+      const isIftar = (isRam === 1 && (hr === 16 || hr === 17 || hr === 18)) ? 1 : 0;
+      const effCap = Math.max(20.0, hp.capacity_orders_hr * (isRain ? 0.82 : 1.0));
+      const hubOrdersHr = Math.round(reg.hub_load_ratio * effCap);
 
-      const osrmBase = roadKm * 1.95 * hubMult;
-      const doorstep = conf < 0.55 ? (0.60 - conf) * 14.5 : 1.4;
-      const batchPenalty = stops * 3.8;
-      const p50 = regimeSpec.prep + osrmBase * regimeSpec.traffic + doorstep + batchPenalty;
-      const p90 = p50 + regimeSpec.spread + (conf < 0.50 ? 1.8 : 0.0) + stops * 0.9;
+      // Step 1: Causal upstream Prep-Time LightGBM tree ensemble (`prep_time_lgbm`)
+      const xPrep = [
+        hp.hub_cat_idx, hubOrdersHr, hp.capacity_orders_hr, reg.hub_load_ratio,
+        2150, hr, hrSin, hrCos, 4, 0, isRam, isIftar, 0, 0, isRain
+      ];
+      const predPrep = predictLgbm(MODELS.prep_p50, xPrep);
+
+      // Step 2: Point ETA & Quantile P50/P90 LightGBM tree ensembles + Mondrian Conformal Offsets
+      const osrmBase = roadKm * hp.osrm_mins_per_km;
+      const xEta = [
+        roadKm, straightKm, circ, osrmBase, conf,
+        hr, hrSin, hrCos, 4, 0, isRam, isIftar, 0, 0, isRain,
+        reg.hist_traffic_index, predPrep, reg.hub_load_ratio,
+        hp.rider_hist_avg_mins, hp.rider_hist_late_rate, hp.rider_hist_km_per_min,
+        stops, hp.hub_cat_idx, 1, 1
+      ];
+
+      const pointEta = predictLgbm(MODELS.eta_point, xEta);
+      const off50 = isRain ? (MODELS.conformal_offsets.rain_p50 ?? MODELS.conformal_offsets.p50) : MODELS.conformal_offsets.p50;
+      const off90 = isRain ? (MODELS.conformal_offsets.rain_p90 ?? MODELS.conformal_offsets.p90) : MODELS.conformal_offsets.p90;
+      const p50 = predictLgbm(MODELS.eta_p50, xEta) + off50;
+      const p90 = Math.max(p50 + 1.0, predictLgbm(MODELS.eta_p90, xEta) + off90);
 
       document.getElementById('outLegacyEta').textContent = legacyEta.toFixed(1) + ' min';
-      document.getElementById('outMlPointEta').textContent = p50.toFixed(1) + ' min';
-      document.getElementById('outCustomerBanner').textContent = formatBanner(p50, p90, regimeSpec.rain);
+      document.getElementById('outMlPointEta').textContent = pointEta.toFixed(1) + ' min';
+      document.getElementById('outCustomerBanner').textContent = formatBanner(p50, p90, isRain === 1);
 
-      const remDrive50 = Math.max(4.0, p50 - regimeSpec.prep);
+      const remDrive50 = Math.max(4.0, p50 - predPrep);
       const remDrive90 = remDrive50 + (p90 - p50) * 0.58;
       const remHalf50 = Math.max(2.0, 0.50 * remDrive50);
       const remHalf90 = remHalf50 + Math.max(2.0, (p90 - p50) * 0.28);
@@ -859,31 +918,47 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         { key: 'rem_p90', label: 'Rem P90', num: true },
         { key: 'banner', label: 'Live App Banner' }
       ], [
-        { stage: '1. Order Placed', elapsed: '0.0m', rem_p50: p50.toFixed(1) + 'm', rem_p90: p90.toFixed(1) + 'm', banner: formatBanner(p50, p90, regimeSpec.rain) },
-        { stage: '2. Prep Completed (Pickup)', elapsed: regimeSpec.prep.toFixed(1) + 'm', rem_p50: remDrive50.toFixed(1) + 'm', rem_p90: remDrive90.toFixed(1) + 'm', banner: formatBanner(remDrive50, remDrive90, regimeSpec.rain) },
-        { stage: '3. En-Route (50% Distance)', elapsed: (regimeSpec.prep + 0.5 * remDrive50).toFixed(1) + 'm', rem_p50: remHalf50.toFixed(1) + 'm', rem_p90: remHalf90.toFixed(1) + 'm', banner: `${Math.round(remHalf50)}\u2013${Math.ceil(remHalf90)} min away` },
-        { stage: '4. Arriving at Street (<300m)', elapsed: (p50 - gate50).toFixed(1) + 'm', rem_p50: gate50.toFixed(1) + 'm', rem_p90: gate90.toFixed(1) + 'm', banner: conf >= 0.60 ? `Arriving in ${gate50|0}\u2013${gate90|0} min` : `Nearby (${gate50|0}\u2013${gate90|0}m \u00b7 phone alert)` }
+        { stage: '1. Order Placed', elapsed: '0.0m', rem_p50: p50.toFixed(1) + 'm', rem_p90: p90.toFixed(1) + 'm', banner: formatBanner(p50, p90, isRain === 1) },
+        { stage: '2. Prep Completed (Pickup)', elapsed: predPrep.toFixed(1) + 'm', rem_p50: remDrive50.toFixed(1) + 'm', rem_p90: remDrive90.toFixed(1) + 'm', banner: formatBanner(remDrive50, remDrive90, isRain === 1) },
+        { stage: '3. En-Route (50% Distance)', elapsed: (predPrep + 0.5 * remDrive50).toFixed(1) + 'm', rem_p50: remHalf50.toFixed(1) + 'm', rem_p90: remHalf90.toFixed(1) + 'm', banner: `${Math.round(remHalf50)}\u2013${Math.ceil(remHalf90)} min away` },
+        { stage: '4. Arriving at Street (<300m)', elapsed: Math.max(predPrep + 1.0, p50 - gate50).toFixed(1) + 'm', rem_p50: gate50.toFixed(1) + 'm', rem_p90: gate90.toFixed(1) + 'm', banner: conf >= 0.60 ? `Arriving in ${gate50|0}\u2013${gate90|0} min` : `Nearby (${gate50|0}\u2013${gate90|0}m \u00b7 phone alert)` }
       ]);
     }
 
     function updateCodSim() {
+      if (!MODELS) return;
       const val = parseFloat(document.getElementById('codVal').value);
       const conf = parseFloat(document.getElementById('codConf').value);
-      const delay = parseFloat(document.getElementById('codDelay').value);
-      const baseRef = parseFloat(document.getElementById('codZone').value);
+      const delayP90 = parseFloat(document.getElementById('codDelay').value);
+      const hubId = document.getElementById('codZone').value;
       const cond = document.getElementById('codCond').value;
 
       document.getElementById('lblCodVal').textContent = val.toLocaleString() + ' PKR';
       document.getElementById('lblCodConf').textContent = conf.toFixed(2);
-      document.getElementById('lblCodDelay').textContent = (delay >= 0 ? '+' : '') + delay + ' min';
+      document.getElementById('lblCodDelay').textContent = (delayP90 >= 0 ? '+' : '') + delayP90 + ' min';
 
-      let logit = Math.log(baseRef / (1 - baseRef))
-        + 0.048 * Math.max(0, delay - 6)
-        + (val > 4500 ? 0.55 : 0.0)
-        + (conf < 0.50 ? 0.85 : 0.0)
-        + (cond === 'rain' ? 0.38 : 0.0)
-        + (cond === 'latenight' ? 0.32 : 0.0);
-      const prob = 1 / (1 + Math.exp(-logit));
+      const hp = MODELS.hub_profiles[hubId];
+      const isRain = cond === 'rain' ? 1 : 0;
+      const isLateNight = cond === 'latenight' ? 1 : 0;
+      const orderHour = isLateNight ? 1 : 20;
+      const roadKm = 5.2, circ = 1.36;
+      const promisedEta = +(11.5 + 3.15 * (roadKm / circ)).toFixed(1);
+      const etaSpread = isRain ? 4.3 : 3.4;
+      const etaP90 = promisedEta + delayP90;
+      const etaP50 = etaP90 - etaSpread;
+      const delayP50 = etaP50 - promisedEta;
+      const hubLoad = isRain ? 1.12 : 0.92;
+
+      // Build exact 21-feature vector for `cod_risk_lgbm_calibrated` + IsotonicRegression
+      const xCod = [
+        val, val > 4500 ? 1 : 0, conf, conf < 0.50 ? 1 : 0,
+        etaP50, etaP90, etaSpread, promisedEta, delayP50, delayP90,
+        roadKm, circ, orderHour, isLateNight, isRain, 0, 0, 0,
+        hubLoad, hp.hex_hist_cod_refusal_rate, hp.area_cat_idx
+      ];
+      const rawMargin = predictLgbm(MODELS.cod_clf, xCod);
+      const rawScore = 1.0 / (1.0 + Math.exp(-rawMargin));
+      const prob = interpIsotonic(rawScore, MODELS.cod_isotonic.x, MODELS.cod_isotonic.y);
 
       let tier = 'LOW', color = '#15803d', action = 'Standard Frictionless COD Dispatch';
       if (prob >= 0.17) {
@@ -905,6 +980,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     function updatePrepSim() {
+      if (!MODELS) return;
       const load = parseFloat(document.getElementById('prepLoad').value);
       const rTravel = parseFloat(document.getElementById('prepRiderTravel').value);
       const isSale = parseInt(document.getElementById('prepSale').value, 10);
@@ -912,15 +988,29 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       document.getElementById('lblPrepLoad').textContent = load.toFixed(2) + 'x cap';
       document.getElementById('lblRiderDist').textContent = rTravel.toFixed(1) + ' min';
 
-      const p50Prep = 9.3 + 5.5 * Math.pow(Math.max(0, load - 0.65), 1.35) + (isSale ? 3.8 : 0.0);
-      const p38Prep = Math.max(6.5, p50Prep - 1.15);
+      const hp = MODELS.hub_profiles['HUB_JHR'];
+      const capHr = hp.capacity_orders_hr;
+      const hubOrdersHr = Math.round(load * capHr);
+      const hr = 20;
+      const xPrep = [
+        hp.hub_cat_idx, hubOrdersHr, capHr, load, 2150,
+        hr, Math.sin(2.0 * Math.PI * hr / 24.0), Math.cos(2.0 * Math.PI * hr / 24.0),
+        4, 0, 0, 0, 0, isSale, 0
+      ];
+
+      // Run real trained `prep_time_lgbm` (P50) & `prep_time_jit_q38_lgbm` (P38) trees!
+      const p50Prep = predictLgbm(MODELS.prep_p50, xPrep);
+      const p38Prep = predictLgbm(MODELS.prep_q38, xPrep);
+      const staticHold = Math.max(0, hp.hub_median_prep_mins - rTravel - 1.5);
       const jitHold = Math.max(0, p38Prep - rTravel - 1.0);
       const naiveWait = Math.max(0, p50Prep - rTravel);
+      const staticWait = Math.max(0, p50Prep - (staticHold + rTravel));
       const jitWait = Math.max(0, p50Prep - (jitHold + rTravel));
 
       document.getElementById('outPredPrep').textContent = `${p50Prep.toFixed(1)}m / ${p38Prep.toFixed(1)}m`;
-      document.getElementById('outJitHold').textContent = `Hold ${jitHold.toFixed(1)} min`;
+      document.getElementById('outJitHold').textContent = `Hold ${jitHold.toFixed(1)} min (Static: ${staticHold.toFixed(1)}m)`;
       document.getElementById('outNaiveWait').textContent = `${naiveWait.toFixed(1)} min`;
+      document.getElementById('outStaticWait').textContent = `${staticWait.toFixed(1)} min`;
       document.getElementById('outJitWait').textContent = `${jitWait.toFixed(1)} min`;
     }
 
@@ -1124,12 +1214,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     async function init() {
-      const [sRes, gRes, eRes] = await Promise.all([
+      const [sRes, mRes, gRes, eRes] = await Promise.all([
         fetch('data/summary.json'),
+        fetch('data/models.json'),
         fetch('data/gazetteer.json'),
         fetch('data/eval_200.json')
       ]);
       DATA = await sRes.json();
+      MODELS = await mRes.json();
       GAZ = await gRes.json();
       EVAL = await eRes.json();
 
@@ -1139,6 +1231,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         { key: 'mae_mins', label: 'MAE (m)', num: true },
         { key: 'rmse_mins', label: 'RMSE', num: true },
         { key: 'pct_within_5m', label: 'Within ±5m %', num: true },
+        { key: 'rain_mae_mins', label: 'Rain MAE', num: true },
         { key: 'messy_addr_mae_mins', label: 'Messy MAE', num: true },
         { key: 'multistop_mae_mins', label: 'Multi-Stop MAE', num: true }
       ], DATA.d2_eta_models);
@@ -1258,6 +1351,119 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 """
 
 
+def _pack_lgbm_node(node: dict):
+    """Recursively pack a LightGBM tree node into a compact array/leaf for JS inference."""
+    if "leaf_value" in node:
+        return round(float(node["leaf_value"]), 5)
+    feat = int(node["split_feature"])
+    if node["decision_type"] == "<=":
+        return [
+            feat,
+            float(node["threshold"]),
+            _pack_lgbm_node(node["left_child"]),
+            _pack_lgbm_node(node["right_child"]),
+        ]
+    mask = sum(1 << int(k) for k in str(node["threshold"]).split("||"))
+    return [
+        ~feat,
+        int(mask),
+        _pack_lgbm_node(node["left_child"]),
+        _pack_lgbm_node(node["right_child"]),
+    ]
+
+
+def _pack_lgbm_model(model) -> dict:
+    dump = model.booster_.dump_model()
+    return {
+        "n_trees": len(dump["tree_info"]),
+        "feature_names": dump["feature_names"],
+        "pandas_categorical": dump.get("pandas_categorical", []),
+        "trees": [_pack_lgbm_node(t["tree_structure"]) for t in dump["tree_info"]],
+    }
+
+
+def export_live_models_bundle(out_dir: Path) -> None:
+    """Export real trained LightGBM trees, conformal offsets, isotonic curve & train hub priors."""
+    eta_point = joblib.load(MODELS_D2 / "eta_lightgbm.joblib")
+    eta_p50 = joblib.load(MODELS_D2 / "eta_quantile_p50.joblib")
+    eta_p90 = joblib.load(MODELS_D2 / "eta_quantile_p90.joblib")
+    prep_p50 = joblib.load(MODELS_D2 / "prep_time_lgbm.joblib")
+    prep_q38 = joblib.load(MODELS_D2 / "prep_time_jit_q38_lgbm.joblib")
+    cod_bundle = joblib.load(MODELS_D2 / "cod_risk_lgbm_calibrated.joblib")
+    cod_clf = cod_bundle["model"]
+    cod_iso = cod_bundle["calibrator"]
+
+    q_metrics = json.loads((PROCESSED / "day2_quantile_eta_metrics.json").read_text(encoding="utf-8"))
+
+    # Build leak-free hub reference lookups strictly from the training split!
+    feat_df = pd.read_parquet(PROCESSED / "day2_order_features.parquet")
+    tr_df = feat_df[feat_df["split"] == "train"]
+
+    eta_hub_cats = eta_point.booster_.dump_model()["pandas_categorical"][0]
+    cod_area_cats = cod_clf.booster_.dump_model()["pandas_categorical"][0]
+    hub_cat_map = {h: i for i, h in enumerate(eta_hub_cats)}
+    area_cat_map = {a: i for i, a in enumerate(cod_area_cats)}
+
+    regime_defs = {
+        "clear_offpeak": (14, 0, 0),
+        "clear_dinner": (20, 0, 0),
+        "ramadan_iftar": (17, 1, 0),
+        "rain_peak": (19, 0, 1),
+    }
+
+    hub_profiles = {}
+    for hid, grp in tr_df.groupby("hub_id"):
+        area = str(grp["area_name"].iloc[0])
+        cap_hr = int(grp["capacity_orders_hr"].iloc[0])
+        mins_per_km = float((grp["osrm_base_mins"] / grp["road_distance_km"].clip(lower=0.2)).median())
+        regimes_out = {}
+        for r_key, (hr, is_ram, is_rn) in regime_defs.items():
+            sub = grp[(grp["order_hour"] == hr) & (grp["is_ramadan"].astype(int) == is_ram) & (grp["is_rain"] == is_rn)]
+            if len(sub) == 0:
+                sub = grp[grp["is_rain"] == is_rn]
+            if len(sub) == 0:
+                sub = grp
+            regimes_out[r_key] = {
+                "hour": hr,
+                "is_ramadan": is_ram,
+                "is_rain": is_rn,
+                "hist_traffic_index": round(float(sub["hist_traffic_index"].mean()), 4),
+                "hub_load_ratio": round(float(sub["hub_load_ratio"].median()), 4),
+            }
+        hub_profiles[str(hid)] = {
+            "zone": area,
+            "hub_cat_idx": int(hub_cat_map[str(hid)]),
+            "area_cat_idx": int(area_cat_map[area]),
+            "capacity_orders_hr": cap_hr,
+            "osrm_mins_per_km": round(mins_per_km, 4),
+            "hub_median_prep_mins": round(float(grp["prep_wait_mins"].median()), 3),
+            "rider_hist_avg_mins": round(float(grp["rider_hist_avg_mins"].median()), 3),
+            "rider_hist_late_rate": round(float(grp["rider_hist_late_rate"].median()), 4),
+            "rider_hist_km_per_min": round(float(grp["rider_hist_km_per_min"].median()), 4),
+            "hex_hist_cod_refusal_rate": round(float(grp["hex_hist_cod_refusal_rate"].mean()), 4),
+            "regimes": regimes_out,
+        }
+
+    models_payload = {
+        "eta_point": _pack_lgbm_model(eta_point),
+        "eta_p50": _pack_lgbm_model(eta_p50),
+        "eta_p90": _pack_lgbm_model(eta_p90),
+        "prep_p50": _pack_lgbm_model(prep_p50),
+        "prep_q38": _pack_lgbm_model(prep_q38),
+        "cod_clf": _pack_lgbm_model(cod_clf),
+        "conformal_offsets": q_metrics["conformal_offsets_mins"],
+        "cod_isotonic": {
+            "x": [round(float(v), 6) for v in cod_iso.X_thresholds_],
+            "y": [round(float(v), 6) for v in cod_iso.y_thresholds_],
+        },
+        "hub_profiles": hub_profiles,
+    }
+    (out_dir / "data" / "models.json").write_text(
+        json.dumps(models_payload, separators=(",", ":")),
+        encoding="utf-8",
+    )
+
+
 def build_portal(out_dir: Path) -> None:
     if out_dir.exists():
         shutil.rmtree(out_dir)
@@ -1314,6 +1520,7 @@ def build_portal(out_dir: Path) -> None:
         ["address_id", "raw_address", "parsed_landmark", "parsed_area", "confidence_score", "error_meters", "within_100m"]
     ]
     (out_dir / "data" / "eval_200.json").write_text(eval_df.to_json(orient="records"), encoding="utf-8")
+    export_live_models_bundle(out_dir)
 
     (out_dir / "index.html").write_text(HTML_TEMPLATE, encoding="utf-8")
 

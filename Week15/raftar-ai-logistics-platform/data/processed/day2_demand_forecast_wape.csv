@@ -1,7 +1,7 @@
 regime,hex_hours,total_actual_orders,seasonal_naive_24h_wape_pct,seasonal_naive_168h_wape_pct,lightgbm_wape_pct,lightgbm_mae_orders,wape_reduction_vs_naive24_pct
-"Overall (18 Test Days, 24h Horizon)",397440,556843,71.09,80.54,55.19,0.773,22.4
-Regular Days,172800,243586,72.92,92.73,54.57,0.769,25.2
-Ramadan Days (Sehri & Pre-Iftar),224640,313257,69.68,71.05,55.67,0.776,20.1
-Sale Surge Days,34560,68377,60.59,75.51,46.99,0.93,22.4
-Rainy Hours,8640,18828,58.59,64.05,47.44,1.034,19.0
-Ramadan <-> Regular Transition Day,17280,22165,108.21,102.58,57.47,0.737,46.9
+"Overall (18 Test Days, 24h Horizon)",397440,565494,70.92,80.02,54.4,0.774,23.3
+Regular Days,172800,249534,73.42,91.67,53.93,0.779,26.5
+Ramadan Days (Sehri & Pre-Iftar),224640,315960,68.94,70.83,54.78,0.77,20.5
+Sale Surge Days,34560,68336,59.39,75.58,46.78,0.925,21.2
+Rainy Hours,12960,25766,62.97,65.33,51.12,1.016,18.8
+Ramadan <-> Regular Transition Day,17280,23373,111.86,100.3,55.95,0.757,50.0

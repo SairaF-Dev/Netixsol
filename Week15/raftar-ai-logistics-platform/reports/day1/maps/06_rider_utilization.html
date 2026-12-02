@@ -16,7 +16,7 @@
             <meta name="viewport" content="width=device-width,
                 initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
             <style>
-                #map_c4b01a79778c2007ab4f0f97b28acd6b {
+                #map_d43aae25cf408d96ef9de268be3c2c1a {
                     position: relative;
                     width: 100.0vw;
                     height: 100.0vh;
@@ -259,14 +259,14 @@
 <body>
     
     
-            <div class="folium-map" id="map_c4b01a79778c2007ab4f0f97b28acd6b" ></div>
+            <div class="folium-map" id="map_d43aae25cf408d96ef9de268be3c2c1a" ></div>
         
 </body>
 <script>
     
     
-            var map_c4b01a79778c2007ab4f0f97b28acd6b = L.map(
-                "map_c4b01a79778c2007ab4f0f97b28acd6b",
+            var map_d43aae25cf408d96ef9de268be3c2c1a = L.map(
+                "map_d43aae25cf408d96ef9de268be3c2c1a",
                 {
                     center: [31.5204, 74.3587],
                     crs: L.CRS.EPSG3857,
@@ -283,15 +283,15 @@
 
         
     
-            var tile_layer_3e2119194f629017cd95dfea2c375e97 = L.tileLayer(
+            var tile_layer_6dc5c7cea4d2d8c9de82b1ad06b149e1 = L.tileLayer(
                 "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
                 {
   "minZoom": 0,
-  "maxZoom": 20,
-  "maxNativeZoom": 20,
+  "maxZoom": 19,
+  "maxNativeZoom": 19,
   "noWrap": false,
-  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors \u0026copy; \u003ca href=\"https://carto.com/attributions\"\u003eCARTO\u003c/a\u003e",
-  "subdomains": "abcd",
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors",
+  "subdomains": "abc",
   "detectRetina": false,
   "tms": false,
   "opacity": 1,
@@ -300,46 +300,46 @@
             );
         
     
-            tile_layer_3e2119194f629017cd95dfea2c375e97.addTo(map_c4b01a79778c2007ab4f0f97b28acd6b);
+            tile_layer_6dc5c7cea4d2d8c9de82b1ad06b149e1.addTo(map_d43aae25cf408d96ef9de268be3c2c1a);
         
     
-    var color_map_7b20f72e39638ed2b315f8aaccbfb0ba = {};
+    var color_map_b87740cb95b6cce5c760c2f764252c36 = {};
 
     
-    color_map_7b20f72e39638ed2b315f8aaccbfb0ba.color = d3.scale.threshold()
+    color_map_b87740cb95b6cce5c760c2f764252c36.color = d3.scale.threshold()
               .domain([45.0, 45.08617234468938, 45.17234468937876, 45.258517034068134, 45.344689378757515, 45.430861723446895, 45.517034068136276, 45.60320641282565, 45.68937875751503, 45.77555110220441, 45.86172344689379, 45.947895791583164, 46.034068136272545, 46.120240480961925, 46.206412825651306, 46.29258517034068, 46.37875751503006, 46.46492985971944, 46.55110220440882, 46.637274549098194, 46.723446893787575, 46.809619238476955, 46.895791583166336, 46.98196392785571, 47.06813627254509, 47.15430861723447, 47.24048096192385, 47.326653306613224, 47.412825651302605, 47.498997995991985, 47.585170340681366, 47.67134268537074, 47.75751503006012, 47.8436873747495, 47.92985971943888, 48.016032064128254, 48.102204408817634, 48.188376753507015, 48.274549098196395, 48.36072144288577, 48.44689378757515, 48.53306613226453, 48.61923847695391, 48.705410821643284, 48.791583166332664, 48.877755511022045, 48.963927855711425, 49.0501002004008, 49.13627254509018, 49.22244488977956, 49.30861723446894, 49.394789579158314, 49.480961923847694, 49.567134268537075, 49.653306613226455, 49.739478957915836, 49.82565130260521, 49.91182364729459, 49.99799599198397, 50.08416833667334, 50.170340681362724, 50.256513026052104, 50.342685370741485, 50.428857715430865, 50.51503006012024, 50.60120240480962, 50.687374749499, 50.77354709418837, 50.859719438877754, 50.945891783567134, 51.032064128256515, 51.118236472945895, 51.20440881763527, 51.29058116232465, 51.37675350701403, 51.4629258517034, 51.549098196392784, 51.635270541082164, 51.721442885771545, 51.807615230460925, 51.8937875751503, 51.97995991983968, 52.06613226452906, 52.15230460921843, 52.23847695390781, 52.324649298597194, 52.410821643286575, 52.496993987975955, 52.58316633266533, 52.66933867735471, 52.75551102204409, 52.84168336673347, 52.92785571142284, 53.014028056112224, 53.100200400801604, 53.186372745490985, 53.27254509018036, 53.35871743486974, 53.44488977955912, 53.53106212424849, 53.61723446893787, 53.703406813627254, 53.789579158316634, 53.875751503006015, 53.96192384769539, 54.04809619238477, 54.13426853707415, 54.22044088176353, 54.30661322645291, 54.392785571142284, 54.478957915831664, 54.565130260521045, 54.65130260521042, 54.7374749498998, 54.82364729458918, 54.90981963927856, 54.99599198396794, 55.08216432865731, 55.168336673346694, 55.254509018036075, 55.34068136272545, 55.42685370741483, 55.51302605210421, 55.59919839679359, 55.68537074148297, 55.77154308617234, 55.857715430861724, 55.943887775551104, 56.03006012024048, 56.11623246492986, 56.20240480961924, 56.28857715430862, 56.374749498998, 56.46092184368737, 56.547094188376754, 56.633266533066134, 56.71943887775551, 56.80561122244489, 56.89178356713427, 56.97795591182365, 57.06412825651303, 57.1503006012024, 57.236472945891784, 57.322645290581164, 57.40881763527054, 57.49498997995992, 57.5811623246493, 57.66733466933868, 57.75350701402806, 57.83967935871743, 57.92585170340681, 58.012024048096194, 58.09819639278557, 58.18436873747495, 58.27054108216433, 58.35671342685371, 58.44288577154309, 58.52905811623246, 58.61523046092184, 58.701402805611224, 58.7875751503006, 58.87374749498998, 58.95991983967936, 59.04609218436874, 59.13226452905812, 59.21843687374749, 59.30460921843687, 59.390781563126254, 59.47695390781563, 59.56312625250501, 59.64929859719439, 59.73547094188377, 59.82164328657315, 59.90781563126252, 59.9939879759519, 60.08016032064128, 60.16633266533066, 60.25250501002004, 60.33867735470942, 60.4248496993988, 60.51102204408818, 60.59719438877755, 60.68336673346693, 60.76953907815631, 60.855711422845694, 60.941883767535074, 61.02805611222445, 61.11422845691383, 61.20040080160321, 61.28657314629258, 61.37274549098196, 61.45891783567134, 61.54509018036072, 61.631262525050104, 61.71743486973948, 61.80360721442886, 61.88977955911824, 61.97595190380761, 62.06212424849699, 62.14829659318637, 62.23446893787575, 62.320641282565134, 62.40681362725451, 62.49298597194389, 62.57915831663327, 62.66533066132264, 62.75150300601202, 62.8376753507014, 62.923847695390776, 63.010020040080164, 63.09619238476954, 63.18236472945892, 63.2685370741483, 63.35470941883767, 63.44088176352706, 63.52705410821643, 63.61322645290581, 63.699398797595194, 63.78557114228457, 63.87174348697395, 63.95791583166333, 64.0440881763527, 64.13026052104209, 64.21643286573146, 64.30260521042084, 64.38877755511022, 64.4749498997996, 64.56112224448898, 64.64729458917836, 64.73346693386773, 64.81963927855712, 64.90581162324649, 64.99198396793588, 65.07815631262525, 65.16432865731463, 65.250501002004, 65.33667334669339, 65.42284569138276, 65.50901803607215, 65.59519038076152, 65.6813627254509, 65.76753507014028, 65.85370741482966, 65.93987975951904, 66.02605210420842, 66.11222444889779, 66.19839679358718, 66.28456913827655, 66.37074148296594, 66.45691382765531, 66.54308617234469, 66.62925851703406, 66.71543086172345, 66.80160320641282, 66.88777555110221, 66.97394789579158, 67.06012024048096, 67.14629258517034, 67.23246492985972, 67.3186372745491, 67.40480961923848, 67.49098196392785, 67.57715430861724, 67.66332665330661, 67.749498997996, 67.83567134268537, 67.92184368737475, 68.00801603206412, 68.09418837675351, 68.18036072144288, 68.26653306613227, 68.35270541082164, 68.43887775551102, 68.5250501002004, 68.61122244488978, 68.69739478957916, 68.78356713426854, 68.86973947895791, 68.9559118236473, 69.04208416833667, 69.12825651302606, 69.21442885771543, 69.3006012024048, 69.38677354709418, 69.47294589178357, 69.55911823647294, 69.64529058116233, 69.7314629258517, 69.81763527054107, 69.90380761523046, 69.98997995991984, 70.07615230460922, 70.1623246492986, 70.24849699398797, 70.33466933867736, 70.42084168336673, 70.50701402805612, 70.59318637274549, 70.67935871743487, 70.76553106212425, 70.85170340681363, 70.93787575150301, 71.02404809619239, 71.11022044088176, 71.19639278557113, 71.28256513026052, 71.3687374749499, 71.45490981963928, 71.54108216432866, 71.62725450901803, 71.71342685370742, 71.79959919839679, 71.88577154308618, 71.97194388777555, 72.05811623246493, 72.14428857715431, 72.23046092184369, 72.31663326653307, 72.40280561122245, 72.48897795591182, 72.5751503006012, 72.66132264529058, 72.74749498997996, 72.83366733466934, 72.91983967935872, 73.00601202404809, 73.09218436873748, 73.17835671342685, 73.26452905811624, 73.35070140280561, 73.43687374749499, 73.52304609218437, 73.60921843687375, 73.69539078156313, 73.78156312625251, 73.86773547094188, 73.95390781563125, 74.04008016032064, 74.12625250501002, 74.2124248496994, 74.29859719438878, 74.38476953907815, 74.47094188376754, 74.55711422845691, 74.6432865731463, 74.72945891783567, 74.81563126252505, 74.90180360721443, 74.9879759519038, 75.0741482965932, 75.16032064128257, 75.24649298597194, 75.33266533066131, 75.4188376753507, 75.50501002004007, 75.59118236472946, 75.67735470941884, 75.76352705410821, 75.8496993987976, 75.93587174348697, 76.02204408817636, 76.10821643286573, 76.1943887775551, 76.28056112224449, 76.36673346693387, 76.45290581162325, 76.53907815631263, 76.625250501002, 76.71142284569139, 76.79759519038076, 76.88376753507015, 76.96993987975952, 77.0561122244489, 77.14228456913827, 77.22845691382766, 77.31462925851704, 77.40080160320642, 77.48697394789579, 77.57314629258516, 77.65931863727455, 77.74549098196393, 77.83166332665331, 77.91783567134269, 78.00400801603206, 78.09018036072143, 78.17635270541082, 78.26252505010021, 78.34869739478958, 78.43486973947896, 78.52104208416833, 78.60721442885772, 78.6933867735471, 78.77955911823648, 78.86573146292585, 78.95190380761522, 79.03807615230461, 79.12424849699399, 79.21042084168337, 79.29659318637275, 79.38276553106212, 79.4689378757515, 79.55511022044088, 79.64128256513027, 79.72745490981964, 79.81362725450902, 79.89979959919839, 79.98597194388778, 80.07214428857716, 80.15831663326654, 80.24448897795591, 80.33066132264528, 80.41683366733467, 80.50300601202404, 80.58917835671343, 80.6753507014028, 80.76152304609218, 80.84769539078155, 80.93386773547094, 81.02004008016033, 81.1062124248497, 81.19238476953907, 81.27855711422845, 81.36472945891784, 81.45090180360722, 81.5370741482966, 81.62324649298597, 81.70941883767534, 81.79559118236473, 81.88176352705412, 81.96793587174349, 82.05410821643287, 82.14028056112224, 82.22645290581163, 82.312625250501, 82.39879759519039, 82.48496993987976, 82.57114228456913, 82.65731462925851, 82.7434869739479, 82.82965931863728, 82.91583166332666, 83.00200400801603, 83.0881763527054, 83.17434869739479, 83.26052104208418, 83.34669338677355, 83.43286573146293, 83.5190380761523, 83.60521042084169, 83.69138276553106, 83.77755511022045, 83.86372745490982, 83.9498997995992, 84.03607214428857, 84.12224448897796, 84.20841683366734, 84.29458917835672, 84.38076152304609, 84.46693386773546, 84.55310621242485, 84.63927855711424, 84.72545090180361, 84.81162324649299, 84.89779559118236, 84.98396793587175, 85.07014028056112, 85.15631262525051, 85.24248496993988, 85.32865731462925, 85.41482965931863, 85.50100200400801, 85.5871743486974, 85.67334669338678, 85.75951903807615, 85.84569138276552, 85.93186372745491, 86.0180360721443, 86.10420841683367, 86.19038076152304, 86.27655310621242, 86.3627254509018, 86.44889779559118, 86.53507014028057, 86.62124248496994, 86.70741482965931, 86.79358717434869, 86.87975951903807, 86.96593186372746, 87.05210420841684, 87.13827655310621, 87.22444889779558, 87.31062124248497, 87.39679358717436, 87.48296593186373, 87.5691382765531, 87.65531062124248, 87.74148296593187, 87.82765531062124, 87.91382765531063, 88.0])
               .range(['#2b83baff', '#2b84baff', '#2c84baff', '#2d85baff', '#2e85baff', '#2f86baff', '#2f86b9ff', '#3087b9ff', '#3187b9ff', '#3288b9ff', '#3288b9ff', '#3389b9ff', '#348ab9ff', '#358ab9ff', '#358bb8ff', '#368bb8ff', '#378cb8ff', '#388cb8ff', '#398db8ff', '#398db8ff', '#3a8eb8ff', '#3b8eb7ff', '#3c8fb7ff', '#3c90b7ff', '#3d90b7ff', '#3e91b7ff', '#3f91b7ff', '#4092b7ff', '#4092b7ff', '#4193b6ff', '#4293b6ff', '#4394b6ff', '#4394b6ff', '#4495b6ff', '#4595b6ff', '#4696b6ff', '#4697b5ff', '#4797b5ff', '#4898b5ff', '#4998b5ff', '#4a99b5ff', '#4a99b5ff', '#4b9ab5ff', '#4c9ab5ff', '#4d9bb4ff', '#4d9bb4ff', '#4e9cb4ff', '#4f9db4ff', '#509db4ff', '#519eb4ff', '#519eb4ff', '#529fb3ff', '#539fb3ff', '#54a0b3ff', '#54a0b3ff', '#55a1b3ff', '#56a1b3ff', '#57a2b3ff', '#57a3b3ff', '#58a3b2ff', '#59a4b2ff', '#5aa4b2ff', '#5ba5b2ff', '#5ba5b2ff', '#5ca6b2ff', '#5da6b2ff', '#5ea7b1ff', '#5ea7b1ff', '#5fa8b1ff', '#60a8b1ff', '#61a9b1ff', '#62aab1ff', '#62aab1ff', '#63abb1ff', '#64abb0ff', '#65acb0ff', '#65acb0ff', '#66adb0ff', '#67adb0ff', '#68aeb0ff', '#68aeb0ff', '#69afafff', '#6ab0afff', '#6bb0afff', '#6cb1afff', '#6cb1afff', '#6db2afff', '#6eb2afff', '#6fb3afff', '#6fb3aeff', '#70b4aeff', '#71b4aeff', '#72b5aeff', '#73b6aeff', '#73b6aeff', '#74b7aeff', '#75b7adff', '#76b8adff', '#76b8adff', '#77b9adff', '#78b9adff', '#79baadff', '#79baadff', '#7abbadff', '#7bbcacff', '#7cbcacff', '#7dbdacff', '#7dbdacff', '#7ebeacff', '#7fbeacff', '#80bfacff', '#80bfabff', '#81c0abff', '#82c0abff', '#83c1abff', '#84c1abff', '#84c2abff', '#85c3abff', '#86c3abff', '#87c4aaff', '#87c4aaff', '#88c5aaff', '#89c5aaff', '#8ac6aaff', '#8ac6aaff', '#8bc7aaff', '#8cc7a9ff', '#8dc8a9ff', '#8ec9a9ff', '#8ec9a9ff', '#8fcaa9ff', '#90caa9ff', '#91cba9ff', '#91cba9ff', '#92cca8ff', '#93cca8ff', '#94cda8ff', '#95cda8ff', '#95cea8ff', '#96cfa8ff', '#97cfa8ff', '#98d0a8ff', '#98d0a7ff', '#99d1a7ff', '#9ad1a7ff', '#9bd2a7ff', '#9bd2a7ff', '#9cd3a7ff', '#9dd3a7ff', '#9ed4a6ff', '#9fd4a6ff', '#9fd5a6ff', '#a0d6a6ff', '#a1d6a6ff', '#a2d7a6ff', '#a2d7a6ff', '#a3d8a6ff', '#a4d8a5ff', '#a5d9a5ff', '#a6d9a5ff', '#a6daa5ff', '#a7daa5ff', '#a8dba5ff', '#a9dca5ff', '#a9dca4ff', '#aadda4ff', '#abdda4ff', '#acdda4ff', '#acdda3ff', '#acdda3ff', '#addca3ff', '#addca2ff', '#aedca2ff', '#aedba1ff', '#afdba1ff', '#afdba1ff', '#b0dba0ff', '#b0daa0ff', '#b1da9fff', '#b1da9fff', '#b2d99fff', '#b2d99eff', '#b3d99eff', '#b3d99dff', '#b4d89dff', '#b4d89dff', '#b5d89cff', '#b5d89cff', '#b6d79bff', '#b6d79bff', '#b7d79bff', '#b7d69aff', '#b8d69aff', '#b8d699ff', '#b9d699ff', '#b9d599ff', '#bad598ff', '#bad598ff', '#bbd497ff', '#bbd497ff', '#bcd497ff', '#bcd496ff', '#bdd396ff', '#bdd395ff', '#bed395ff', '#bed295ff', '#bfd294ff', '#bfd294ff', '#c0d293ff', '#c0d193ff', '#c1d192ff', '#c1d192ff', '#c2d092ff', '#c2d091ff', '#c3d091ff', '#c3d090ff', '#c4cf90ff', '#c4cf90ff', '#c5cf8fff', '#c5ce8fff', '#c6ce8eff', '#c6ce8eff', '#c7ce8eff', '#c7cd8dff', '#c8cd8dff', '#c8cd8cff', '#c9cc8cff', '#c9cc8cff', '#cacc8bff', '#cacc8bff', '#cbcb8aff', '#cbcb8aff', '#cccb8aff', '#ccca89ff', '#cdca89ff', '#cdca88ff', '#ceca88ff', '#cec988ff', '#cfc987ff', '#cfc987ff', '#d0c886ff', '#d0c886ff', '#d1c886ff', '#d1c885ff', '#d2c785ff', '#d2c784ff', '#d3c784ff', '#d3c684ff', '#d4c683ff', '#d4c683ff', '#d5c682ff', '#d5c582ff', '#d6c582ff', '#d6c581ff', '#d7c481ff', '#d7c480ff', '#d8c480ff', '#d8c47fff', '#d9c37fff', '#d9c37fff', '#dac37eff', '#dac37eff', '#dbc27dff', '#dbc27dff', '#dcc27dff', '#dcc17cff', '#dcc17cff', '#ddc17bff', '#ddc17bff', '#dec07bff', '#dec07aff', '#dfc07aff', '#dfbf79ff', '#e0bf79ff', '#e0bf79ff', '#e1bf78ff', '#e1be78ff', '#e2be77ff', '#e2be77ff', '#e3bd77ff', '#e3bd76ff', '#e4bd76ff', '#e4bd75ff', '#e5bc75ff', '#e5bc75ff', '#e6bc74ff', '#e6bb74ff', '#e7bb73ff', '#e7bb73ff', '#e8bb73ff', '#e8ba72ff', '#e9ba72ff', '#e9ba71ff', '#eab971ff', '#eab971ff', '#ebb970ff', '#ebb970ff', '#ecb86fff', '#ecb86fff', '#edb86eff', '#edb76eff', '#eeb76eff', '#eeb76dff', '#efb76dff', '#efb66cff', '#f0b66cff', '#f0b66cff', '#f1b56bff', '#f1b56bff', '#f2b56aff', '#f2b56aff', '#f3b46aff', '#f3b469ff', '#f4b469ff', '#f4b368ff', '#f5b368ff', '#f5b368ff', '#f6b367ff', '#f6b267ff', '#f7b266ff', '#f7b266ff', '#f8b166ff', '#f8b165ff', '#f9b165ff', '#f9b164ff', '#fab064ff', '#fab064ff', '#fbb063ff', '#fbb063ff', '#fcaf62ff', '#fcaf62ff', '#fdaf62ff', '#fdae61ff', '#fdae61ff', '#fdad60ff', '#fdac60ff', '#fdab5fff', '#fcaa5fff', '#fca95fff', '#fca85eff', '#fca85eff', '#fca75dff', '#fba65dff', '#fba55dff', '#fba45cff', '#fba35cff', '#faa25bff', '#faa15bff', '#faa05aff', '#fa9f5aff', '#fa9f5aff', '#f99e59ff', '#f99d59ff', '#f99c58ff', '#f99b58ff', '#f89a58ff', '#f89957ff', '#f89857ff', '#f89756ff', '#f79756ff', '#f79655ff', '#f79555ff', '#f79455ff', '#f79354ff', '#f69254ff', '#f69153ff', '#f69053ff', '#f68f53ff', '#f58e52ff', '#f58e52ff', '#f58d51ff', '#f58c51ff', '#f48b50ff', '#f48a50ff', '#f48950ff', '#f4884fff', '#f4874fff', '#f3864eff', '#f3854eff', '#f3854eff', '#f3844dff', '#f2834dff', '#f2824cff', '#f2814cff', '#f2804cff', '#f17f4bff', '#f17e4bff', '#f17d4aff', '#f17c4aff', '#f17c49ff', '#f07b49ff', '#f07a49ff', '#f07948ff', '#f07848ff', '#ef7747ff', '#ef7647ff', '#ef7547ff', '#ef7446ff', '#ef7346ff', '#ee7345ff', '#ee7245ff', '#ee7144ff', '#ee7044ff', '#ed6f44ff', '#ed6e43ff', '#ed6d43ff', '#ed6c42ff', '#ec6b42ff', '#ec6a42ff', '#ec6a41ff', '#ec6941ff', '#ec6840ff', '#eb6740ff', '#eb663fff', '#eb653fff', '#eb643fff', '#ea633eff', '#ea623eff', '#ea613dff', '#ea613dff', '#e9603dff', '#e95f3cff', '#e95e3cff', '#e95d3bff', '#e95c3bff', '#e85b3aff', '#e85a3aff', '#e8593aff', '#e85839ff', '#e75839ff', '#e75738ff', '#e75638ff', '#e75538ff', '#e65437ff', '#e65337ff', '#e65236ff', '#e65136ff', '#e65035ff', '#e54f35ff', '#e54f35ff', '#e54e34ff', '#e54d34ff', '#e44c33ff', '#e44b33ff', '#e44a33ff', '#e44932ff', '#e34832ff', '#e34731ff', '#e34631ff', '#e34630ff', '#e34530ff', '#e24430ff', '#e2432fff', '#e2422fff', '#e2412eff', '#e1402eff', '#e13f2eff', '#e13e2dff', '#e13d2dff', '#e13d2cff', '#e03c2cff', '#e03b2bff', '#e03a2bff', '#e0392bff', '#df382aff', '#df372aff', '#df3629ff', '#df3529ff', '#de3429ff', '#de3428ff', '#de3328ff', '#de3227ff', '#de3127ff', '#dd3026ff', '#dd2f26ff', '#dd2e26ff', '#dd2d25ff', '#dc2c25ff', '#dc2b24ff', '#dc2b24ff', '#dc2a24ff', '#db2923ff', '#db2823ff', '#db2722ff', '#db2622ff', '#db2521ff', '#da2421ff', '#da2321ff', '#da2220ff', '#da2220ff', '#d9211fff', '#d9201fff', '#d91f1fff', '#d91e1eff', '#d81d1eff', '#d81c1dff', '#d81b1dff', '#d81a1cff', '#d8191cff', '#d7191cff']);
     
 
-    color_map_7b20f72e39638ed2b315f8aaccbfb0ba.x = d3.scale.linear()
+    color_map_b87740cb95b6cce5c760c2f764252c36.x = d3.scale.linear()
               .domain([45.0, 88.0])
               .range([0, 450 - 50]);
 
-    color_map_7b20f72e39638ed2b315f8aaccbfb0ba.legend = L.control({position: 'topright'});
-    color_map_7b20f72e39638ed2b315f8aaccbfb0ba.legend.onAdd = function (map) {var div = L.DomUtil.create('div', 'legend'); return div};
-    color_map_7b20f72e39638ed2b315f8aaccbfb0ba.legend.addTo(map_c4b01a79778c2007ab4f0f97b28acd6b);
+    color_map_b87740cb95b6cce5c760c2f764252c36.legend = L.control({position: 'topright'});
+    color_map_b87740cb95b6cce5c760c2f764252c36.legend.onAdd = function (map) {var div = L.DomUtil.create('div', 'legend'); return div};
+    color_map_b87740cb95b6cce5c760c2f764252c36.legend.addTo(map_d43aae25cf408d96ef9de268be3c2c1a);
 
-    color_map_7b20f72e39638ed2b315f8aaccbfb0ba.xAxis = d3.svg.axis()
-        .scale(color_map_7b20f72e39638ed2b315f8aaccbfb0ba.x)
+    color_map_b87740cb95b6cce5c760c2f764252c36.xAxis = d3.svg.axis()
+        .scale(color_map_b87740cb95b6cce5c760c2f764252c36.x)
         .orient("top")
         .tickSize(1)
         .tickValues([45.0, 59.333333333333336, 73.66666666666667, 88.0]);
 
-    color_map_7b20f72e39638ed2b315f8aaccbfb0ba.svg = d3.select(".legend.leaflet-control").append("svg")
+    color_map_b87740cb95b6cce5c760c2f764252c36.svg = d3.select(".legend.leaflet-control").append("svg")
         .attr("id", 'legend')
         .attr("width", 450)
         .attr("height", 40);
 
-    color_map_7b20f72e39638ed2b315f8aaccbfb0ba.g = color_map_7b20f72e39638ed2b315f8aaccbfb0ba.svg.append("g")
+    color_map_b87740cb95b6cce5c760c2f764252c36.g = color_map_b87740cb95b6cce5c760c2f764252c36.svg.append("g")
         .attr("class", "key")
         .attr("fill", "black")
         .attr("transform", "translate(25,16)");
 
-    color_map_7b20f72e39638ed2b315f8aaccbfb0ba.g.selectAll("rect")
-        .data(color_map_7b20f72e39638ed2b315f8aaccbfb0ba.color.range().map(function(d, i) {
+    color_map_b87740cb95b6cce5c760c2f764252c36.g.selectAll("rect")
+        .data(color_map_b87740cb95b6cce5c760c2f764252c36.color.range().map(function(d, i) {
           return {
-            x0: i ? color_map_7b20f72e39638ed2b315f8aaccbfb0ba.x(color_map_7b20f72e39638ed2b315f8aaccbfb0ba.color.domain()[i - 1]) : color_map_7b20f72e39638ed2b315f8aaccbfb0ba.x.range()[0],
-            x1: i < color_map_7b20f72e39638ed2b315f8aaccbfb0ba.color.domain().length ? color_map_7b20f72e39638ed2b315f8aaccbfb0ba.x(color_map_7b20f72e39638ed2b315f8aaccbfb0ba.color.domain()[i]) : color_map_7b20f72e39638ed2b315f8aaccbfb0ba.x.range()[1],
+            x0: i ? color_map_b87740cb95b6cce5c760c2f764252c36.x(color_map_b87740cb95b6cce5c760c2f764252c36.color.domain()[i - 1]) : color_map_b87740cb95b6cce5c760c2f764252c36.x.range()[0],
+            x1: i < color_map_b87740cb95b6cce5c760c2f764252c36.color.domain().length ? color_map_b87740cb95b6cce5c760c2f764252c36.x(color_map_b87740cb95b6cce5c760c2f764252c36.color.domain()[i]) : color_map_b87740cb95b6cce5c760c2f764252c36.x.range()[1],
             z: d
           };
         }))
@@ -349,37 +349,21 @@
         .attr("width", function(d) { return d.x1 - d.x0; })
         .style("fill", function(d) { return d.z; });
 
-    color_map_7b20f72e39638ed2b315f8aaccbfb0ba.g.call(color_map_7b20f72e39638ed2b315f8aaccbfb0ba.xAxis).append("text")
+    color_map_b87740cb95b6cce5c760c2f764252c36.g.call(color_map_b87740cb95b6cce5c760c2f764252c36.xAxis).append("text")
         .attr("class", "caption")
         .attr("y", 21)
         .attr("fill", "black")
         .text("Mean Rider Shift Utilization (%)");
     
-            var circle_marker_3c007cc7013df3d5a14ce8e34ff97043 = L.circleMarker(
-                [31.4628, 74.4092],
-                {"bubblingMouseEvents": true, "color": "#1f2937", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d7191cff", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 16.68, "stroke": true, "weight": 2}
-            ).addTo(map_c4b01a79778c2007ab4f0f97b28acd6b);
-        
-    
-            circle_marker_3c007cc7013df3d5a14ce8e34ff97043.bindTooltip(
-                `<div>
-                     <b>DHA Phase 5 Hub</b> (DHA Phase 5)<br>Assigned Riders: <b>62</b> | Orders/Rider/Day: 37.6<br>Utilization: <b>99.8%</b><br>Active: 434.4m | Deadhead: 72.2m | Idle: 1.2m
-                 </div>`,
-                {
-  "sticky": true,
-}
-            );
-        
-    
-            var circle_marker_ab3acad11b2dfb96ead3e9b547c7ba2e = L.circleMarker(
+            var circle_marker_4bbe77a36867e559f13b3844b8bb53b8 = L.circleMarker(
                 [31.4355, 74.265],
                 {"bubblingMouseEvents": true, "color": "#1f2937", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d7191cff", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 14.86, "stroke": true, "weight": 2}
-            ).addTo(map_c4b01a79778c2007ab4f0f97b28acd6b);
+            ).addTo(map_d43aae25cf408d96ef9de268be3c2c1a);
         
     
-            circle_marker_ab3acad11b2dfb96ead3e9b547c7ba2e.bindTooltip(
+            circle_marker_4bbe77a36867e559f13b3844b8bb53b8.bindTooltip(
                 `<div>
-                     <b>Wapda Town Hub</b> (Wapda Town)<br>Assigned Riders: <b>49</b> | Orders/Rider/Day: 38.3<br>Utilization: <b>99.8%</b><br>Active: 429.6m | Deadhead: 71.1m | Idle: 1.3m
+                     <b>Wapda Town Hub</b> (Wapda Town)<br>Assigned Riders: <b>49</b> | Orders/Rider/Day: 38.1<br>Utilization: <b>99.8%</b><br>Active: 429.6m | Deadhead: 71.2m | Idle: 1.1m
                  </div>`,
                 {
   "sticky": true,
@@ -387,15 +371,31 @@
             );
         
     
-            var circle_marker_77572974b56b82f738c9f54c4eb0274e = L.circleMarker(
+            var circle_marker_d74915a45b969148e0efc97bf1ba5dd3 = L.circleMarker(
+                [31.4628, 74.4092],
+                {"bubblingMouseEvents": true, "color": "#1f2937", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d7191cff", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 16.68, "stroke": true, "weight": 2}
+            ).addTo(map_d43aae25cf408d96ef9de268be3c2c1a);
+        
+    
+            circle_marker_d74915a45b969148e0efc97bf1ba5dd3.bindTooltip(
+                `<div>
+                     <b>DHA Phase 5 Hub</b> (DHA Phase 5)<br>Assigned Riders: <b>62</b> | Orders/Rider/Day: 37.6<br>Utilization: <b>99.7%</b><br>Active: 434.2m | Deadhead: 72.1m | Idle: 1.6m
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_2e53145e310b3fc13763735113a69000 = L.circleMarker(
                 [31.4692, 74.2735],
                 {"bubblingMouseEvents": true, "color": "#1f2937", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d7191cff", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 20.740000000000002, "stroke": true, "weight": 2}
-            ).addTo(map_c4b01a79778c2007ab4f0f97b28acd6b);
+            ).addTo(map_d43aae25cf408d96ef9de268be3c2c1a);
         
     
-            circle_marker_77572974b56b82f738c9f54c4eb0274e.bindTooltip(
+            circle_marker_2e53145e310b3fc13763735113a69000.bindTooltip(
                 `<div>
-                     <b>Johar Town Expo Hub</b> (Johar Town)<br>Assigned Riders: <b>91</b> | Orders/Rider/Day: 37.6<br>Utilization: <b>98.2%</b><br>Active: 423.0m | Deadhead: 70.9m | Idle: 9.2m
+                     <b>Johar Town Expo Hub</b> (Johar Town)<br>Assigned Riders: <b>91</b> | Orders/Rider/Day: 37.4<br>Utilization: <b>98.3%</b><br>Active: 423.4m | Deadhead: 70.8m | Idle: 8.8m
                  </div>`,
                 {
   "sticky": true,
@@ -403,15 +403,15 @@
             );
         
     
-            var circle_marker_bc704180149612c2ccc01b72df4a1cd0 = L.circleMarker(
+            var circle_marker_dfe92ff2039bbde149f1d6dbcadf652a = L.circleMarker(
                 [31.5518, 74.2802],
                 {"bubblingMouseEvents": true, "color": "#1f2937", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d7191cff", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 11.64, "stroke": true, "weight": 2}
-            ).addTo(map_c4b01a79778c2007ab4f0f97b28acd6b);
+            ).addTo(map_d43aae25cf408d96ef9de268be3c2c1a);
         
     
-            circle_marker_bc704180149612c2ccc01b72df4a1cd0.bindTooltip(
+            circle_marker_dfe92ff2039bbde149f1d6dbcadf652a.bindTooltip(
                 `<div>
-                     <b>Gulshan-e-Ravi Hub</b> (Gulshan-e-Ravi)<br>Assigned Riders: <b>26</b> | Orders/Rider/Day: 31.2<br>Utilization: <b>98.1%</b><br>Active: 420.7m | Deadhead: 74.7m | Idle: 9.8m
+                     <b>Gulshan-e-Ravi Hub</b> (Gulshan-e-Ravi)<br>Assigned Riders: <b>26</b> | Orders/Rider/Day: 31.1<br>Utilization: <b>98.1%</b><br>Active: 420.8m | Deadhead: 74.6m | Idle: 9.7m
                  </div>`,
                 {
   "sticky": true,
@@ -419,15 +419,15 @@
             );
         
     
-            var circle_marker_0a316f06cfef52e498f704a408e665eb = L.circleMarker(
+            var circle_marker_790c825c0fffb3c18babfe28e98d438c = L.circleMarker(
                 [31.4512, 74.3102],
                 {"bubblingMouseEvents": true, "color": "#1f2937", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d7191cff", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 15.14, "stroke": true, "weight": 2}
-            ).addTo(map_c4b01a79778c2007ab4f0f97b28acd6b);
+            ).addTo(map_d43aae25cf408d96ef9de268be3c2c1a);
         
     
-            circle_marker_0a316f06cfef52e498f704a408e665eb.bindTooltip(
+            circle_marker_790c825c0fffb3c18babfe28e98d438c.bindTooltip(
                 `<div>
-                     <b>Township Peco Hub</b> (Township)<br>Assigned Riders: <b>51</b> | Orders/Rider/Day: 30.7<br>Utilization: <b>97.6%</b><br>Active: 417.7m | Deadhead: 75.1m | Idle: 12.1m
+                     <b>Township Peco Hub</b> (Township)<br>Assigned Riders: <b>51</b> | Orders/Rider/Day: 30.7<br>Utilization: <b>97.8%</b><br>Active: 419.2m | Deadhead: 74.4m | Idle: 11.3m
                  </div>`,
                 {
   "sticky": true,
@@ -435,15 +435,15 @@
             );
         
     
-            var circle_marker_dd545e6c20e244d701cd91c742625413 = L.circleMarker(
+            var circle_marker_80bb0cb8a630fae444bd7f5d66dbd443 = L.circleMarker(
                 [31.5365, 74.3835],
                 {"bubblingMouseEvents": true, "color": "#1f2937", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d7191cff", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 13.46, "stroke": true, "weight": 2}
-            ).addTo(map_c4b01a79778c2007ab4f0f97b28acd6b);
+            ).addTo(map_d43aae25cf408d96ef9de268be3c2c1a);
         
     
-            circle_marker_dd545e6c20e244d701cd91c742625413.bindTooltip(
+            circle_marker_80bb0cb8a630fae444bd7f5d66dbd443.bindTooltip(
                 `<div>
-                     <b>Cavalry Cantt Hub</b> (Cantt)<br>Assigned Riders: <b>39</b> | Orders/Rider/Day: 31.2<br>Utilization: <b>97.3%</b><br>Active: 412.8m | Deadhead: 74.6m | Idle: 13.8m
+                     <b>Cavalry Cantt Hub</b> (Cantt)<br>Assigned Riders: <b>39</b> | Orders/Rider/Day: 31.2<br>Utilization: <b>97.3%</b><br>Active: 413.2m | Deadhead: 74.1m | Idle: 14.0m
                  </div>`,
                 {
   "sticky": true,
@@ -451,15 +451,15 @@
             );
         
     
-            var circle_marker_a8fab02f84bcb093116bc64bc62f2e78 = L.circleMarker(
+            var circle_marker_cee581caaf4b8a4ac0b48ac8a4dea1c1 = L.circleMarker(
                 [31.5688, 74.366],
                 {"bubblingMouseEvents": true, "color": "#1f2937", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d7191cff", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 11.08, "stroke": true, "weight": 2}
-            ).addTo(map_c4b01a79778c2007ab4f0f97b28acd6b);
+            ).addTo(map_d43aae25cf408d96ef9de268be3c2c1a);
         
     
-            circle_marker_a8fab02f84bcb093116bc64bc62f2e78.bindTooltip(
+            circle_marker_cee581caaf4b8a4ac0b48ac8a4dea1c1.bindTooltip(
                 `<div>
-                     <b>Mughalpura Canal Hub</b> (Mughalpura)<br>Assigned Riders: <b>22</b> | Orders/Rider/Day: 32.2<br>Utilization: <b>95.1%</b><br>Active: 403.3m | Deadhead: 73.1m | Idle: 25.2m
+                     <b>Mughalpura Canal Hub</b> (Mughalpura)<br>Assigned Riders: <b>22</b> | Orders/Rider/Day: 32.1<br>Utilization: <b>95.0%</b><br>Active: 402.7m | Deadhead: 73.4m | Idle: 25.5m
                  </div>`,
                 {
   "sticky": true,
@@ -467,15 +467,15 @@
             );
         
     
-            var circle_marker_ca791ab71a4e3b67db5395c4783ffcad = L.circleMarker(
+            var circle_marker_df7696e157cd765f85633980c6ba3895 = L.circleMarker(
                 [31.4738, 74.3758],
                 {"bubblingMouseEvents": true, "color": "#1f2937", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d7191cff", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 17.8, "stroke": true, "weight": 2}
-            ).addTo(map_c4b01a79778c2007ab4f0f97b28acd6b);
+            ).addTo(map_d43aae25cf408d96ef9de268be3c2c1a);
         
     
-            circle_marker_ca791ab71a4e3b67db5395c4783ffcad.bindTooltip(
+            circle_marker_df7696e157cd765f85633980c6ba3895.bindTooltip(
                 `<div>
-                     <b>DHA Y-Block Hub</b> (DHA Phase 3)<br>Assigned Riders: <b>70</b> | Orders/Rider/Day: 30.9<br>Utilization: <b>92.2%</b><br>Active: 396.1m | Deadhead: 72.8m | Idle: 40.4m
+                     <b>DHA Y-Block Hub</b> (DHA Phase 3)<br>Assigned Riders: <b>70</b> | Orders/Rider/Day: 30.6<br>Utilization: <b>92.1%</b><br>Active: 395.7m | Deadhead: 72.6m | Idle: 41.0m
                  </div>`,
                 {
   "sticky": true,
@@ -483,15 +483,15 @@
             );
         
     
-            var circle_marker_2b34cceeae6e934c208c0d37c98ac60b = L.circleMarker(
+            var circle_marker_7d1af3b3427c191dc56311b9fb625d12 = L.circleMarker(
                 [31.5682, 74.3112],
                 {"bubblingMouseEvents": true, "color": "#1f2937", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d7191cff", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10.66, "stroke": true, "weight": 2}
-            ).addTo(map_c4b01a79778c2007ab4f0f97b28acd6b);
+            ).addTo(map_d43aae25cf408d96ef9de268be3c2c1a);
         
     
-            circle_marker_2b34cceeae6e934c208c0d37c98ac60b.bindTooltip(
+            circle_marker_7d1af3b3427c191dc56311b9fb625d12.bindTooltip(
                 `<div>
-                     <b>Anarkali Old City Hub</b> (Anarkali)<br>Assigned Riders: <b>19</b> | Orders/Rider/Day: 31.9<br>Utilization: <b>90.8%</b><br>Active: 390.4m | Deadhead: 70.6m | Idle: 47.4m
+                     <b>Anarkali Old City Hub</b> (Anarkali)<br>Assigned Riders: <b>19</b> | Orders/Rider/Day: 32.3<br>Utilization: <b>91.5%</b><br>Active: 393.8m | Deadhead: 70.4m | Idle: 44.2m
                  </div>`,
                 {
   "sticky": true,
@@ -499,15 +499,15 @@
             );
         
     
-            var circle_marker_4b18d3cf05c73c77547abd3b2c9bd90c = L.circleMarker(
+            var circle_marker_70d7c3c84b409b3589b2f7da799f39cb = L.circleMarker(
                 [31.5128, 74.2852],
-                {"bubblingMouseEvents": true, "color": "#1f2937", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e2432fff", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 17.380000000000003, "stroke": true, "weight": 2}
-            ).addTo(map_c4b01a79778c2007ab4f0f97b28acd6b);
+                {"bubblingMouseEvents": true, "color": "#1f2937", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e03a2bff", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 17.380000000000003, "stroke": true, "weight": 2}
+            ).addTo(map_d43aae25cf408d96ef9de268be3c2c1a);
         
     
-            circle_marker_4b18d3cf05c73c77547abd3b2c9bd90c.bindTooltip(
+            circle_marker_70d7c3c84b409b3589b2f7da799f39cb.bindTooltip(
                 `<div>
-                     <b>Allama Iqbal Town Hub</b> (Allama Iqbal Town)<br>Assigned Riders: <b>67</b> | Orders/Rider/Day: 30.8<br>Utilization: <b>83.9%</b><br>Active: 364.4m | Deadhead: 58.0m | Idle: 82.2m
+                     <b>Allama Iqbal Town Hub</b> (Allama Iqbal Town)<br>Assigned Riders: <b>67</b> | Orders/Rider/Day: 31.1<br>Utilization: <b>84.8%</b><br>Active: 368.5m | Deadhead: 58.5m | Idle: 77.5m
                  </div>`,
                 {
   "sticky": true,
@@ -515,15 +515,15 @@
             );
         
     
-            var circle_marker_458ead9b9223c74b19b0c7c12a92e5a1 = L.circleMarker(
+            var circle_marker_5f78691676eebbef090b9aebb6038146 = L.circleMarker(
                 [31.4832, 74.3262],
-                {"bubblingMouseEvents": true, "color": "#1f2937", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e44a32ff", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 17.94, "stroke": true, "weight": 2}
-            ).addTo(map_c4b01a79778c2007ab4f0f97b28acd6b);
+                {"bubblingMouseEvents": true, "color": "#1f2937", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e34530ff", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 17.94, "stroke": true, "weight": 2}
+            ).addTo(map_d43aae25cf408d96ef9de268be3c2c1a);
         
     
-            circle_marker_458ead9b9223c74b19b0c7c12a92e5a1.bindTooltip(
+            circle_marker_5f78691676eebbef090b9aebb6038146.bindTooltip(
                 `<div>
-                     <b>Model Town Link Hub</b> (Model Town)<br>Assigned Riders: <b>71</b> | Orders/Rider/Day: 26.9<br>Utilization: <b>83.3%</b><br>Active: 353.6m | Deadhead: 65.7m | Idle: 85.4m
+                     <b>Model Town Link Hub</b> (Model Town)<br>Assigned Riders: <b>71</b> | Orders/Rider/Day: 26.8<br>Utilization: <b>83.7%</b><br>Active: 355.8m | Deadhead: 65.9m | Idle: 83.0m
                  </div>`,
                 {
   "sticky": true,
@@ -531,31 +531,15 @@
             );
         
     
-            var circle_marker_03c5be702e5ed84657e916cde061f804 = L.circleMarker(
-                [31.5405, 74.3318],
-                {"bubblingMouseEvents": true, "color": "#1f2937", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e55035ff", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 14.72, "stroke": true, "weight": 2}
-            ).addTo(map_c4b01a79778c2007ab4f0f97b28acd6b);
-        
-    
-            circle_marker_03c5be702e5ed84657e916cde061f804.bindTooltip(
-                `<div>
-                     <b>Shadman Jail Rd Hub</b> (Shadman)<br>Assigned Riders: <b>48</b> | Orders/Rider/Day: 27.6<br>Utilization: <b>82.7%</b><br>Active: 353.4m | Deadhead: 64.0m | Idle: 88.8m
-                 </div>`,
-                {
-  "sticky": true,
-}
-            );
-        
-    
-            var circle_marker_bceb777e0c99922fffff999842ccf00a = L.circleMarker(
+            var circle_marker_afbce8ed03713b4ba2c373c67bda7ff2 = L.circleMarker(
                 [31.5108, 74.3452],
-                {"bubblingMouseEvents": true, "color": "#1f2937", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e65136ff", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 23.12, "stroke": true, "weight": 2}
-            ).addTo(map_c4b01a79778c2007ab4f0f97b28acd6b);
+                {"bubblingMouseEvents": true, "color": "#1f2937", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e44b33ff", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 23.12, "stroke": true, "weight": 2}
+            ).addTo(map_d43aae25cf408d96ef9de268be3c2c1a);
         
     
-            circle_marker_bceb777e0c99922fffff999842ccf00a.bindTooltip(
+            circle_marker_afbce8ed03713b4ba2c373c67bda7ff2.bindTooltip(
                 `<div>
-                     <b>Gulberg Central Hub</b> (Gulberg III)<br>Assigned Riders: <b>108</b> | Orders/Rider/Day: 26.9<br>Utilization: <b>82.6%</b><br>Active: 350.8m | Deadhead: 62.3m | Idle: 88.2m
+                     <b>Gulberg Central Hub</b> (Gulberg III)<br>Assigned Riders: <b>108</b> | Orders/Rider/Day: 26.9<br>Utilization: <b>83.2%</b><br>Active: 353.6m | Deadhead: 62.5m | Idle: 85.2m
                  </div>`,
                 {
   "sticky": true,
@@ -563,15 +547,31 @@
             );
         
     
-            var circle_marker_abbc43f943560928fd60d6f94c9855cc = L.circleMarker(
+            var circle_marker_2da44e757656a70ab74c51fbcfec5a2c = L.circleMarker(
+                [31.5405, 74.3318],
+                {"bubblingMouseEvents": true, "color": "#1f2937", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e54f35ff", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 14.72, "stroke": true, "weight": 2}
+            ).addTo(map_d43aae25cf408d96ef9de268be3c2c1a);
+        
+    
+            circle_marker_2da44e757656a70ab74c51fbcfec5a2c.bindTooltip(
+                `<div>
+                     <b>Shadman Jail Rd Hub</b> (Shadman)<br>Assigned Riders: <b>48</b> | Orders/Rider/Day: 27.3<br>Utilization: <b>82.8%</b><br>Active: 354.3m | Deadhead: 64.0m | Idle: 87.9m
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_4e9b2a4e1225cde63b2e41f5dcdb2290 = L.circleMarker(
                 [31.5352, 74.2985],
-                {"bubblingMouseEvents": true, "color": "#1f2937", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e95c3bff", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 12.2, "stroke": true, "weight": 2}
-            ).addTo(map_c4b01a79778c2007ab4f0f97b28acd6b);
+                {"bubblingMouseEvents": true, "color": "#1f2937", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e75638ff", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 12.2, "stroke": true, "weight": 2}
+            ).addTo(map_d43aae25cf408d96ef9de268be3c2c1a);
         
     
-            circle_marker_abbc43f943560928fd60d6f94c9855cc.bindTooltip(
+            circle_marker_4e9b2a4e1225cde63b2e41f5dcdb2290.bindTooltip(
                 `<div>
-                     <b>Samanabad Mor Hub</b> (Samanabad)<br>Assigned Riders: <b>30</b> | Orders/Rider/Day: 32.2<br>Utilization: <b>81.5%</b><br>Active: 355.9m | Deadhead: 54.0m | Idle: 93.9m
+                     <b>Samanabad Mor Hub</b> (Samanabad)<br>Assigned Riders: <b>30</b> | Orders/Rider/Day: 32.2<br>Utilization: <b>82.1%</b><br>Active: 358.1m | Deadhead: 54.4m | Idle: 91.4m
                  </div>`,
                 {
   "sticky": true,
@@ -579,15 +579,15 @@
             );
         
     
-            var circle_marker_ba9c12df49e8dbf2a5412097c5f7568f = L.circleMarker(
+            var circle_marker_4c1fc2b572aa57cb0adf5d2e865c2c0d = L.circleMarker(
                 [31.4985, 74.3165],
-                {"bubblingMouseEvents": true, "color": "#1f2937", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#ed6d43ff", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 14.580000000000002, "stroke": true, "weight": 2}
-            ).addTo(map_c4b01a79778c2007ab4f0f97b28acd6b);
+                {"bubblingMouseEvents": true, "color": "#1f2937", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#eb643eff", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 14.580000000000002, "stroke": true, "weight": 2}
+            ).addTo(map_d43aae25cf408d96ef9de268be3c2c1a);
         
     
-            circle_marker_ba9c12df49e8dbf2a5412097c5f7568f.bindTooltip(
+            circle_marker_4c1fc2b572aa57cb0adf5d2e865c2c0d.bindTooltip(
                 `<div>
-                     <b>Garden & Faisal Hub</b> (Garden Town)<br>Assigned Riders: <b>47</b> | Orders/Rider/Day: 31.3<br>Utilization: <b>79.9%</b><br>Active: 348.6m | Deadhead: 51.5m | Idle: 101.7m
+                     <b>Garden & Faisal Hub</b> (Garden Town)<br>Assigned Riders: <b>47</b> | Orders/Rider/Day: 31.3<br>Utilization: <b>80.8%</b><br>Active: 352.3m | Deadhead: 52.0m | Idle: 97.4m
                  </div>`,
                 {
   "sticky": true,

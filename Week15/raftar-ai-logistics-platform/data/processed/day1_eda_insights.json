@@ -1,9 +1,9 @@
 {
   "1_order_heatmap_insight": "Spatial Pareto concentration: top 20% of active H3 Res-8 hexagons (144 cells, ~107 km2) generate 62.2% of Lahore's order volume, centered on Johar Town, Gulberg III, and DHA Phases 3/5.",
-  "2_delivery_time_by_area_insight": "DHA Phase 5 suffers the highest mean delivery time (26.1 min, P90 36.0 min) vs Samanabad (17.1 min), driven by naive straight-line ETAs underpredicting real road + queue times by +1.6 min.",
-  "3_late_and_cod_refusal_insight": "COD refusals destroy PKR 191,667,929 in GMV over 60 days: orders that arrive >25 min late with low address confidence (<0.50) refuse at 34.8% vs just 4.9% for on-time well-geocoded orders (7.0x spike).",
-  "4_rider_utilization_insight": "Fleet imbalance across hubs: DHA Phase 5 riders run at 99.8% shift utilization (burnout/queue risk), whereas Garden Town averages 79.9% (102 idle mins/shift)\u2014rebalancing 45 riders cuts queue delays immediately.",
-  "5_peak_supply_vs_demand_insight": "During Ramadan Pre-Iftar (16:00-18:00) and Dinner peaks, 419 H3 Res-8 hexagons exceed 3.2 orders/rider-hour (above sustainable 2.5/hr capacity), pinpointing exact suburban pockets in Johar Town, Wapda Town, and DHA Ph-5 for pre-peak staging.",
+  "2_delivery_time_by_area_insight": "DHA Phase 5 suffers the highest mean delivery time (26.0 min, P90 35.6 min) vs Samanabad (17.1 min), driven by naive straight-line ETAs underpredicting real road + queue times by +1.4 min.",
+  "3_late_and_cod_refusal_insight": "COD refusals destroy PKR 190,365,408 in GMV over 60 days: orders that arrive >25 min late with low address confidence (<0.50) refuse at 35.8% vs just 4.9% for on-time well-geocoded orders (7.2x spike).",
+  "4_rider_utilization_insight": "Fleet imbalance across hubs: Wapda Town riders run at 99.8% shift utilization (burnout/queue risk), whereas Garden Town averages 80.8% (97 idle mins/shift)\u2014rebalancing 45 riders cuts queue delays immediately.",
+  "5_peak_supply_vs_demand_insight": "During Ramadan Pre-Iftar (16:00-18:00) and Dinner peaks, 418 H3 Res-8 hexagons exceed 3.2 orders/rider-hour (above sustainable 2.5/hr capacity), pinpointing exact suburban pockets in Johar Town, Wapda Town, and DHA Ph-5 for pre-peak staging.",
   "maps": {
     "order_heatmap": "D:\\Netixsol\\Week15\\raftar-ai-logistics-platform\\reports\\day1\\maps\\03_order_density_heatmap.html",
     "delivery_time_by_area": "D:\\Netixsol\\Week15\\raftar-ai-logistics-platform\\reports\\day1\\maps\\04_delivery_time_by_area.html",

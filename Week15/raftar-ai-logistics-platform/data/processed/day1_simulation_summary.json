@@ -1,11 +1,11 @@
 {
   "days_simulated": 60,
-  "total_orders": 1482411,
-  "avg_daily_orders": 24706.8,
+  "total_orders": 1479874,
+  "avg_daily_orders": 24664.6,
   "hubs_count": 15,
   "riders_count": 800,
-  "late_delivery_pct": 7.59,
-  "cod_share_pct": 73.56,
-  "cod_refusal_rate_pct": 6.49,
-  "elapsed_seconds": 80.22
+  "late_delivery_pct": 6.82,
+  "cod_share_pct": 73.5,
+  "cod_refusal_rate_pct": 6.43,
+  "elapsed_seconds": 123.23
 }

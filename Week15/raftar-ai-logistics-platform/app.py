@@ -73,7 +73,7 @@ k1.metric("60-Day PostGIS Orders", f"{sim_summary['total_orders']:,}", f"~{sim_s
 k2.metric("Lahore Active Fleet", f"{sim_summary['riders_count']} Riders", f"{sim_summary['hubs_count']} Dark-Store Hubs")
 k3.metric("OSMnx Road Network", f"{net_summary['nodes_count']:,} Nodes", f"{net_summary['total_directed_road_km']:,.0f} km Roads")
 k4.metric("Address AI (<= 100m)", f"{addr_metrics['pct_within_100m']:.1f}%", f"Median Err: {addr_metrics['median_error_m']:.1f} m")
-k5.metric("Selected H3 Grid", "Resolution 8", "724 Active Urban Hexes")
+k5.metric("Selected H3 Grid", "Resolution 8", "731 Active Urban Hexes")
 
 st.divider()
 

@@ -33,7 +33,7 @@
 ### 3.2 Exogenous Shocks
 - **Weekend Effect (Fri–Sun)**: `+12%` order volume multiplier.
 - **Sale / Campaign Days (6 days across 60-day window)**: `+46%` order surge (`1.46x`), adding `+3.8 mins` baseline dark-store picking/packing queue delay plus nonlinear overload queueing.
-- **Rain Storms (8 rainy days, 6-hour storm windows)**:
+- **Rain Storms (8 stratified rainy days `{2, 11, 18, 24, 32, 41, 49, 57}`, 6-hour storm windows across Regular, Ramadan, validation & test weeks)**:
   - Demand rises `+18%` (`1.18x`) as customers avoid going out.
   - Active rider turnout drops by `-18%` (`0.82x` available fleet).
   - Road travel times slow by `1.36x – 1.56x` during active rain hours.

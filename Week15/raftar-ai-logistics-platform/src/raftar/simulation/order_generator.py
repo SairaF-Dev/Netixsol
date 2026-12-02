@@ -146,8 +146,16 @@ def run_simulation_and_load_postgis(
     rng = np.random.default_rng(seed)
     start_date = date(2026, 2, 15)  # Spans pre-Ramadan, 30 days of Ramadan (Days 20..49), and post-Eid
 
-    # Pre-select rainy days (8 days) and mega-sale days (6 days)
-    rain_day_offsets = set(rng.choice(np.arange(days), size=max(1, int(round(days * 8 / 60))), replace=False).tolist())
+    # Stratified rainy days (8 days across train Regular/Ramadan, val, and test) & mega-sale days (6 days)
+    if days == 60:
+        rain_day_offsets = {2, 11, 18, 24, 32, 41, 49, 57}
+    else:
+        n_rain = max(1, int(round(days * 8 / 60)))
+        edges = np.linspace(0, days, n_rain + 1, dtype=int)
+        rain_day_offsets = {
+            int(rng.integers(edges[i], max(edges[i] + 1, edges[i + 1])))
+            for i in range(n_rain)
+        }
     sale_day_offsets = {4, 14, 25, 35, 46, 55} & set(range(days))
 
     with get_psycopg_conn() as conn:

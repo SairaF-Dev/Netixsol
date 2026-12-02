@@ -19,9 +19,10 @@ data/processed/*.graphml
 data/processed/*.gpkg
 data/processed/*.parquet
 
-# Local Caches & Model Weights
+# Local Caches, Build Artifacts & Model Weights
 osmnx_cache/
 cache/
+live_portal/
 models/**/*.joblib
 models/**/*.pkl
 

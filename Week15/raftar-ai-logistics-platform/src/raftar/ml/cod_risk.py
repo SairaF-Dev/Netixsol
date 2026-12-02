@@ -12,11 +12,12 @@ import numpy as np
 import pandas as pd
 import shap
 from sklearn.isotonic import IsotonicRegression
-from sklearn.metrics import average_precision_score, precision_recall_curve, roc_auc_score
+from sklearn.metrics import average_precision_score, f1_score, precision_recall_curve, roc_auc_score
 
 from raftar.config import settings
 from raftar.db import get_psycopg_conn
 from raftar.ml.features import register_model_metrics
+from raftar.simulation.lahore_hubs import HUB_SPECS
 
 COD_RISK_FEATURES = [
     "order_value_pkr",
@@ -99,44 +100,40 @@ def train_and_evaluate_cod_risk(df: pd.DataFrame) -> tuple[pd.DataFrame, dict, P
     pos_cnt = max(1, int((y_tr == 1).sum()))
     scale_pos_weight = float(neg_cnt / pos_cnt)
 
-    # 1. Baseline Unweighted LightGBM (for imbalance comparison)
-    unweighted_clf = lgb.LGBMClassifier(
-        n_estimators=400,
-        learning_rate=0.05,
-        num_leaves=63,
-        min_child_samples=80,
-        n_jobs=-1,
-        random_state=42,
-        verbose=-1,
-    )
-    unweighted_clf.fit(
-        X_tr,
-        y_tr,
-        eval_set=[(X_va, y_va)],
-        callbacks=[lgb.early_stopping(30, verbose=False)],
-    )
-    unw_probs = unweighted_clf.predict_proba(X_te)[:, 1]
-
-    # 2. Imbalance-Weighted LightGBM (`scale_pos_weight`) + Monotonic Isotonic Calibration
-    imb_clf = lgb.LGBMClassifier(
+    # 1. Baseline Unweighted LightGBM (same architecture & PR-AUC early stopping, no class weighting)
+    base_params = dict(
         n_estimators=500,
-        learning_rate=0.04,
-        num_leaves=63,
-        min_child_samples=80,
-        scale_pos_weight=scale_pos_weight,
-        colsample_bytree=0.88,
+        learning_rate=0.03,
+        num_leaves=31,
+        min_child_samples=200,
+        reg_lambda=10.0,
+        metric="average_precision",
+        colsample_bytree=0.85,
         subsample=0.85,
         subsample_freq=1,
         n_jobs=-1,
         random_state=42,
         verbose=-1,
     )
+    unweighted_clf = lgb.LGBMClassifier(**base_params)
+    unweighted_clf.fit(
+        X_tr,
+        y_tr,
+        eval_set=[(X_va, y_va)],
+        callbacks=[lgb.early_stopping(40, first_metric_only=True, verbose=False)],
+    )
+    unw_probs = unweighted_clf.predict_proba(X_te)[:, 1]
+    unw_f1_05 = float(f1_score(y_te, (unw_probs >= 0.50).astype(np.int32)))
+
+    # 2. Imbalance-Weighted LightGBM (`scale_pos_weight` + PR-AUC early stopping) + Isotonic Calibration
+    # Note: `metric="average_precision"` + `first_metric_only=True` is critical so early-stopping
+    # tracks validation PR-AUC rather than stopping at tree #1 on unweighted validation log-loss!
+    imb_clf = lgb.LGBMClassifier(**base_params, scale_pos_weight=scale_pos_weight)
     imb_clf.fit(
         X_tr,
         y_tr,
         eval_set=[(X_va, y_va)],
-        eval_metric="average_precision",
-        callbacks=[lgb.early_stopping(35, verbose=False)],
+        callbacks=[lgb.early_stopping(40, first_metric_only=True, verbose=False)],
     )
 
     val_raw_scores = imb_clf.predict_proba(X_va)[:, 1]
@@ -146,13 +143,28 @@ def train_and_evaluate_cod_risk(df: pd.DataFrame) -> tuple[pd.DataFrame, dict, P
     joblib.dump({"model": imb_clf, "calibrator": calibrator}, settings.models_day2_dir / "cod_risk_lgbm_calibrated.joblib")
 
     test_raw_scores = imb_clf.predict_proba(X_te)[:, 1]
+    imb_f1_05 = float(f1_score(y_te, (test_raw_scores >= 0.50).astype(np.int32)))
     cal_probs = calibrator.transform(test_raw_scores).astype(np.float32)
 
+    # Compute Pre-Dispatch Bayes-Optimal Ceiling PR-AUC from known synthetic DGP
+    hub_base_ref = {h[0]: h[7] for h in HUB_SPECS}
+    base_r_te = te_df["hub_id"].map(hub_base_ref).fillna(base_rate := float(y_te.mean())).to_numpy(dtype=np.float64)
+    logit_bayes = (
+        np.log(base_r_te / (1.0 - base_r_te))
+        + 0.058 * np.maximum(0.0, te_df["pred_delay_p50_mins"].to_numpy(dtype=np.float64) - 8.0)
+        + 0.55 * (te_df["order_value_pkr"].to_numpy() > 4500)
+        + 0.85 * (te_df["address_confidence"].to_numpy() < 0.50)
+        + 0.38 * (te_df["is_rain"].to_numpy() == 1)
+        + 0.32 * (te_df["is_late_night"].to_numpy() == 1)
+    )
+    bayes_probs = 1.0 / (1.0 + np.exp(-logit_bayes))
+    bayes_ceiling_pr_auc = float(average_precision_score(y_te, bayes_probs))
+
     # Compute PR-AUC, ROC-AUC, and Recall @ Top 10% (using raw monotonic score to avoid ties)
-    base_rate = float(y_te.mean())
     pr_auc_unw = float(average_precision_score(y_te, unw_probs))
     pr_auc_imb = float(average_precision_score(y_te, test_raw_scores))
     roc_auc_imb = float(roc_auc_score(y_te, test_raw_scores))
+    pct_of_bayes_lift = float((pr_auc_imb - base_rate) / max(bayes_ceiling_pr_auc - base_rate, 1e-6) * 100.0)
 
     top10_k = max(1, int(round(len(y_te) * 0.10)))
     top10_idx = np.argsort(-test_raw_scores)[:top10_k]
@@ -228,8 +240,10 @@ def train_and_evaluate_cod_risk(df: pd.DataFrame) -> tuple[pd.DataFrame, dict, P
     ax1, ax2 = axes
 
     prec_arr, rec_arr, _ = precision_recall_curve(y_te, test_raw_scores)
-    ax1.plot(rec_arr * 100.0, prec_arr * 100.0, color="#dc2626", lw=2.3, label=f"Imbalance LightGBM (PR-AUC = {pr_auc_imb:.3f})")
-    ax1.axhline(base_rate * 100.0, color="#64748b", linestyle="--", lw=1.5, label=f"Random Baseline ({base_rate*100:.1f}%)")
+    prec_unw, rec_unw, _ = precision_recall_curve(y_te, unw_probs)
+    ax1.plot(rec_arr * 100.0, prec_arr * 100.0, color="#dc2626", lw=2.3, label=f"Imbalance LightGBM (PR-AUC = {pr_auc_imb:.4f})")
+    ax1.plot(rec_unw * 100.0, prec_unw * 100.0, color="#f59e0b", linestyle="-.", lw=1.6, label=f"Unweighted LightGBM (PR-AUC = {pr_auc_unw:.4f})")
+    ax1.axhline(base_rate * 100.0, color="#64748b", linestyle="--", lw=1.5, label=f"Random Baseline ({base_rate*100:.1f}% · Bayes Max={bayes_ceiling_pr_auc:.4f})")
     ax1.scatter([recall_at_10pct], [precision_at_10pct], color="#111827", s=55, zorder=5, label=f"Top 10% Cutoff (Recall={recall_at_10pct:.1f}%)")
     ax1.set_xlabel("Recall (% of Refused COD Orders Caught)")
     ax1.set_ylabel("Precision (% Actually Refused)")
@@ -256,8 +270,13 @@ def train_and_evaluate_cod_risk(df: pd.DataFrame) -> tuple[pd.DataFrame, dict, P
         "test_cod_orders": int(len(y_te)),
         "base_refusal_rate_pct": round(base_rate * 100.0, 2),
         "scale_pos_weight_used": round(scale_pos_weight, 2),
+        "best_iteration_trees": int(imb_clf.best_iteration_ or imb_clf.n_estimators),
+        "pre_dispatch_bayes_ceiling_pr_auc": round(bayes_ceiling_pr_auc, 4),
         "unweighted_pr_auc": round(pr_auc_unw, 4),
         "imbalance_lgbm_pr_auc": round(pr_auc_imb, 4),
+        "pct_of_bayes_achievable_lift": round(pct_of_bayes_lift, 1),
+        "unweighted_f1_at_05": round(unw_f1_05, 4),
+        "imbalance_lgbm_f1_at_05": round(imb_f1_05, 4),
         "roc_auc": round(roc_auc_imb, 4),
         "recall_at_top_10pct": round(recall_at_10pct, 2),
         "precision_at_top_10pct": round(precision_at_10pct, 2),

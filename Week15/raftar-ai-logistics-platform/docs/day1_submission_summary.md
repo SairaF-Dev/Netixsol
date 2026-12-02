@@ -17,15 +17,15 @@
   - **Visuals**: `reports/day1/figures/01_straight_vs_road_distance.png` & `reports/day1/maps/00_circuity_detours.html`.
 
 ### 2. Uber H3 Spatial Indexing (`src/raftar/spatial/h3_grid.py`)
-- Indexed all `15` hubs, `800` riders, and `1,482,411` orders across **H3 Resolutions 7, 8, and 9**.
+- Indexed all `15` hubs, `800` riders, and `1,479,874` orders across **H3 Resolutions 7, 8, and 9**.
 - **Quantitative Resolution Justification (at Lahore WGS84 latitude)**:
   | H3 Res | Hex Area ($\text{km}^2$) | Edge Length (m) | Active Lahore Cells | Mean Daily Orders / Cell | Operational Role |
   | :---: | :---: | :---: | :---: | :---: | :--- |
   | 6 | 39.45 | 3,897 m | 26 | 961.5 | Too coarse (merges multiple towns) |
-  | **7** | **5.64** | **1,473 m** | **135** | **185.2** | **Macro hub catchment & zone SLA** |
-  | **8 (Primary)** | **0.81** | **557 m** | **724** | **34.5** | **Optimal dispatch & demand grid (~2 min bike radius)** |
-  | **9** | **0.12** | **211 m** | **2,352** | **10.6** | **Micro-hotspot COD refusal & gate pins** |
-  | 10 | 0.016 | 80 m | 4,403 | 5.5 | Too sparse (>90% empty hourly cells) |
+  | **7** | **5.64** | **1,473 m** | **137** | **182.5** | **Macro hub catchment & zone SLA** |
+  | **8 (Primary)** | **0.81** | **557 m** | **731** | **34.2** | **Optimal dispatch & demand grid (~2 min bike radius)** |
+  | **9** | **0.12** | **211 m** | **2,519** | **9.9** | **Micro-hotspot COD refusal & gate pins** |
+  | 10 | 0.016 | 80 m | 4,757 | 5.1 | Too sparse (>90% empty hourly cells) |
 - **Visuals**: `reports/day1/figures/02_h3_resolution_tradeoff.png` & `reports/day1/maps/01_h3_resolution_comparison.html`.
 
 ### 3. AI Address Intelligence Pipeline (`src/raftar/address/`)
@@ -39,13 +39,13 @@
   - **Visuals**: `reports/day1/figures/03_address_accuracy_eval.png` & `reports/day1/maps/02_address_accuracy_map.html`.
 
 ### 4. 60-Day Synthetic Data Generator & PostGIS (`src/raftar/simulation/`)
-- Bulk-loaded **`1,482,411` orders** (`60` days, avg `24,707/day`), `800` riders, `15` hubs, and `46,981` daily rider shift records into **PostgreSQL 16 + PostGIS 3.4** (`GEOGRAPHY(POINT, 4326)` + `GIST` indexes) in ~80 seconds.
-- Simulates regular Lunch/Dinner peaks, **30-day Ramadan regime** (daytime dip, sharp Pre-Iftar & Sehri surges), **8 Rain days**, **6 Mega-Sale spikes**, traffic multipliers, broken straight-line ETAs, and **COD refusal** (`73.56%` COD share, `6.49%` COD refusal rate).
+- Bulk-loaded **`1,479,874` orders** (`60` days, avg `24,665/day`), `800` riders, `15` hubs, and daily rider shift records into **PostgreSQL 16 + PostGIS 3.4** (`GEOGRAPHY(POINT, 4326)` + `GIST` indexes).
+- Simulates regular Lunch/Dinner peaks, **30-day Ramadan regime** (daytime dip, sharp Pre-Iftar & Sehri surges), **8 stratified Rain days** (spanning Regular, Ramadan, validation, and test weeks), **6 Mega-Sale spikes**, traffic multipliers, broken straight-line ETAs, and **COD refusal** (`73.50%` COD share, `6.43%` COD refusal rate).
 - Full equations & parameters documented in `docs/day1_simulation_assumptions.md`.
 
 ### 5. Geospatial EDA & Operational Insights (`notebooks/day1_geospatial_eda.ipynb`)
 1. **Order Density Heatmap (`03_order_density_heatmap.html`)**: Top **20%** of active H3 Res-8 hexagons (`144` cells) generate **62.2%** of Lahore's order volume (Johar Town, Gulberg III, DHA Ph 3/5).
-2. **Delivery Time by Area (`04_delivery_time_by_area.html`)**: **DHA Phase 5** experiences the longest mean delivery duration (**26.1 min**, P90 **36.0 min**) vs **Samanabad** (**17.1 min**), exacerbated by straight-line ETAs underpredicting road + queue delays.
-3. **Late & COD Refusal Hotspots (`05_late_and_cod_refusal_hotspots.html`)**: COD refusals cost **PKR 191.7M** in lost GMV over 60 days—orders arriving `>25 min` late with messy addresses (`conf < 0.50`) refuse at **34.8%** vs **4.9%** for on-time clear addresses (**7.0x spike**).
-4. **Rider Utilization (`06_rider_utilization.html`)**: **DHA Phase 5** riders hit **99.8%** shift utilization (severe queue/burnout risk), while **Garden Town** runs at **79.9%** (`102` idle mins/shift)—reallocating ~45 riders immediately relieves suburban bottlenecks.
-5. **Supply vs. Demand at Peaks (`07_peak_supply_vs_demand.html`)**: During **Ramadan Pre-Iftar (`16:00–18:00`)** and Dinner peaks, **419 H3 Res-8 hexagons** breach `3.2` orders/rider-hour, pinpointing exact staging pockets in Johar Town, Wapda Town, and DHA Phase 5.
+2. **Delivery Time by Area (`04_delivery_time_by_area.html`)**: **DHA Phase 5** experiences the longest mean delivery duration (**26.0 min**, P90 **35.6 min**) vs **Samanabad** (**17.1 min**), exacerbated by straight-line ETAs underpredicting road + queue delays.
+3. **Late & COD Refusal Hotspots (`05_late_and_cod_refusal_hotspots.html`)**: COD refusals cost **PKR 190.4M** in lost GMV over 60 days—orders arriving `>25 min` late with messy addresses (`conf < 0.50`) refuse at **35.8%** vs **4.9%** for on-time clear addresses (**7.2x spike**).
+4. **Rider Utilization (`06_rider_utilization.html`)**: **Wapda Town** riders hit **99.8%** shift utilization (severe queue/burnout risk), while **Garden Town** runs at **80.8%** (`97` idle mins/shift)—reallocating ~45 riders immediately relieves suburban bottlenecks.
+5. **Supply vs. Demand at Peaks (`07_peak_supply_vs_demand.html`)**: During **Ramadan Pre-Iftar (`16:00–18:00`)** and Dinner peaks, **418 H3 Res-8 hexagons** breach `3.2` orders/rider-hour, pinpointing exact staging pockets in Johar Town, Wapda Town, and DHA Phase 5.

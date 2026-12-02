@@ -1,5 +1,5 @@
 risk_tier,recommended_action,orders_count,share_of_cod_pct,mean_pred_prob_pct,empirical_refusal_rate_pct,refused_orders_captured,share_of_all_refusals_pct,est_protected_gmv_pkr_per_week
-CRITICAL,Require Partial/Full Prepayment (JazzCash/Card) or Call-Center Verification,1028,2.28,18.62,17.61,181,6.75,502130
-HIGH,Offer PKR 100 Instant Prepayment Discount or Better Off-Peak Time Slot,5238,11.64,12.19,12.12,635,23.69,692118
-MEDIUM,Send Automated WhatsApp OTP Confirmation + Live GPS Pin Check,16479,36.62,6.98,6.36,1048,39.1,635224
-LOW,Standard Frictionless COD Dispatch,22255,49.46,3.86,3.67,816,30.45,0
+CRITICAL,Require Partial/Full Prepayment (JazzCash/Card) or Call-Center Verification,1181,2.53,19.3,19.39,229,7.8,590914
+HIGH,Offer PKR 100 Instant Prepayment Discount or Better Off-Peak Time Slot,3998,8.57,13.63,12.81,512,17.44,554592
+MEDIUM,Send Automated WhatsApp OTP Confirmation + Live GPS Pin Check,14697,31.5,7.74,7.72,1134,38.64,703259
+LOW,Standard Frictionless COD Dispatch,26778,57.4,3.77,3.96,1060,36.12,0

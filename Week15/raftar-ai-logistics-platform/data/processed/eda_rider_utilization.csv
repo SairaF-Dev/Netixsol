@@ -1,16 +1,16 @@
 hub_id,hub_name,zone,lat,lon,fleet_riders,avg_daily_orders_per_rider,avg_active_mins,avg_deadhead_mins,avg_idle_mins,avg_utilization_pct
-HUB_DH5,DHA Phase 5 Hub,DHA Phase 5,31.4628,74.4092,62,37.6,434.4,72.2,1.2,99.8
-HUB_WPD,Wapda Town Hub,Wapda Town,31.4355,74.265,49,38.3,429.6,71.1,1.3,99.8
-HUB_JHR,Johar Town Expo Hub,Johar Town,31.4692,74.2735,91,37.6,423.0,70.9,9.2,98.2
-HUB_GRV,Gulshan-e-Ravi Hub,Gulshan-e-Ravi,31.5518,74.2802,26,31.2,420.7,74.7,9.8,98.1
-HUB_TWN,Township Peco Hub,Township,31.4512,74.3102,51,30.7,417.7,75.1,12.1,97.6
-HUB_CNT,Cavalry Cantt Hub,Cantt,31.5365,74.3835,39,31.2,412.8,74.6,13.8,97.3
-HUB_MGH,Mughalpura Canal Hub,Mughalpura,31.5688,74.366,22,32.2,403.3,73.1,25.2,95.1
-HUB_DH3,DHA Y-Block Hub,DHA Phase 3,31.4738,74.3758,70,30.9,396.1,72.8,40.4,92.2
-HUB_ANK,Anarkali Old City Hub,Anarkali,31.5682,74.3112,19,31.9,390.4,70.6,47.4,90.8
-HUB_AIT,Allama Iqbal Town Hub,Allama Iqbal Town,31.5128,74.2852,67,30.8,364.4,58.0,82.2,83.9
-HUB_MDL,Model Town Link Hub,Model Town,31.4832,74.3262,71,26.9,353.6,65.7,85.4,83.3
-HUB_SHD,Shadman Jail Rd Hub,Shadman,31.5405,74.3318,48,27.6,353.4,64.0,88.8,82.7
-HUB_GUL,Gulberg Central Hub,Gulberg III,31.5108,74.3452,108,26.9,350.8,62.3,88.2,82.6
-HUB_SMN,Samanabad Mor Hub,Samanabad,31.5352,74.2985,30,32.2,355.9,54.0,93.9,81.5
-HUB_GDN,Garden & Faisal Hub,Garden Town,31.4985,74.3165,47,31.3,348.6,51.5,101.7,79.9
+HUB_WPD,Wapda Town Hub,Wapda Town,31.4355,74.265,49,38.1,429.6,71.2,1.1,99.8
+HUB_DH5,DHA Phase 5 Hub,DHA Phase 5,31.4628,74.4092,62,37.6,434.2,72.1,1.6,99.7
+HUB_JHR,Johar Town Expo Hub,Johar Town,31.4692,74.2735,91,37.4,423.4,70.8,8.8,98.3
+HUB_GRV,Gulshan-e-Ravi Hub,Gulshan-e-Ravi,31.5518,74.2802,26,31.1,420.8,74.6,9.7,98.1
+HUB_TWN,Township Peco Hub,Township,31.4512,74.3102,51,30.7,419.2,74.4,11.3,97.8
+HUB_CNT,Cavalry Cantt Hub,Cantt,31.5365,74.3835,39,31.2,413.2,74.1,14.0,97.3
+HUB_MGH,Mughalpura Canal Hub,Mughalpura,31.5688,74.366,22,32.1,402.7,73.4,25.5,95.0
+HUB_DH3,DHA Y-Block Hub,DHA Phase 3,31.4738,74.3758,70,30.6,395.7,72.6,41.0,92.1
+HUB_ANK,Anarkali Old City Hub,Anarkali,31.5682,74.3112,19,32.3,393.8,70.4,44.2,91.5
+HUB_AIT,Allama Iqbal Town Hub,Allama Iqbal Town,31.5128,74.2852,67,31.1,368.5,58.5,77.5,84.8
+HUB_MDL,Model Town Link Hub,Model Town,31.4832,74.3262,71,26.8,355.8,65.9,83.0,83.7
+HUB_GUL,Gulberg Central Hub,Gulberg III,31.5108,74.3452,108,26.9,353.6,62.5,85.2,83.2
+HUB_SHD,Shadman Jail Rd Hub,Shadman,31.5405,74.3318,48,27.3,354.3,64.0,87.9,82.8
+HUB_SMN,Samanabad Mor Hub,Samanabad,31.5352,74.2985,30,32.2,358.1,54.4,91.4,82.1
+HUB_GDN,Garden & Faisal Hub,Garden Town,31.4985,74.3165,47,31.3,352.3,52.0,97.4,80.8

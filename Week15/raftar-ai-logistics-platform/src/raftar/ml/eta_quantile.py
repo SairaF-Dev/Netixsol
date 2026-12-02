@@ -170,10 +170,22 @@ def train_quantile_eta_and_calibrate(df: pd.DataFrame) -> tuple[pd.DataFrame, di
         joblib.dump(q_model, settings.models_day2_dir / f"eta_quantile_{q_label}.joblib")
 
         val_raw = q_model.predict(X_va).astype(np.float32)
-        # Conformal additive calibration offset on held-out validation split!
-        offset = float(np.quantile(y_va - val_raw, q))
-        conformal_offsets[q_label] = round(offset, 4)
-        raw_preds[q] = q_model.predict(X_all).astype(np.float32) + offset
+        all_raw = q_model.predict(X_all).astype(np.float32)
+        va_res = y_va - val_raw
+        va_rain = (df.loc[va_mask, "is_rain"] == 1).to_numpy()
+        all_rain = (df["is_rain"] == 1).to_numpy()
+
+        # Group-conditional (Mondrian) conformal calibration on held-out validation split!
+        if int(va_rain.sum()) >= 100 and int((~va_rain).sum()) >= 100:
+            off_clear = float(np.quantile(va_res[~va_rain], q))
+            off_rain = float(np.quantile(va_res[va_rain], q))
+            conformal_offsets[q_label] = round(off_clear, 4)
+            conformal_offsets[f"rain_{q_label}"] = round(off_rain, 4)
+            raw_preds[q] = all_raw + np.where(all_rain, off_rain, off_clear).astype(np.float32)
+        else:
+            offset = float(np.quantile(va_res, q))
+            conformal_offsets[q_label] = round(offset, 4)
+            raw_preds[q] = all_raw + offset
 
     # Enforce strict quantile monotonicity: P10 <= P50 <= P90
     p10 = raw_preds[0.10]
@@ -245,6 +257,11 @@ def train_quantile_eta_and_calibrate(df: pd.DataFrame) -> tuple[pd.DataFrame, di
     live_df = pd.DataFrame(live_rows)
     live_df.to_csv(settings.processed_dir / "day2_live_eta_examples.csv", index=False)
 
+    msg_cols = ["area_name", "eta_p50_mins", "eta_p90_mins", "customer_eta_range", "actual_delivery_mins"]
+    rain_samples = test_df[test_df["is_rain"] == 1][msg_cols].head(2)
+    clear_samples = test_df[test_df["is_rain"] == 0][msg_cols].head(5 - len(rain_samples))
+    sample_msgs_df = pd.concat([clear_samples, rain_samples], ignore_index=True)
+
     metrics = {
         "nominal_vs_empirical_coverage_pct": {
             "P10_target_10pct": calib_rows[0]["empirical_p10_cov_pct"],
@@ -256,9 +273,7 @@ def train_quantile_eta_and_calibrate(df: pd.DataFrame) -> tuple[pd.DataFrame, di
         "pct_delivered_on_or_before_p90": calib_rows[0]["empirical_p90_cov_pct"],
         "pct_late_under_old_promise": round(float(test_df["is_late"].mean() * 100.0), 2),
         "conformal_offsets_mins": conformal_offsets,
-        "sample_customer_messages": test_df[["area_name", "eta_p50_mins", "eta_p90_mins", "customer_eta_range", "actual_delivery_mins"]]
-        .head(5)
-        .to_dict(orient="records"),
+        "sample_customer_messages": sample_msgs_df.to_dict(orient="records"),
     }
     register_model_metrics("task2_quantile_eta", "Conformal_LightGBM_Quantile", metrics)
     (settings.processed_dir / "day2_quantile_eta_metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")

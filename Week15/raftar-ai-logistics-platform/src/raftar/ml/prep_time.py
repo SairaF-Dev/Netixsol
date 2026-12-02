@@ -147,8 +147,12 @@ def train_prep_time_and_simulate_jit(df: pd.DataFrame) -> tuple[pd.DataFrame, di
     ml_rider_wait = np.maximum(0.0, actual_prep - ml_arrival)
     ml_food_wait = np.maximum(0.0, ml_arrival - actual_prep)
 
-    wait_saved_per_order = float(np.mean(naive_rider_wait - ml_rider_wait))
-    daily_fleet_hours_saved = wait_saved_per_order * 25_000.0 / 60.0
+    wait_saved_vs_immediate = float(np.mean(naive_rider_wait - ml_rider_wait))
+    fleet_hours_saved_vs_immediate = wait_saved_vs_immediate * 25_000.0 / 60.0
+
+    # Incremental ML JIT gain strictly above Simple Static Hub-Median Hold (Policy B -> Policy C)
+    wait_saved_vs_static = float(np.mean(static_rider_wait - ml_rider_wait))
+    fleet_hours_saved_vs_static = wait_saved_vs_static * 25_000.0 / 60.0
 
     metrics = {
         "hub_median_baseline_mae_mins": round(baseline_mae, 3),
@@ -157,11 +161,18 @@ def train_prep_time_and_simulate_jit(df: pd.DataFrame) -> tuple[pd.DataFrame, di
         "naive_avg_rider_wait_mins": round(float(np.mean(naive_rider_wait)), 2),
         "static_hold_avg_rider_wait_mins": round(float(np.mean(static_rider_wait)), 2),
         "ml_jit_avg_rider_wait_mins": round(float(np.mean(ml_rider_wait)), 2),
-        "avg_rider_wait_saved_mins_per_order": round(wait_saved_per_order, 2),
+        # Incremental ML savings vs Simple Static Hold (honest ML attribution)
+        "vs_static_hold_wait_saved_mins_per_order": round(wait_saved_vs_static, 2),
+        "vs_static_hold_wait_reduction_pct": round((1.0 - float(np.mean(ml_rider_wait)) / max(float(np.mean(static_rider_wait)), 0.01)) * 100.0, 1),
+        "vs_static_hold_daily_fleet_hours_saved": round(fleet_hours_saved_vs_static, 1),
+        "vs_static_hold_fte_riders_unlocked": round(fleet_hours_saved_vs_static / 8.0, 1),
+        # Total policy savings vs Naive Immediate Dispatch (0-hold legacy baseline)
+        "avg_rider_wait_saved_mins_per_order": round(wait_saved_vs_immediate, 2),
         "rider_wait_reduction_pct": round((1.0 - float(np.mean(ml_rider_wait)) / max(float(np.mean(naive_rider_wait)), 0.01)) * 100.0, 1),
-        "daily_fleet_hours_saved_at_25k_orders": round(daily_fleet_hours_saved, 1),
-        "equivalent_fte_riders_unlocked": round(daily_fleet_hours_saved / 8.0, 1),
+        "daily_fleet_hours_saved_at_25k_orders": round(fleet_hours_saved_vs_immediate, 1),
+        "equivalent_fte_riders_unlocked": round(fleet_hours_saved_vs_immediate / 8.0, 1),
         "naive_avg_food_wait_mins": round(float(np.mean(naive_food_wait)), 2),
+        "static_hold_avg_food_wait_mins": round(float(np.mean(static_food_wait)), 2),
         "ml_jit_avg_food_wait_mins": round(float(np.mean(ml_food_wait)), 2),
         "pct_orders_food_waits_over_3m": round(float(np.mean(ml_food_wait > 3.0) * 100.0), 2),
     }
@@ -184,7 +195,10 @@ def train_prep_time_and_simulate_jit(df: pd.DataFrame) -> tuple[pd.DataFrame, di
     ax1.set_xticks(x)
     ax1.set_xticklabels(policies)
     ax1.set_ylabel("Mean Minutes per Order")
-    ax1.set_title(f"Just-in-Time Dispatch Saves {wait_saved_per_order:.2f} min/order ({daily_fleet_hours_saved:.0f} Fleet-Hrs/Day)")
+    ax1.set_title(
+        f"ML JIT Saves {wait_saved_vs_static:.2f}m/ord vs Fixed Hold ({fleet_hours_saved_vs_static / 8.0:.1f} FTEs; {wait_saved_vs_immediate:.2f}m vs Immediate)",
+        fontsize=9.5,
+    )
     ax1.legend()
     ax1.grid(alpha=0.25, axis="y")
     for bar in list(b1) + list(b2):
