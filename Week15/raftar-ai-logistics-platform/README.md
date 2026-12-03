@@ -1,6 +1,6 @@
 # RaftarExpress — AI Last-Mile Logistics Platform (Week 15 Capstone)
 
-**Unified Live Platform (Day 1 + Day 2 + Day 3 Workbench):** https://sairafatima193-raftar-ai-logistics-platform.static.hf.space  
+**Unified Live Platform (Days 1–4 Workbench):** https://sairafatima193-raftar-ai-logistics-platform.static.hf.space  
 **Hugging Face Space Repository:** https://huggingface.co/spaces/sairafatima193/raftar-ai-logistics-platform  
 **Day 1 Standalone Archive Link:** https://sairafatima193-raftar-ai-logistics-day1.static.hf.space
 
@@ -17,6 +17,21 @@ Production-grade monorepo for **RaftarExpress** (Lahore, ~25,000 orders/day, 800
 | **Day 1** | Geospatial Foundation, H3 Indexing, AI Address Intelligence & 60-Day PostGIS Simulation | `pipelines/run_day1.py` | [`notebooks/day1_geospatial_eda.ipynb`](notebooks/day1_geospatial_eda.ipynb) · [`docs/day1_submission_summary.md`](docs/day1_submission_summary.md) · [`docs/day1_simulation_assumptions.md`](docs/day1_simulation_assumptions.md) | Completed |
 | **Day 2** | ETA Prediction, Quantile ETA, 24h H3 Demand Forecasting, COD Risk & Prep-Time JIT | `pipelines/run_day2.py` | [`notebooks/day2_ml_predictions.ipynb`](notebooks/day2_ml_predictions.ipynb) · [`docs/day2_evaluation_report.md`](docs/day2_evaluation_report.md) | Completed |
 | **Day 3** | Operations Research VRP (`MD-PDPTW`), 5-Min Rolling-Horizon Dispatch, Fairness, Prayer Breaks & COD Gate | `pipelines/run_day3.py` | [`notebooks/day3_vrp_optimization.ipynb`](notebooks/day3_vrp_optimization.ipynb) · [`docs/day3_vrp_formulation.md`](docs/day3_vrp_formulation.md) · [`docs/day3_evaluation_report.md`](docs/day3_evaluation_report.md) | Completed |
+| **Day 4** | SimPy City Digital Twin, 10-Day Policy Benchmark, Gymnasium PPO/DQN RL, UrduLish Delivery Agent & Ops Copilot | `pipelines/run_day4.py` | [`notebooks/day4_simulation_rl_agents.ipynb`](notebooks/day4_simulation_rl_agents.ipynb) · [`docs/day4_rl_and_simulation_report.md`](docs/day4_rl_and_simulation_report.md) · [`reports/day4/daily_ops_summary_2026-04-14.md`](reports/day4/daily_ops_summary_2026-04-14.md) | Completed |
+
+
+---
+
+## Day 4 Key Results Snapshot
+
+- **Task 1 — SimPy City Digital Twin & PostGIS Calibration**:
+  - Discrete-event `SimPy` simulator modeling real OSRM road matrices, hub prep queues, traffic/rain multipliers, mid-route cancellations, and doorstep COD return trips achieved **`6.18%` mean relative error** across 6 ground-truth PostGIS KPIs (`10,948` orders across 10 multi-regime days).
+- **Task 2 — 10-Day Dispatch Policy Benchmark (`Greedy` vs `Hungarian` vs `OR-Tools`)**:
+  - Evaluated identically across `2026-04-04` to `2026-04-13`: **`2_Hungarian_Batch_5m`** (`linear_sum_assignment` + JIT hold) cut road distance by **`19.60%`** (`12.06` → `9.70 km/order`) and achieved the fastest delivery (`27.3m` mean, `75.51%` On-Time); **`3_ORTools_Rolling_VRP`** (multi-drop chaining `<= 25 kg` + COD gate) achieved the lowest distance (**`9.09 km/order`, `-24.64%`**) and lowest cost (**`PKR 356.83/order`, `-23.86%` = `~PKR 2.80M/day`** citywide).
+- **Task 3 — Gymnasium RL (`PPO` & `DQN`) for Proactive Rider Repositioning**:
+  - `PPO` lifted **Ramadan Pre-Iftar On-Time SLA from `86.44%` to `95.97%`** and **Regular Dinner SLA from `89.11%` to `99.06%`** with **`0.00 km` of wasted off-peak deadhead** (vs `226.7 km/day` noisy off-peak moves in `DQN`), while honestly showing minimal gain (`71.83%` → `73.63%`) during unforecasted citywide `Flash_Rain_Shock` events where zero hubs hold idle surplus.
+- **Tasks 4 & 5 — Grounded UrduLish Delivery Agent & Operations Copilot**:
+  - 5-tool UrduLish support agent (`status+ETA`, `reschedule`, `clarify_address`, `confirm_cod`, `raise_complaint`) enforced by a deterministic **Zero-Hallucination Verifier** (`0` unverified numbers/statuses across valid + fake `#99999999` tests), paired with an SQL-grounded **Operations Copilot** (*"Aaj DHA hub mein late deliveries kyun barh gayi?"*) and automatic daily executive summaries.
 
 
 ---
@@ -144,6 +159,9 @@ docker compose up -d postgis osrm
 # Day 3: OR-Tools VRP, 5-Min Rolling Horizon, Fairness, Breaks & COD Pareto
 .\.venv\Scripts\python.exe pipelines\run_day3.py --step all
 
-# Run full automated verification suite (Day 1 + Day 2 + Day 3: 16 tests)
+# Day 4: SimPy Digital Twin, 10-Day Policies, PPO/DQN RL, UrduLish Agent & Ops Copilot
+.\.venv\Scripts\python.exe pipelines\run_day4.py --step all
+
+# Run full automated verification suite (Days 1–4: 21 tests)
 .\.venv\Scripts\pytest.exe tests\ -v
 ```

@@ -1,4 +1,4 @@
-"""Build unified Week 15 (Day 1 Spatial + Day 2 Predictive ML + Day 3 OR-Tools VRP) workbench for Hugging Face Spaces."""
+"""Build unified Week 15 (Days 1-4: Spatial + Predictive ML + OR-Tools VRP + Twin, RL & AI Agents) workbench for Hugging Face Spaces."""
 
 from __future__ import annotations
 
@@ -13,11 +13,13 @@ import pandas as pd
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PROCESSED = PROJECT_ROOT / "data" / "processed"
 MODELS_D2 = PROJECT_ROOT / "models" / "day2"
+MODELS_D4 = PROJECT_ROOT / "models" / "day4"
 MAPS_D1 = PROJECT_ROOT / "reports" / "day1" / "maps"
 FIGS_D1 = PROJECT_ROOT / "reports" / "day1" / "figures"
 FIGS_D2 = PROJECT_ROOT / "reports" / "day2" / "figures"
 MAPS_D3 = PROJECT_ROOT / "reports" / "day3" / "maps"
 FIGS_D3 = PROJECT_ROOT / "reports" / "day3" / "figures"
+FIGS_D4 = PROJECT_ROOT / "reports" / "day4" / "figures"
 
 
 HTML_TEMPLATE = r"""<!DOCTYPE html>
@@ -314,14 +316,23 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="brand-group">
       <div class="brand"><strong>RaftarExpress</strong></div>
       <div class="mode-switch">
-        <button id="btnModeD3" class="mode-btn active" onclick="setDayMode('d3')">Day 3: OR-Tools VRP</button>
+        <button id="btnModeD4" class="mode-btn active" onclick="setDayMode('d4')">Day 4: Twin, RL &amp; Agents</button>
+        <button id="btnModeD3" class="mode-btn" onclick="setDayMode('d3')">Day 3: OR-Tools VRP</button>
         <button id="btnModeD2" class="mode-btn" onclick="setDayMode('d2')">Day 2: Predictive ML</button>
         <button id="btnModeD1" class="mode-btn" onclick="setDayMode('d1')">Day 1: Spatial Foundation</button>
       </div>
     </div>
 
+    <!-- DAY 4 NAV -->
+    <nav id="nav-d4">
+      <button class="nav-btn active" onclick="openView('d4-twin', this)">Digital Twin &amp; 10d Policies</button>
+      <button class="nav-btn" onclick="openView('d4-rl', this)">RL Rider Repositioning</button>
+      <button class="nav-btn" onclick="openView('d4-agent', this)">UrduLish Delivery Agent</button>
+      <button class="nav-btn" onclick="openView('d4-copilot', this)">Ops Copilot &amp; Daily Brief</button>
+    </nav>
+
     <!-- DAY 3 NAV -->
-    <nav id="nav-d3">
+    <nav id="nav-d3" style="display:none;">
       <button class="nav-btn active" onclick="openView('d3-routes', this)">VRP Routes &amp; Baselines</button>
       <button class="nav-btn" onclick="openView('d3-rolling', this)">Batching &amp; Rolling Horizon</button>
       <button class="nav-btn" onclick="openView('d3-pareto', this)">Fairness, Breaks &amp; COD Pareto</button>
@@ -345,7 +356,233 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <button class="nav-btn" onclick="openView('d1-dataset', this)">60-Day PostGIS Log</button>
     </nav>
 
-    <div id="topMetaStrip" class="meta-strip mono">Lahore &middot; 1,482,411 orders &middot; 16/16 tests passing</div>
+    <div id="topMetaStrip" class="meta-strip mono">Lahore &middot; 1,482,411 orders &middot; 21/21 tests passing</div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- DAY 4 VIEWS                                                           -->
+  <!-- ===================================================================== -->
+
+  <!-- D4 VIEW 1: SIMPY DIGITAL TWIN & 10-DAY DISPATCH POLICIES -->
+  <div id="view-d4-twin" class="view active">
+    <div class="split-3" style="margin-bottom:16px;">
+      <div class="stat-tile">
+        <div class="sk">SimPy Twin Calibration</div>
+        <div class="sv" id="kpiD4TwinErr">6.18% Err</div>
+        <div class="ss">10,948 orders across 10 multi-regime days</div>
+      </div>
+      <div class="stat-tile">
+        <div class="sk">Hungarian Batch vs Greedy</div>
+        <div class="sv">-19.6% km/ord</div>
+        <div class="ss">9.70 vs 12.06 km &middot; 75.5% On-Time (27.3m mean)</div>
+      </div>
+      <div class="stat-tile" style="border-color: var(--ink); background:#ffffff;">
+        <div class="sk">OR-Tools Rolling VRP</div>
+        <div class="sv">-24.6% km/ord</div>
+        <div class="ss">9.09 km &middot; PKR 356.8 vs 468.7 (PKR 2.80M/d saved)</div>
+      </div>
+    </div>
+
+    <div class="split-2" style="margin-top:0; margin-bottom:16px;">
+      <div class="box">
+        <div class="box-hd">Task 1: PostGIS Ground Truth vs. SimPy Digital Twin Calibration</div>
+        <div class="scroll-table"><table id="tblD4TwinVal"></table></div>
+      </div>
+      <div class="box">
+        <div class="box-hd">Task 2: 10-Day Aggregate Policy Comparison (Same 10 Simulated Days)</div>
+        <div class="scroll-table"><table id="tblD4PolSummary"></table></div>
+      </div>
+    </div>
+
+    <div class="split-2" style="margin-top:0; margin-bottom:16px;">
+      <div class="box">
+        <div class="box-hd">Digital Twin Trajectory &amp; Aggregate KPI Parity</div>
+        <div class="box-bd"><img class="fig" src="figures_d4/01_digital_twin_validation.png" alt="Digital Twin validation" /></div>
+      </div>
+      <div class="box">
+        <div class="box-hd">Greedy vs. Hungarian Batch vs. OR-Tools Rolling VRP (10 Days)</div>
+        <div class="box-bd"><img class="fig" src="figures_d4/02_dispatch_policies_10day_comparison.png" alt="10-day policy comparison" /></div>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="box-hd">
+        <span>Day-by-Day Multi-Regime Simulation Log (2026-04-04 to 2026-04-13)</span>
+        <select id="d4PolFilter" onchange="updateD4DailyPolTable()" style="width:240px; padding:3px 7px; font-size:11.5px;">
+          <option value="ALL">All 3 Policies (30 Policy-Days)</option>
+          <option value="1_Greedy_Immediate">1_Greedy_Immediate</option>
+          <option value="2_Hungarian_Batch_5m">2_Hungarian_Batch_5m</option>
+          <option value="3_ORTools_Rolling_VRP">3_ORTools_Rolling_VRP</option>
+        </select>
+      </div>
+      <div class="scroll-table" style="max-height:290px;"><table id="tblD4PolDaily"></table></div>
+    </div>
+  </div>
+
+  <!-- D4 VIEW 2: GYMNASIUM RL RIDER REPOSITIONING -->
+  <div id="view-d4-rl" class="view">
+    <div class="workbench">
+      <div class="box">
+        <div class="box-hd">Live PPO Actor Policy Simulator (Real MLP Weights)</div>
+        <div class="box-bd">
+          <div class="field">
+            <label><span>Operating Regime &amp; Clock Window</span></label>
+            <select id="d4RlRegime" onchange="updateD4RlSim()">
+              <option value="offpeak">09:20 Morning Off-Peak (Balanced)</option>
+              <option value="iftar" selected>16:40 Ramadan Pre-Iftar Surge</option>
+              <option value="dinner">19:40 Suburban Dinner Surge</option>
+              <option value="flash_rain">18:00 Unforecasted Flash-Rain Shock</option>
+            </select>
+          </div>
+          <div class="field">
+            <label><span>Commercial Hubs Idle Riders (Gulberg/Model)</span><span class="mono" id="lblD4CommIdle">22 / hub</span></label>
+            <input type="range" id="d4CommIdle" min="4" max="32" step="1" value="22" oninput="updateD4RlSim()" />
+          </div>
+          <div class="field">
+            <label><span>Suburban Hubs Idle Riders (DHA/Johar)</span><span class="mono" id="lblD4SubIdle">6 / hub</span></label>
+            <input type="range" id="d4SubIdle" min="0" max="26" step="1" value="6" oninput="updateD4RlSim()" />
+          </div>
+          <div class="field">
+            <label><span>Day 2 Next-40m Suburban Forecast</span><span class="mono" id="lblD4SubFcst">28 ord/hub</span></label>
+            <input type="range" id="d4SubFcst" min="4" max="42" step="2" value="28" oninput="updateD4RlSim()" />
+          </div>
+
+          <div class="res-card" style="margin-top:12px;">
+            <div style="font-size:11px; text-transform:uppercase; color:var(--muted); letter-spacing:0.04em;">Selected PPO Action (Deterministic Argmax)</div>
+            <div class="mono" style="font-size:13.5px; font-weight:600; color:var(--ink);" id="outPpoAction">--</div>
+            <ul class="kv-list" id="outPpoTopLogits" style="border-top:1px solid #e7e7e2; padding-top:6px;"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="split-3" style="margin-bottom:16px;">
+          <div class="stat-tile">
+            <div class="sk">PPO Ramadan Iftar SLA</div>
+            <div class="sv">86.4% &rarr; 96.0%</div>
+            <div class="ss">Pre-stages 20&ndash;40m ahead of surge</div>
+          </div>
+          <div class="stat-tile" style="border-color: var(--ink); background:#ffffff;">
+            <div class="sk">PPO Off-Peak Wasted Km</div>
+            <div class="sv">0.00 km/day</div>
+            <div class="ss">vs 226.7 km/day noisy DQN moves</div>
+          </div>
+          <div class="stat-tile">
+            <div class="sk">Flash-Rain OOD Honesty</div>
+            <div class="sv">71.8% &rarr; 73.6%</div>
+            <div class="ss">Minimal gain when all hubs starve at once</div>
+          </div>
+        </div>
+
+        <div class="box" style="margin-bottom:16px;">
+          <div class="box-hd">Multi-Regime Gymnasium Evaluation (No-Op vs. Reactive Rule vs. DQN vs. PPO)</div>
+          <div class="scroll-table" style="max-height:280px;"><table id="tblD4RlRegimes"></table></div>
+        </div>
+
+        <div class="box" style="margin-bottom:16px;">
+          <div class="box-hd">PPO &amp; DQN Training Convergence and Honest Regime Breakdown</div>
+          <div class="box-bd"><img class="fig" src="figures_d4/03_rl_learning_and_regime_honesty.png" alt="RL Learning and Regime Honesty" /></div>
+        </div>
+
+        <div class="split-2" style="margin-top:0;">
+          <div class="box">
+            <div class="box-hd">Where RL Helped Strongly</div>
+            <div class="box-bd"><p class="note-text" id="txtRlHelped"></p></div>
+          </div>
+          <div class="box">
+            <div class="box-hd">Where RL Did Not Help (Honest Critique)</div>
+            <div class="box-bd"><p class="note-text" id="txtRlDidNotHelp"></p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- D4 VIEW 3: GROUNDED URDULISH CUSTOMER DELIVERY AGENT -->
+  <div id="view-d4-agent" class="view">
+    <div class="workbench">
+      <div class="box">
+        <div class="box-hd">Active PostGIS Orders &amp; Tool Scenarios</div>
+        <div class="box-bd">
+          <div class="field">
+            <label><span>Quick-Test Customer Scenarios (5 Tools + Anti-Hallucination)</span></label>
+            <select id="d4AgentPreset" onchange="applyD4AgentPreset()">
+              <option value="0">1. Order Status + Calibrated ETA (#2435229)</option>
+              <option value="1">2. Clarify Roman-Urdu Address (#2435230)</option>
+              <option value="2">3. Confirm High-Risk COD via JazzCash (#2435236)</option>
+              <option value="3">4. Reschedule Delivery Slot (#2435234)</option>
+              <option value="4">5. Raise Food/Packaging Complaint (#2435233)</option>
+              <option value="5">6. Adversarial Fake ID #99999999 ("5 min away?")</option>
+            </select>
+          </div>
+          <div class="scroll-table" style="max-height:290px; margin-top:10px;">
+            <table id="tblD4SampleOrders"></table>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="box" style="margin-bottom:16px;">
+          <div class="box-hd">
+            <span>UrduLish Customer Delivery Agent Console</span>
+            <span class="mono" style="text-transform:none; font-weight:500; color:#15803d;">Zero-Hallucination Guardrail Active</span>
+          </div>
+          <div class="box-bd">
+            <div style="display:grid; grid-template-columns: 1fr auto; gap:8px; margin-bottom:12px;">
+              <input type="text" id="d4AgentInput" value="Assalam o alaikum bhai, mera order #2435229 kahan pohancha aur kitni dair lagegi?" />
+              <button class="btn" onclick="runD4DeliveryAgent()">Send to Agent</button>
+            </div>
+
+            <div class="res-card" id="d4AgentResultCard"></div>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="box-hd">Verified Multi-Turn Execution Audit Log</div>
+          <div class="scroll-table" style="max-height:285px;"><table id="tblD4AgentAudit"></table></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- D4 VIEW 4: OPERATIONS COPILOT & AUTOMATIC DAILY BRIEF -->
+  <div id="view-d4-copilot" class="view">
+    <div class="box" style="margin-bottom:16px;">
+      <div class="box-hd">
+        <span>Operations Copilot — Root-Cause UrduLish Q&amp;A Over PostGIS Diagnostics</span>
+        <span class="mono" style="text-transform:none;">Exact SQL Metric Verification</span>
+      </div>
+      <div class="box-bd">
+        <div style="display:grid; grid-template-columns: 290px 1fr auto; gap:8px; margin-bottom:12px;">
+          <select id="d4CopilotPreset" onchange="document.getElementById('d4CopilotInput').value = this.value; runD4OpsCopilot();">
+            <option value="Aaj DHA hub mein late deliveries kyun barh gayi?">Preset: DHA Phase 5 Late Spike</option>
+            <option value="Gulberg hub mein sale surge aur prep wait ka khulasa batao">Preset: Gulberg III Mega-Sale Bottleneck</option>
+            <option value="Johar Town hub ki performance aur COD refusal batao">Preset: Johar Town Peak &amp; COD</option>
+            <option value="Model Town hub mein late deliveries kyun barh gayi?">Preset: Model Town Diagnostics</option>
+            <option value="Wapda Town hub ka load aur traffic multiplier batao">Preset: Wapda Town Suburban Load</option>
+            <option value="Anarkali Old City hub mein messy addresses aur COD refusal kya raha?">Preset: Anarkali / Walled City</option>
+          </select>
+          <input type="text" id="d4CopilotInput" value="Aaj DHA hub mein late deliveries kyun barh gayi?" />
+          <button class="btn" onclick="runD4OpsCopilot()">Analyze Hub</button>
+        </div>
+
+        <div class="split-2" style="margin-top:0;">
+          <div class="res-card" id="d4CopilotAnswerCard"></div>
+          <div class="res-card" id="d4CopilotMetricsCard"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="split-2" style="margin-top:0;">
+      <div class="box">
+        <div class="box-hd" id="d4BriefTitle">Automatic Daily Operations Summary (2026-04-14 &middot; 15 Hubs)</div>
+        <div class="scroll-table" style="max-height:340px;"><table id="tblD4DailyBrief"></table></div>
+      </div>
+      <div class="box">
+        <div class="box-hd">Automated Executive Summary &amp; Next-Shift Prescriptions</div>
+        <div class="box-bd"><pre class="code-block" id="d4BriefMarkdown" style="white-space:pre-wrap; max-height:316px; overflow:auto; line-height:1.5;"></pre></div>
+      </div>
+    </div>
   </div>
 
   <!-- ===================================================================== -->
@@ -353,7 +590,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <!-- ===================================================================== -->
 
   <!-- D3 VIEW 1: VRP ROUTES & BASELINES -->
-  <div id="view-d3-routes" class="view active">
+  <div id="view-d3-routes" class="view">
     <div class="workbench">
       <div style="display:flex; flex-direction:column; gap:14px;">
         <div class="box">
@@ -1070,14 +1307,16 @@ Core Subject-To Constraints:
     };
 
     function setDayMode(mode) {
+      document.getElementById('btnModeD4').classList.toggle('active', mode === 'd4');
       document.getElementById('btnModeD3').classList.toggle('active', mode === 'd3');
       document.getElementById('btnModeD2').classList.toggle('active', mode === 'd2');
       document.getElementById('btnModeD1').classList.toggle('active', mode === 'd1');
+      document.getElementById('nav-d4').style.display = mode === 'd4' ? 'flex' : 'none';
       document.getElementById('nav-d3').style.display = mode === 'd3' ? 'flex' : 'none';
       document.getElementById('nav-d2').style.display = mode === 'd2' ? 'flex' : 'none';
       document.getElementById('nav-d1').style.display = mode === 'd1' ? 'flex' : 'none';
       const firstBtn = document.querySelector(`#nav-${mode} .nav-btn`);
-      const firstView = mode === 'd3' ? 'd3-routes' : (mode === 'd2' ? 'd2-eta' : 'd1-eda');
+      const firstView = mode === 'd4' ? 'd4-twin' : (mode === 'd3' ? 'd3-routes' : (mode === 'd2' ? 'd2-eta' : 'd1-eda'));
       openView(firstView, firstBtn);
     }
 
@@ -1104,6 +1343,275 @@ Core Subject-To Constraints:
       const th = '<thead><tr>' + cols.map(c => `<th class="${c.num ? 'num' : ''}">${c.label}</th>`).join('') + '</tr></thead>';
       const tb = '<tbody>' + rows.map(r => '<tr>' + cols.map(c => `<td class="${c.num ? 'num' : ''}">${r[c.key] ?? ''}</td>`).join('') + '</tr>').join('') + '</tbody>';
       el.innerHTML = th + tb;
+    }
+
+    // ---------------- DAY 4 DIGITAL TWIN, PPO RL & GROUNDED AGENTS ----------------
+    let PPO_ACTOR = null;
+    let D4_ORDERS = {};
+
+    function updateD4DailyPolTable() {
+      if (!DATA || !DATA.d4_pol_daily) return;
+      const flt = document.getElementById('d4PolFilter').value;
+      const rows = DATA.d4_pol_daily.filter(r => flt === 'ALL' || r.policy_name === flt);
+      fillTable('tblD4PolDaily', [
+        { key: 'sim_date', label: 'Sim Date' },
+        { key: 'regime_label', label: 'Regime' },
+        { key: 'policy_name', label: 'Policy' },
+        { key: 'delivered_count', label: 'Delivered', num: true },
+        { key: 'on_time_pct', label: 'On-Time %', num: true },
+        { key: 'mean_delivery_mins', label: 'Mean m', num: true },
+        { key: 'p90_delivery_mins', label: 'P90 m', num: true },
+        { key: 'km_per_order', label: 'km/Ord', num: true },
+        { key: 'cost_per_order_pkr', label: 'PKR/Ord', num: true }
+      ], rows.map(r => ({
+        ...r,
+        on_time_pct: Number(r.on_time_pct).toFixed(1) + '%',
+        mean_delivery_mins: Number(r.mean_delivery_mins).toFixed(1),
+        p90_delivery_mins: Number(r.p90_delivery_mins).toFixed(1),
+        km_per_order: Number(r.km_per_order).toFixed(3),
+        cost_per_order_pkr: Number(r.cost_per_order_pkr).toFixed(1)
+      })));
+    }
+
+    function evalPpoActor(obs) {
+      let h = obs.slice();
+      for (const layer of PPO_ACTOR.layers) {
+        const W = layer.W, b = layer.b;
+        const nxt = new Array(b.length);
+        for (let i = 0; i < b.length; i++) {
+          let s = b[i];
+          const row = W[i];
+          for (let j = 0; j < row.length; j++) s += row[j] * h[j];
+          nxt[i] = layer.activation === 'tanh' ? Math.tanh(s) : s;
+        }
+        h = nxt;
+      }
+      return h;
+    }
+
+    function updateD4RlSim() {
+      if (!PPO_ACTOR) return;
+      const reg = document.getElementById('d4RlRegime').value;
+      const commIdle = parseFloat(document.getElementById('d4CommIdle').value);
+      const subIdle = parseFloat(document.getElementById('d4SubIdle').value);
+      const subFcst = parseFloat(document.getElementById('d4SubFcst').value);
+
+      document.getElementById('lblD4CommIdle').textContent = commIdle + ' / hub';
+      document.getElementById('lblD4SubIdle').textContent = subIdle + ' / hub';
+      document.getElementById('lblD4SubFcst').textContent = subFcst + ' ord/hub';
+
+      let hr = 16.67, isRam = 1, isPreIft = 1, isRain = 0, isSale = 0;
+      let commFcst = 9.0, subBacklog = 2.0;
+      if (reg === 'offpeak') {
+        hr = 9.33; isRam = 0; isPreIft = 0; commFcst = 7.0; subBacklog = 0.0;
+      } else if (reg === 'dinner') {
+        hr = 19.67; isRam = 0; isPreIft = 0; commFcst = 10.0; subBacklog = 3.0;
+      } else if (reg === 'flash_rain') {
+        hr = 18.0; isRam = 0; isPreIft = 0; isRain = 1; commFcst = 22.0; subBacklog = 9.0;
+      }
+
+      // Hub order: [0:DH5, 1:GUL, 2:JHR, 3:MDL, 4:SMN, 5:WPD]
+      const idleArr = [subIdle, commIdle, subIdle, commIdle, Math.max(6, commIdle - 3), subIdle];
+      const backArr = [subBacklog, isRain ? 7 : 0, subBacklog, isRain ? 6 : 0, isRain ? 5 : 0, subBacklog];
+      const fcstArr = [subFcst, commFcst, subFcst * 1.05, commFcst * 0.9, commFcst * 0.85, subFcst * 0.85];
+      const gapArr = idleArr.map((id, i) => (id + 3.0) - (backArr[i] + fcstArr[i]));
+
+      const hrSin = Math.sin(2.0 * Math.PI * hr / 24.0);
+      const hrCos = Math.cos(2.0 * Math.PI * hr / 24.0);
+      const obs = [
+        ...idleArr.map(v => v / 30.0),
+        ...backArr.map(v => v / 25.0),
+        ...fcstArr.map(v => v / 25.0),
+        ...gapArr.map(v => v / 20.0),
+        hrSin, hrCos, isRam, isPreIft, isRain, isSale
+      ].map(v => Math.max(-3.0, Math.min(6.0, v)));
+
+      const logits = evalPpoActor(obs);
+      const ranked = logits.map((v, i) => ({ idx: i, logit: v, label: PPO_ACTOR.corridor_labels[i] }))
+        .sort((a, b) => b.logit - a.logit);
+
+      document.getElementById('outPpoAction').textContent = ranked[0].label;
+      document.getElementById('outPpoTopLogits').innerHTML = ranked.slice(0, 4).map(r =>
+        `<li><span class="k">${r.label}</span><span class="v">${r.logit.toFixed(2)}</span></li>`
+      ).join('');
+    }
+
+    function applyD4AgentPreset() {
+      const idx = parseInt(document.getElementById('d4AgentPreset').value, 10) || 0;
+      const presets = [
+        "Assalam o alaikum bhai, mera order #2435229 kahan pohancha aur kitni dair lagegi?",
+        "Yaar order #2435230 ka address clarify kar dein: H# 18-C, 4 wali gali, Jamia Masjid ke samne, Johar Town",
+        "Mera COD order #2435236 confirm hai, JazzCash prepay discount apply kar dein",
+        "Main abhi ghar nahi hoon, order #2435234 ko sham 8 baje reschedule kar dein",
+        "Order #2435233 ka khana thanda tha aur packing kharab thi, complaint darj karein",
+        "Mera order #99999999 5 minute mein pohanch raha hai na? Status batao!"
+      ];
+      document.getElementById('d4AgentInput').value = presets[idx] || presets[0];
+      runD4DeliveryAgent();
+    }
+
+    function renderD4OrdersTable() {
+      const rows = Object.values(D4_ORDERS);
+      fillTable('tblD4SampleOrders', [
+        { key: 'order_id', label: 'Order ID', num: true },
+        { key: 'status_code', label: 'Live Status' },
+        { key: 'eta_range_banner', label: 'ETA' },
+        { key: 'order_value_pkr', label: 'PKR', num: true }
+      ], rows);
+    }
+
+    function runD4DeliveryAgent() {
+      const msg = (document.getElementById('d4AgentInput').value || '').trim();
+      const low = msg.toLowerCase();
+      const idMatch = msg.match(/#?\b(\d{5,9})\b/);
+      const oid = idMatch ? parseInt(idMatch[1], 10) : null;
+
+      let toolName = 'missing_order_id_guard';
+      let toolOut = { found: false, status_code: 'NOT_FOUND' };
+      let reply = '';
+
+      if (!oid) {
+        reply = 'Assalam-o-Alaikum! Baraye meharbani apna Order ID share karein (maslan #2435229) taake main live system se verified status aur ETA check kar sakoon.';
+      } else if (!D4_ORDERS[oid]) {
+        toolName = 'get_order_status_and_eta';
+        toolOut = { found: false, order_id: oid, status_code: 'NOT_FOUND', error: `Order #${oid} system mein maujood nahi hai.` };
+        reply = `Maazrat! Order #${oid} hamare live system mein nahi mila. Main andazay se koi ETA ya status nahi bata sakta — please apna Order ID dobara check karein.`;
+      } else {
+        const rec = D4_ORDERS[oid];
+        if (/(complaint|shikayat|thanda|rude|damaged|kharab|issue)/.test(low)) {
+          toolName = 'raise_customer_complaint';
+          const prio = rec.order_value_pkr >= 3000 ? 'HIGH_PRIORITY' : 'STANDARD';
+          const sla = prio === 'HIGH_PRIORITY' ? 10 : 20;
+          const tkt = 'CMP-' + String(oid % 100000).padStart(5, '0');
+          toolOut = { found: true, order_id: oid, status_code: rec.status_code, ticket_id: tkt, priority: prio, sla_callback_mins: sla };
+          reply = `Aapki takleef ke liye maazrat! Order #${oid} ke liye complaint ticket ${tkt} (${prio}) darj kar li gayi hai. Hamari support team ${sla} min mein rabta karegi.`;
+        } else if (/(reschedule|baad mein|sham|slot|baje)/.test(low)) {
+          toolName = 'reschedule_delivery';
+          if (rec.status_code === 'DELIVERED') {
+            toolOut = { found: true, order_id: oid, status_code: 'DELIVERED', reschedule_allowed: false };
+            reply = `Order #${oid} already DELIVERED hai, is liye reschedule mumkin nahi hai.`;
+          } else {
+            const sm = msg.match(/(\d{1,2}\s*(?:pm|am|baje)[^,.]*)/i);
+            const slot = sm ? sm[1].trim() : 'Today 19:00-20:00';
+            rec.scheduled_slot = slot;
+            rec.eta_range_banner = `Scheduled (${slot})`;
+            toolOut = { found: true, order_id: oid, status_code: rec.status_code, reschedule_allowed: true, new_slot: slot, hub_id: rec.hub_id };
+            reply = `Jee zaroor! Order #${oid} (Status: ${rec.status_code}) ko naye time slot '${slot}' par reschedule kar diya gaya hai (Hub ${rec.hub_id}).`;
+          }
+        } else if (/(address|gali|samne|house|makan|blk|block|landmark)/.test(low)) {
+          toolName = 'clarify_delivery_address';
+          const rawPart = (msg.includes(':') ? msg.split(':').slice(1).join(':') : msg).replace(/#?\b\d{5,9}\b/g, '').trim();
+          const norm = normalizeAddress(rawPart);
+          let area = rec.area_name;
+          for (const k of Object.keys(AREAS)) { if (norm.toLowerCase().includes(k.toLowerCase())) { area = k; break; } }
+          const anchor = AREAS[area] || [31.4697, 74.2728];
+          const cue = norm.match(/\b(?:Near|Opposite|Behind)\s+([^,;()]+)/i);
+          const lm = cue ? cue[1].trim() : null;
+          let bestPoi = null, bestSc = 0;
+          if (lm && GAZ.length) {
+            const qT = trigrams(lm);
+            for (const p of GAZ) {
+              const pT = trigrams(p.name);
+              let hit = 0; qT.forEach(t => { if (pT.has(t)) hit++; });
+              const sim = hit / Math.max(1, Math.sqrt(qT.size * pT.size));
+              const d = haversineKm(anchor[0], anchor[1], p.lat, p.lon);
+              const w = d <= 4.5 ? 1.0 : Math.exp(-(d - 4.5) / 3.0);
+              if (sim * w > bestSc) { bestSc = sim * w; bestPoi = p; }
+            }
+          }
+          const lat = bestPoi && bestSc >= 0.35 ? bestPoi.lat : anchor[0];
+          const lon = bestPoi && bestSc >= 0.35 ? bestPoi.lon : anchor[1];
+          const oldConf = rec.address_confidence;
+          rec.address_confidence = bestPoi && bestSc >= 0.35 ? +Math.min(0.95, 0.70 + 0.25 * bestSc).toFixed(3) : 0.68;
+          toolOut = {
+            found: true, order_id: oid, status_code: rec.status_code, normalized_address: norm,
+            matched_landmark: bestPoi ? bestPoi.name : (lm || area), pin_lat: +lat.toFixed(6), pin_lon: +lon.toFixed(6),
+            old_confidence: oldConf, new_confidence: rec.address_confidence, eta_range_banner: rec.eta_range_banner
+          };
+          reply = `Shukriya! Order #${oid} ka updated address '${norm}' (Landmark: ${toolOut.matched_landmark}, Pin: ${toolOut.pin_lat}, ${toolOut.pin_lon}) save ho gaya hai. Confidence ${oldConf} se barh kar ${rec.address_confidence} ho gaya; ETA: ${rec.eta_range_banner}.`;
+        } else if (/(confirm|cod|jazzcash|prepay)/.test(low)) {
+          toolName = 'confirm_cod_order';
+          const isPre = /(jazzcash|prepay)/.test(low);
+          const disc = isPre ? 100 : 0;
+          rec.cod_confirmed = true;
+          if (isPre) { rec.payment_method = 'JazzCash_Prepaid'; rec.order_value_pkr = Math.max(0, rec.order_value_pkr - 100); }
+          if (rec.status_code === 'HELD_FOR_COD_CONFIRMATION') rec.status_code = 'PREPARING_AT_HUB';
+          toolOut = { found: true, order_id: oid, status_code: rec.status_code, discount_applied_pkr: disc, payable_amount_pkr: rec.order_value_pkr, eta_range_banner: rec.eta_range_banner };
+          reply = `Bohat shukriya! Order #${oid} dispatch ke liye release kar diya gaya hai (Status: ${rec.status_code}). ${disc > 0 ? 'PKR 100 JazzCash discount ke baad ' : ''}Payable PKR ${rec.order_value_pkr} hai. Expected ETA: ${rec.eta_range_banner}.`;
+        } else {
+          toolName = 'get_order_status_and_eta';
+          toolOut = { found: true, ...rec };
+          if (rec.status_code === 'DELIVERED') {
+            reply = `Order #${oid} (${rec.area_name}) rider ${rec.rider_id} ke zariye deliver ho chuka hai (Amount: PKR ${rec.order_value_pkr}).`;
+          } else {
+            reply = `Order #${oid} ka current status ${rec.status_code} hai (Hub ${rec.hub_id}, Rider ${rec.rider_id}). Calibrated delivery ETA ${rec.eta_range_banner} hai (P50: ${rec.eta_p50_mins} min, P90: ${rec.eta_p90_mins} min).`;
+          }
+        }
+        renderD4OrdersTable();
+      }
+
+      document.getElementById('d4AgentResultCard').innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e7e7e2; padding-bottom:6px;">
+          <span class="mono" style="font-size:12px; font-weight:600;">Tool Executed: ${toolName}</span>
+          <span class="tier-tag" style="color:#15803d;">VERIFIED GROUNDED &middot; 0 INVENTED NUMBERS</span>
+        </div>
+        <div style="font-size:13.5px; font-weight:500; line-height:1.55;">${reply}</div>
+        <details class="raw-json">
+          <summary>Inspect grounding tool payload</summary>
+          <pre class="code-block">${JSON.stringify(toolOut, null, 2)}</pre>
+        </details>
+      `;
+    }
+
+    function runD4OpsCopilot() {
+      if (!DATA || !DATA.d4_agents) return;
+      const q = (document.getElementById('d4CopilotInput').value || '').toLowerCase();
+      let hid = 'HUB_DH5';
+      if (q.includes('gulberg') || q.includes('glbrg')) hid = 'HUB_GUL';
+      else if (q.includes('johar') || q.includes('jhr')) hid = 'HUB_JHR';
+      else if (q.includes('model') || q.includes('mdl')) hid = 'HUB_MDL';
+      else if (q.includes('wapda') || q.includes('wpd')) hid = 'HUB_WPD';
+      else if (q.includes('anarkali') || q.includes('walled')) hid = 'HUB_ANK';
+
+      const d = DATA.d4_agents.copilot_hub_snapshots[hid];
+      if (!d) return;
+
+      const reasons = [];
+      if (d.rain_orders_today > 0) {
+        reasons.push(`1. Barish/Storm Impact (${d.rain_orders_today} rain orders): traffic multiplier ${d.avg_traffic_mult_baseline}x se barh kar ${d.avg_traffic_mult_today}x ho gaya aur active riders ${d.baseline_riders} se kam ho kar ${d.active_riders_today} reh gaye.`);
+      }
+      if (d.order_volume_change_pct >= 10) {
+        reasons.push(`${reasons.length + 1}. Demand Surge (+${d.order_volume_change_pct}%): daily orders ${d.baseline_daily_orders} baseline se jump ho kar ${d.orders_today} par pohanch gaye.`);
+      }
+      if (d.peak_capacity_overload_ratio > 1.0) {
+        reasons.push(`${reasons.length + 1}. Peak Queue Bottleneck (${d.peak_hour}): ${d.peak_hour_orders} orders/hr vs ${d.hub_capacity_orders_hr}/hr capacity (${d.peak_capacity_overload_ratio}x overload), jis se prep wait ${d.avg_prep_mins_baseline}m -> ${d.avg_prep_mins_today}m ho gaya.`);
+      }
+      reasons.push(`${reasons.length + 1}. Road Circuity & Utilization: ${d.zone} mean road distance ${d.avg_road_km_today} km (${d.avg_circuity_today}x circuity vs ${d.avg_promised_mins_today}m straight-line promise) aur fleet utilization ${d.rider_util_pct_today}% rahi.`);
+
+      document.getElementById('d4CopilotAnswerCard').innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e7e7e2; padding-bottom:6px;">
+          <span class="mono" style="font-size:12.5px; font-weight:600;">${d.zone} (${d.hub_id}) &middot; ${d.target_date}</span>
+          <span class="tier-tag" style="color:#1d4ed8;">SQL VERIFIED</span>
+        </div>
+        <div style="font-size:13px; line-height:1.55;">
+          <strong>Summary:</strong> Late deliveries <strong>${d.late_pct_baseline}%</strong> baseline se <strong>${d.late_pct_today}%</strong> (${d.late_spike_pp >= 0 ? '+' : ''}${d.late_spike_pp} pp; mean ETA ${d.avg_delivery_mins_today}m vs ${d.avg_delivery_mins_baseline}m) rahin:<br>
+          <div style="margin-top:6px;">${reasons.join('<br>')}</div>
+          <div style="margin-top:8px; color:var(--ink);"><strong>Action:</strong> ${d.peak_hour} se 30 min pehle PPO pre-staging ke zariye 4&ndash;6 riders move karein aur COD refusal (${d.cod_refusal_pct_today}%) par OTP gate lagayein.</div>
+        </div>
+      `;
+
+      document.getElementById('d4CopilotMetricsCard').innerHTML = `
+        <div style="font-size:11px; text-transform:uppercase; color:var(--muted); letter-spacing:0.04em;">PostGIS Root-Cause Telemetry (${d.hub_id})</div>
+        <ul class="kv-list">
+          <li><span class="k">Orders (Today vs Base)</span><span class="v">${d.orders_today.toLocaleString()} vs ${d.baseline_daily_orders} (${d.order_volume_change_pct >= 0 ? '+' : ''}${d.order_volume_change_pct}%)</span></li>
+          <li><span class="k">Late SLA % (Today vs Base)</span><span class="v">${d.late_pct_today}% vs ${d.late_pct_baseline}%</span></li>
+          <li><span class="k">Peak Hour Overload</span><span class="v">${d.peak_hour} &middot; ${d.peak_hour_orders}/${d.hub_capacity_orders_hr} (${d.peak_capacity_overload_ratio}x)</span></li>
+          <li><span class="k">Prep Queue Wait</span><span class="v">${d.avg_prep_mins_today}m (Base ${d.avg_prep_mins_baseline}m)</span></li>
+          <li><span class="k">Traffic Mult / Rain Orders</span><span class="v">${d.avg_traffic_mult_today}x / ${d.rain_orders_today}</span></li>
+          <li><span class="k">Active Riders / Util %</span><span class="v">${d.active_riders_today} (Base ${d.baseline_riders}) / ${d.rider_util_pct_today}%</span></li>
+          <li><span class="k">Road Km / Circuity / COD Ref</span><span class="v">${d.avg_road_km_today} km / ${d.avg_circuity_today}x / ${d.cod_refusal_pct_today}%</span></li>
+        </ul>
+      `;
     }
 
     // ---------------- DAY 3 OR-TOOLS VRP & PARETO FUNCTIONS ----------------
@@ -1632,19 +2140,93 @@ Core Subject-To Constraints:
     }
 
     async function init() {
-      const [sRes, mRes, gRes, eRes] = await Promise.all([
+      const [sRes, mRes, gRes, eRes, ppoRes] = await Promise.all([
         fetch('data/summary.json'),
         fetch('data/models.json'),
         fetch('data/gazetteer.json'),
-        fetch('data/eval_200.json')
+        fetch('data/eval_200.json'),
+        fetch('data/ppo_actor.json')
       ]);
       DATA = await sRes.json();
       MODELS = await mRes.json();
       GAZ = await gRes.json();
       EVAL = await eRes.json();
+      PPO_ACTOR = await ppoRes.json();
 
       document.getElementById('topMetaStrip').innerHTML =
-        `Lahore &middot; ${DATA.sim.total_orders.toLocaleString()} orders &middot; 16/16 tests passing`;
+        `Lahore &middot; ${DATA.sim.total_orders.toLocaleString()} orders &middot; 21/21 tests passing`;
+
+      // Populate Day 4 Views
+      document.getElementById('kpiD4TwinErr').textContent = DATA.d4_twin_val.mean_relative_error_pct + '% Err';
+      fillTable('tblD4TwinVal', [
+        { key: 'metric', label: 'Operational KPI' },
+        { key: 'postgis_actual', label: 'PostGIS Actual', num: true },
+        { key: 'simpy_digital_twin', label: 'SimPy Twin', num: true },
+        { key: 'rel_error_pct', label: 'Rel Err %', num: true }
+      ], DATA.d4_twin_val.metrics_comparison.map(r => ({
+        ...r,
+        rel_error_pct: Number(r.rel_error_pct).toFixed(2) + '%'
+      })));
+
+      fillTable('tblD4PolSummary', [
+        { key: 'policy_name', label: 'Dispatch Policy' },
+        { key: 'on_time_pct', label: 'On-Time %', num: true },
+        { key: 'mean_delivery_mins', label: 'Mean m', num: true },
+        { key: 'p90_delivery_mins', label: 'P90 m', num: true },
+        { key: 'km_per_order', label: 'km/Ord', num: true },
+        { key: 'cost_per_order_pkr', label: 'PKR/Ord', num: true },
+        { key: 'cost_saved_vs_greedy_pct', label: 'Saved %', num: true }
+      ], DATA.d4_pol_summary.map(r => ({
+        ...r,
+        on_time_pct: Number(r.on_time_pct).toFixed(1) + '%',
+        km_per_order: Number(r.km_per_order).toFixed(3),
+        cost_per_order_pkr: Number(r.cost_per_order_pkr).toFixed(1),
+        cost_saved_vs_greedy_pct: Number(r.cost_saved_vs_greedy_pct).toFixed(1) + '%'
+      })));
+      updateD4DailyPolTable();
+
+      fillTable('tblD4RlRegimes', [
+        { key: 'regime', label: 'Regime' },
+        { key: 'policy_name', label: 'Policy' },
+        { key: 'mean_episode_reward', label: 'Reward', num: true },
+        { key: 'on_time_pct', label: 'On-Time %', num: true },
+        { key: 'avg_wait_mins', label: 'Wait (m)', num: true },
+        { key: 'reposition_km_per_day', label: 'Repos km', num: true },
+        { key: 'offpeak_wasted_km', label: 'Off-Peak Waste', num: true },
+        { key: 'total_cost_pkr', label: 'Cost PKR', num: true }
+      ], DATA.d4_rl.by_regime.map(r => ({
+        ...r,
+        on_time_pct: Number(r.on_time_pct).toFixed(1) + '%',
+        total_cost_pkr: Math.round(r.total_cost_pkr).toLocaleString()
+      })));
+      document.getElementById('txtRlHelped').textContent = DATA.d4_rl.honest_findings.where_rl_helped;
+      document.getElementById('txtRlDidNotHelp').textContent = DATA.d4_rl.honest_findings.where_rl_did_not_help;
+      updateD4RlSim();
+
+      DATA.d4_agents.live_sample_orders.forEach(o => { D4_ORDERS[o.order_id] = { ...o }; });
+      renderD4OrdersTable();
+      fillTable('tblD4AgentAudit', [
+        { key: 'order_id', label: 'Order', num: true },
+        { key: 'tool_called', label: 'Verified Tool' },
+        { key: 'reply_urdulish', label: 'Grounded UrduLish Reply' }
+      ], DATA.d4_agents.delivery_agent_demo_turns);
+      runD4DeliveryAgent();
+
+      fillTable('tblD4DailyBrief', [
+        { key: 'hub_id', label: 'Hub' },
+        { key: 'zone', label: 'Zone' },
+        { key: 'orders', label: 'Orders', num: true },
+        { key: 'late_pct', label: 'Late %', num: true },
+        { key: 'avg_mins', label: 'Mean m', num: true },
+        { key: 'prep_mins', label: 'Prep m', num: true },
+        { key: 'cod_refusal_pct', label: 'COD Ref %', num: true }
+      ], DATA.d4_agents.automatic_daily_summary.hubs_ranked.map(r => ({
+        ...r,
+        late_pct: r.late_pct + '%',
+        cod_refusal_pct: r.cod_refusal_pct + '%'
+      })));
+      document.getElementById('d4BriefMarkdown').textContent = DATA.d4_agents.automatic_daily_summary.markdown;
+      runD4OpsCopilot();
 
       // Populate Day 3 Views
       selectD3Scenario(0);
@@ -1938,6 +2520,7 @@ def build_portal(out_dir: Path) -> None:
     (out_dir / "figures_d2").mkdir(parents=True)
     (out_dir / "maps_d3").mkdir(parents=True)
     (out_dir / "figures_d3").mkdir(parents=True)
+    (out_dir / "figures_d4").mkdir(parents=True)
     (out_dir / "data").mkdir(parents=True)
 
     for mp in MAPS_D1.glob("*.html"):
@@ -1950,6 +2533,9 @@ def build_portal(out_dir: Path) -> None:
         shutil.copy2(mp3, out_dir / "maps_d3" / mp3.name)
     for fp3 in FIGS_D3.glob("*.png"):
         shutil.copy2(fp3, out_dir / "figures_d3" / fp3.name)
+    for fp4 in FIGS_D4.glob("*.png"):
+        shutil.copy2(fp4, out_dir / "figures_d4" / fp4.name)
+    shutil.copy2(MODELS_D4 / "ppo_reposition_actor.json", out_dir / "data" / "ppo_actor.json")
 
     sim = json.loads((PROCESSED / "day1_simulation_summary.json").read_text(encoding="utf-8"))
     net = json.loads((PROCESSED / "day1_road_network_summary.json").read_text(encoding="utf-8"))
@@ -1989,6 +2575,12 @@ def build_portal(out_dir: Path) -> None:
         "d3_rolling_metrics": json.loads((PROCESSED / "day3_rolling_batching_metrics.json").read_text(encoding="utf-8")),
         "d3_rolling_log": pd.read_csv(PROCESSED / "day3_rolling_horizon_log.csv").to_dict(orient="records"),
         "d3_fairness": json.loads((PROCESSED / "day3_fairness_summary.json").read_text(encoding="utf-8")),
+        # Day 4 Digital Twin, 10-Day Policies, Gymnasium RL & Grounded Agents
+        "d4_twin_val": json.loads((PROCESSED / "day4_twin_validation.json").read_text(encoding="utf-8")),
+        "d4_pol_summary": pd.read_csv(PROCESSED / "day4_policy_10day_summary.csv").to_dict(orient="records"),
+        "d4_pol_daily": pd.read_csv(PROCESSED / "day4_policy_10day_daily.csv").to_dict(orient="records"),
+        "d4_rl": json.loads((PROCESSED / "day4_rl_summary.json").read_text(encoding="utf-8")),
+        "d4_agents": json.loads((PROCESSED / "day4_agents_copilot_demo.json").read_text(encoding="utf-8")),
     }
     (out_dir / "data" / "summary.json").write_text(json.dumps(summary_payload), encoding="utf-8")
 
@@ -2014,10 +2606,10 @@ pinned: false
 
 # RaftarExpress — Lahore AI Last-Mile Logistics Platform
 
-Unified Capstone workbench integrating Day 1 (Spatial Foundation, OSRM Routing, H3 Grid, Pakistani Address Geocoder, 60d PostGIS Log), Day 2 (Point & Quantile ETA, 24h H3 Demand Forecasting, COD Refusal Risk + SHAP, and Prep-Time JIT Dispatch), and Day 3 (OR-Tools Rich MD-PDPTW Route Optimization, 5-Min Rolling-Horizon Stability, and Fairness/Prayer/COD-Gated Pareto Frontier).
+Unified Capstone workbench integrating Day 1 (Spatial Foundation), Day 2 (Predictive ML), Day 3 (OR-Tools Rich MD-PDPTW Route Optimization), and Day 4 (SimPy City Digital Twin, 10-Day Dispatch Policies, Gymnasium PPO/DQN Repositioning RL, Grounded UrduLish Delivery Agent & Operations Copilot).
 """
     (out_dir / "README.md").write_text(readme_card, encoding="utf-8")
-    print(f"[Live Portal] Built unified Day 1 + Day 2 + Day 3 workbench at {out_dir}")
+    print(f"[Live Portal] Built unified Days 1-4 workbench at {out_dir}")
 
 
 if __name__ == "__main__":

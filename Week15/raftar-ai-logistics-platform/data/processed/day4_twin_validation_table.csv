@@ -1,0 +1,7 @@
+metric,postgis_actual,simpy_digital_twin,abs_diff,rel_error_pct
+Mean Delivery Duration (min),21.97,23.37,1.4,6.37
+P90 Delivery Duration (min),29.7,34.32,4.62,15.56
+On-Time SLA (%),93.56,90.63,2.93,3.13
+Linehaul Road Distance (km/order),4.572,4.78,0.208,4.55
+Fleet Shift Utilization (%),92.47,88.89,3.58,3.87
+COD Doorstep Refusal (%),5.79,6.0,0.21,3.63

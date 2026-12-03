@@ -1,0 +1,4 @@
+policy_name,days_evaluated,total_orders,total_delivered,on_time_pct,mean_delivery_mins,p90_delivery_mins,km_per_order,deadhead_km_per_order,avg_rider_prep_wait_mins,utilization_pct,cost_per_order_pkr,km_saved_vs_greedy_pct,cost_saved_vs_greedy_pct
+1_Greedy_Immediate,10,10948,10290,72.44,33.48,58.35,12.062,7.279,2.1,99.2,468.68,0.0,0.0
+2_Hungarian_Batch_5m,10,10948,10280,75.51,27.33,42.2,9.698,4.918,1.07,99.2,380.6,19.6,18.79
+3_ORTools_Rolling_VRP,10,10948,10292,68.72,29.34,46.62,9.09,4.449,1.29,99.2,356.83,24.64,23.86

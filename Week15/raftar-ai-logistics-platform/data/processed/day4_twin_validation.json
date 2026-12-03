@@ -1,0 +1,134 @@
+{
+  "days_validated": 10,
+  "total_sampled_orders_replayed": 10948,
+  "mean_relative_error_pct": 6.18,
+  "max_relative_error_pct": 15.56,
+  "aggregate_twin_km_per_order": 7.165,
+  "aggregate_twin_cost_per_order_pkr": 275.11,
+  "metrics_comparison": [
+    {
+      "metric": "Mean Delivery Duration (min)",
+      "postgis_actual": 21.97,
+      "simpy_digital_twin": 23.37,
+      "abs_diff": 1.4,
+      "rel_error_pct": 6.37
+    },
+    {
+      "metric": "P90 Delivery Duration (min)",
+      "postgis_actual": 29.7,
+      "simpy_digital_twin": 34.32,
+      "abs_diff": 4.62,
+      "rel_error_pct": 15.56
+    },
+    {
+      "metric": "On-Time SLA (%)",
+      "postgis_actual": 93.56,
+      "simpy_digital_twin": 90.63,
+      "abs_diff": 2.93,
+      "rel_error_pct": 3.13
+    },
+    {
+      "metric": "Linehaul Road Distance (km/order)",
+      "postgis_actual": 4.572,
+      "simpy_digital_twin": 4.78,
+      "abs_diff": 0.208,
+      "rel_error_pct": 4.55
+    },
+    {
+      "metric": "Fleet Shift Utilization (%)",
+      "postgis_actual": 92.47,
+      "simpy_digital_twin": 88.89,
+      "abs_diff": 3.58,
+      "rel_error_pct": 3.87
+    },
+    {
+      "metric": "COD Doorstep Refusal (%)",
+      "postgis_actual": 5.79,
+      "simpy_digital_twin": 6.0,
+      "abs_diff": 0.21,
+      "rel_error_pct": 3.63
+    }
+  ],
+  "daily_trajectory": [
+    {
+      "sim_date": "2026-04-04",
+      "regime": "Ramadan (Sehri/Iftar)",
+      "postgis_mean_mins": 21.59,
+      "twin_mean_mins": 22.92,
+      "postgis_ontime_pct": 91.98,
+      "twin_ontime_pct": 88.02
+    },
+    {
+      "sim_date": "2026-04-05",
+      "regime": "Rain Storm",
+      "postgis_mean_mins": 24.79,
+      "twin_mean_mins": 32.19,
+      "postgis_ontime_pct": 77.39,
+      "twin_ontime_pct": 70.1
+    },
+    {
+      "sim_date": "2026-04-06",
+      "regime": "Regular Weekday",
+      "postgis_mean_mins": 20.55,
+      "twin_mean_mins": 20.5,
+      "postgis_ontime_pct": 99.21,
+      "twin_ontime_pct": 99.35
+    },
+    {
+      "sim_date": "2026-04-07",
+      "regime": "Regular Weekday",
+      "postgis_mean_mins": 20.46,
+      "twin_mean_mins": 20.73,
+      "postgis_ontime_pct": 99.29,
+      "twin_ontime_pct": 98.46
+    },
+    {
+      "sim_date": "2026-04-08",
+      "regime": "Regular Weekday",
+      "postgis_mean_mins": 20.49,
+      "twin_mean_mins": 20.63,
+      "postgis_ontime_pct": 99.27,
+      "twin_ontime_pct": 99.01
+    },
+    {
+      "sim_date": "2026-04-09",
+      "regime": "Regular Weekday",
+      "postgis_mean_mins": 20.41,
+      "twin_mean_mins": 20.55,
+      "postgis_ontime_pct": 99.26,
+      "twin_ontime_pct": 99.01
+    },
+    {
+      "sim_date": "2026-04-10",
+      "regime": "Weekend Peak",
+      "postgis_mean_mins": 20.8,
+      "twin_mean_mins": 21.2,
+      "postgis_ontime_pct": 98.98,
+      "twin_ontime_pct": 97.5
+    },
+    {
+      "sim_date": "2026-04-11",
+      "regime": "Mega-Sale Spike",
+      "postgis_mean_mins": 26.29,
+      "twin_mean_mins": 27.68,
+      "postgis_ontime_pct": 80.76,
+      "twin_ontime_pct": 75.64
+    },
+    {
+      "sim_date": "2026-04-12",
+      "regime": "Weekend Peak",
+      "postgis_mean_mins": 20.73,
+      "twin_mean_mins": 20.92,
+      "postgis_ontime_pct": 99.13,
+      "twin_ontime_pct": 97.71
+    },
+    {
+      "sim_date": "2026-04-13",
+      "regime": "Rain Storm",
+      "postgis_mean_mins": 23.55,
+      "twin_mean_mins": 26.36,
+      "postgis_ontime_pct": 90.3,
+      "twin_ontime_pct": 81.48
+    }
+  ]
+}

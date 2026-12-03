@@ -1,0 +1,53 @@
+{
+  "policies": [
+    {
+      "policy_name": "1_Greedy_Immediate",
+      "days_evaluated": 10,
+      "total_orders": 10948,
+      "total_delivered": 10290,
+      "on_time_pct": 72.44,
+      "mean_delivery_mins": 33.48,
+      "p90_delivery_mins": 58.35,
+      "km_per_order": 12.062,
+      "deadhead_km_per_order": 7.279,
+      "avg_rider_prep_wait_mins": 2.1,
+      "utilization_pct": 99.2,
+      "cost_per_order_pkr": 468.68,
+      "km_saved_vs_greedy_pct": 0.0,
+      "cost_saved_vs_greedy_pct": 0.0
+    },
+    {
+      "policy_name": "2_Hungarian_Batch_5m",
+      "days_evaluated": 10,
+      "total_orders": 10948,
+      "total_delivered": 10280,
+      "on_time_pct": 75.51,
+      "mean_delivery_mins": 27.33,
+      "p90_delivery_mins": 42.2,
+      "km_per_order": 9.698,
+      "deadhead_km_per_order": 4.918,
+      "avg_rider_prep_wait_mins": 1.07,
+      "utilization_pct": 99.2,
+      "cost_per_order_pkr": 380.6,
+      "km_saved_vs_greedy_pct": 19.6,
+      "cost_saved_vs_greedy_pct": 18.79
+    },
+    {
+      "policy_name": "3_ORTools_Rolling_VRP",
+      "days_evaluated": 10,
+      "total_orders": 10948,
+      "total_delivered": 10292,
+      "on_time_pct": 68.72,
+      "mean_delivery_mins": 29.34,
+      "p90_delivery_mins": 46.62,
+      "km_per_order": 9.09,
+      "deadhead_km_per_order": 4.449,
+      "avg_rider_prep_wait_mins": 1.29,
+      "utilization_pct": 99.2,
+      "cost_per_order_pkr": 356.83,
+      "km_saved_vs_greedy_pct": 24.64,
+      "cost_saved_vs_greedy_pct": 23.86
+    }
+  ],
+  "citywide_25k_daily_pkr_saved_ortools_vs_greedy": 2796250
+}

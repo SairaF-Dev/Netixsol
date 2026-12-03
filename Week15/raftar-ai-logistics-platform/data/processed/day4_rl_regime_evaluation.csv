@@ -1,0 +1,17 @@
+policy_name,regime,mean_episode_reward,on_time_pct,avg_wait_mins,reposition_km_per_day,offpeak_wasted_km,dropped_overflow_orders,total_cost_pkr
+1_No_Repositioning,Regular_Peak,94.208,89.11,7.61,0.0,0.0,12.5,17302.8
+1_No_Repositioning,Ramadan_Iftar,65.988,86.44,8.25,0.0,0.0,44.3,24120.6
+1_No_Repositioning,Sale_Surge,18.544,76.81,11.4,0.0,0.0,104.2,58016.7
+1_No_Repositioning,Flash_Rain_Shock,-51.662,71.83,12.01,0.0,0.0,299.5,89763.1
+2_Reactive_Queue_Rule,Regular_Peak,132.24,96.1,5.33,206.71,0.0,0.0,11284.0
+2_Reactive_Queue_Rule,Ramadan_Iftar,96.95,91.7,6.8,216.36,0.0,1.9,16920.5
+2_Reactive_Queue_Rule,Sale_Surge,92.125,86.03,8.62,429.89,0.0,23.3,40967.4
+2_Reactive_Queue_Rule,Flash_Rain_Shock,-29.92,74.48,11.28,223.8,0.0,251.4,84511.1
+3_DQN_Repositioning,Regular_Peak,125.117,97.41,4.86,1280.46,234.62,1.9,39815.8
+3_DQN_Repositioning,Ramadan_Iftar,112.167,97.66,4.77,1303.44,176.0,2.9,39919.8
+3_DQN_Repositioning,Sale_Surge,123.624,92.58,6.4,1690.03,257.69,19.2,63721.5
+3_DQN_Repositioning,Flash_Rain_Shock,-63.202,72.66,11.67,1221.12,238.31,303.9,123379.5
+4_PPO_Repositioning,Regular_Peak,144.692,99.06,4.32,517.69,0.0,0.1,15822.0
+4_PPO_Repositioning,Ramadan_Iftar,111.846,95.97,5.3,647.86,0.0,7.6,24436.6
+4_PPO_Repositioning,Sale_Surge,125.669,91.33,6.84,851.29,0.0,17.2,42138.0
+4_PPO_Repositioning,Flash_Rain_Shock,-32.146,73.63,11.81,469.16,0.0,218.8,87628.6
