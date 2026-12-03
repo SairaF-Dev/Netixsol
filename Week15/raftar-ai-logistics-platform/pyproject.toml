@@ -42,6 +42,7 @@ dependencies = [
     "shap>=0.46.0",
     "joblib>=1.4.0",
     "streamlit>=1.41.0",
+    "ortools>=9.11.0",
 ]
 
 [tool.hatch.build.targets.wheel]

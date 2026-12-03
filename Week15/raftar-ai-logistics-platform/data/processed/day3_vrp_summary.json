@@ -1,0 +1,15 @@
+{
+  "single_rider_18p_baseline_km": 152.67,
+  "single_rider_18p_ortools_km": 72.343,
+  "single_rider_km_saved_pct": 52.61,
+  "fleet_wave_baseline_km": 935.016,
+  "fleet_wave_ortools_km": 346.46,
+  "fleet_wave_km_saved_pct": 62.95,
+  "target_15pct_achieved": true,
+  "citywide_800_riders_daily_km_saved": 102179.9,
+  "citywide_800_riders_daily_pkr_saved": 2861036,
+  "maps": [
+    "D:\\Netixsol\\Week15\\raftar-ai-logistics-platform\\reports\\day3\\maps\\01_single_rider_18p_routes.html",
+    "D:\\Netixsol\\Week15\\raftar-ai-logistics-platform\\reports\\day3\\maps\\02_fleet_multi_hub_routes.html"
+  ]
+}

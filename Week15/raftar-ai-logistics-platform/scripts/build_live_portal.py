@@ -1,4 +1,4 @@
-"""Build unified Week 15 (Day 1 Spatial + Day 2 Predictive ML) workbench for Hugging Face Spaces."""
+"""Build unified Week 15 (Day 1 Spatial + Day 2 Predictive ML + Day 3 OR-Tools VRP) workbench for Hugging Face Spaces."""
 
 from __future__ import annotations
 
@@ -16,6 +16,8 @@ MODELS_D2 = PROJECT_ROOT / "models" / "day2"
 MAPS_D1 = PROJECT_ROOT / "reports" / "day1" / "maps"
 FIGS_D1 = PROJECT_ROOT / "reports" / "day1" / "figures"
 FIGS_D2 = PROJECT_ROOT / "reports" / "day2" / "figures"
+MAPS_D3 = PROJECT_ROOT / "reports" / "day3" / "maps"
+FIGS_D3 = PROJECT_ROOT / "reports" / "day3" / "figures"
 
 
 HTML_TEMPLATE = r"""<!DOCTYPE html>
@@ -312,13 +314,22 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="brand-group">
       <div class="brand"><strong>RaftarExpress</strong></div>
       <div class="mode-switch">
-        <button id="btnModeD2" class="mode-btn active" onclick="setDayMode('d2')">Day 2: Predictive ML</button>
+        <button id="btnModeD3" class="mode-btn active" onclick="setDayMode('d3')">Day 3: OR-Tools VRP</button>
+        <button id="btnModeD2" class="mode-btn" onclick="setDayMode('d2')">Day 2: Predictive ML</button>
         <button id="btnModeD1" class="mode-btn" onclick="setDayMode('d1')">Day 1: Spatial Foundation</button>
       </div>
     </div>
 
+    <!-- DAY 3 NAV -->
+    <nav id="nav-d3">
+      <button class="nav-btn active" onclick="openView('d3-routes', this)">VRP Routes &amp; Baselines</button>
+      <button class="nav-btn" onclick="openView('d3-rolling', this)">Batching &amp; Rolling Horizon</button>
+      <button class="nav-btn" onclick="openView('d3-pareto', this)">Fairness, Breaks &amp; COD Pareto</button>
+      <button class="nav-btn" onclick="openView('d3-milp', this)">MILP Spec &amp; NP-Hardness</button>
+    </nav>
+
     <!-- DAY 2 NAV -->
-    <nav id="nav-d2">
+    <nav id="nav-d2" style="display:none;">
       <button class="nav-btn active" onclick="openView('d2-eta', this)">ETA &amp; Quantile Live</button>
       <button class="nav-btn" onclick="openView('d2-demand', this)">24h H3 Demand</button>
       <button class="nav-btn" onclick="openView('d2-cod', this)">COD Risk &amp; SHAP</button>
@@ -334,7 +345,296 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <button class="nav-btn" onclick="openView('d1-dataset', this)">60-Day PostGIS Log</button>
     </nav>
 
-    <div class="meta-strip mono">Lahore &middot; 1,479,874 orders &middot; 11/11 tests passing</div>
+    <div id="topMetaStrip" class="meta-strip mono">Lahore &middot; 1,482,411 orders &middot; 16/16 tests passing</div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- DAY 3 VIEWS                                                           -->
+  <!-- ===================================================================== -->
+
+  <!-- D3 VIEW 1: VRP ROUTES & BASELINES -->
+  <div id="view-d3-routes" class="view active">
+    <div class="workbench">
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="box">
+          <div class="box-hd">Benchmark Scenario</div>
+          <div class="box-bd">
+            <div class="layer-list" id="d3ScenarioList">
+              <label class="layer-item selected" onclick="selectD3Scenario(0)">
+                <input type="radio" name="d3Scen" checked />
+                <span>18-Parcel Single Rider &middot; VRPTW (-52.6% km)</span>
+              </label>
+              <label class="layer-item" onclick="selectD3Scenario(1)">
+                <input type="radio" name="d3Scen" />
+                <span>16-Rider 4-Hub Fleet &middot; MD-PDPTW (-63.0% km)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="box-hd">Scenario Verification</div>
+          <div class="box-bd">
+            <p class="note-text" id="d3ScenarioFinding"></p>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="box-hd">Citywide Fleet Savings Calculator</div>
+          <div class="box-bd">
+            <div class="field">
+              <label><span>Active Lahore Fleet</span><span class="mono" id="lblD3Fleet">800 riders</span></label>
+              <input type="range" id="d3FleetRiders" min="100" max="1200" step="50" value="800" oninput="updateD3Econ()" />
+            </div>
+            <div class="field">
+              <label><span>Dispatch Waves / Rider / Day</span><span class="mono" id="lblD3Waves">3.5 waves</span></label>
+              <input type="range" id="d3WavesDay" min="1.0" max="5.0" step="0.5" value="3.5" oninput="updateD3Econ()" />
+            </div>
+            <div class="field">
+              <label><span>Bike Fuel + Maint. Cost</span><span class="mono" id="lblD3CostKm">28 PKR/km</span></label>
+              <input type="range" id="d3CostKm" min="18" max="45" step="1" value="28" oninput="updateD3Econ()" />
+            </div>
+            <ul class="kv-list" style="border-top:1px solid var(--border); padding-top:8px;">
+              <li><span class="k">Km Saved / Rider-Wave</span><span class="v" id="outD3WaveKm">--</span></li>
+              <li><span class="k">Citywide Daily Km Saved</span><span class="v" id="outD3DailyKm">--</span></li>
+              <li><span class="k">Citywide Daily Savings</span><span class="v" id="outD3DailyPkr">--</span></li>
+              <li><span class="k">Annualized Fleet Savings</span><span class="v" id="outD3AnnualPkr">--</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="split-3" style="margin-bottom:16px;">
+          <div class="stat-tile">
+            <div class="sk">Rider-Chosen Baseline</div>
+            <div class="sv" id="kpiD3BaseKm">--</div>
+            <div class="ss" id="kpiD3BaseSub">--</div>
+          </div>
+          <div class="stat-tile" style="border-color: var(--ink); background:#ffffff;">
+            <div class="sk">OR-Tools Guided Local Search</div>
+            <div class="sv" id="kpiD3OptKm">--</div>
+            <div class="ss" id="kpiD3OptSub">--</div>
+          </div>
+          <div class="stat-tile">
+            <div class="sk">Hard Target (&ge; 15% Fewer Km)</div>
+            <div class="sv" id="kpiD3SavedPct">--</div>
+            <div class="ss" id="kpiD3SlaSub">--</div>
+          </div>
+        </div>
+
+        <div class="box" style="margin-bottom:16px;">
+          <div class="box-hd">
+            <span id="d3MapTitle">18-Parcel Single-Rider VRPTW: Baseline vs. OR-Tools Street Polylines</span>
+            <a id="d3MapRaw" class="raw-link" href="maps_d3/01_single_rider_18p_routes.html" target="_blank">Open standalone layer</a>
+          </div>
+          <iframe id="d3RouteIframe" class="map-canvas" style="height:500px;" src="maps_d3/01_single_rider_18p_routes.html"></iframe>
+        </div>
+
+        <div class="split-2" style="margin-top:0;">
+          <div class="box">
+            <div class="box-hd" id="d3BenchTableTitle">Solver &amp; Metaheuristic Benchmark (9 Methods)</div>
+            <div class="scroll-table" style="max-height:360px;"><table id="tblD3Benchmark"></table></div>
+          </div>
+          <div class="box">
+            <div class="box-hd">Road Distance &amp; Express SLA Comparison</div>
+            <div class="box-bd"><img class="fig" src="figures_d3/01_vrp_baseline_vs_ortools.png" alt="VRP Baseline vs OR-Tools" /></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- D3 VIEW 2: DIRECTIONAL BATCHING & 5-MIN ROLLING HORIZON -->
+  <div id="view-d3-rolling" class="view">
+    <div class="split-3" style="margin-bottom:16px;">
+      <div class="stat-tile">
+        <div class="sk">Directional Polar Batching</div>
+        <div class="sv" id="kpiD3BatchKm">356.15 km</div>
+        <div class="ss" id="kpiD3BatchSub">-30.63% vs FIFO Unbatched (513.41 km)</div>
+      </div>
+      <div class="stat-tile">
+        <div class="sk">5-Min Rolling-Horizon Sim</div>
+        <div class="sv">64 Dynamic Orders</div>
+        <div class="ss">12 epochs &middot; 5 cancellations &middot; 3 failed doorstep holds</div>
+      </div>
+      <div class="stat-tile" style="border-color: var(--ink); background:#ffffff;">
+        <div class="sk">Freeze-Lock Route Churn</div>
+        <div class="sv" id="kpiD3Churn">2.83% (8 switches)</div>
+        <div class="ss">-95.0% vs Unconstrained Re-opt (56.04% / 167 switches)</div>
+      </div>
+    </div>
+
+    <div class="split-2" style="margin-top:0;">
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div class="box">
+          <div class="box-hd">5-Minute Rolling-Horizon Dispatch &amp; Exception Log (t = 0..55 min)</div>
+          <div class="scroll-table" style="max-height:370px;"><table id="tblD3Rolling"></table></div>
+        </div>
+        <div class="box">
+          <div class="box-hd">Two-Tier Route Stability Architecture</div>
+          <div class="box-bd">
+            <ul class="kv-list">
+              <li><span class="k">Tier 1: En-Route Hard Freeze</span><span class="v">VehicleVar(next_stop) == v_k</span></li>
+              <li><span class="k">Tier 2: Vehicle Switching Inertia</span><span class="v">+1,800 m arc penalty if v != prev_v</span></li>
+              <li><span class="k">Mid-Route Customer Cancellation</span><span class="v">Pruned at next 5m epoch (0 wasted m)</span></li>
+              <li><span class="k">Doorstep Refusal / Unreachable</span><span class="v">Retained in bike cap until hub return</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="box">
+        <div class="box-hd">Directional Corridor Batching &amp; Rolling-Horizon Churn Suppression</div>
+        <div class="box-bd"><img class="fig" src="figures_d3/03_batching_and_rolling_stability.png" alt="Batching and Rolling Horizon Stability" /></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- D3 VIEW 3: FAIRNESS, MANDATORY BREAKS & COD PARETO -->
+  <div id="view-d3-pareto" class="view">
+    <div class="workbench">
+      <div class="box">
+        <div class="box-hd">Interactive Dispatch Policy Inspector</div>
+        <div class="box-bd">
+          <div class="field">
+            <label><span>Operating Policy on Pareto Frontier</span></label>
+            <select id="d3PolicySelect" onchange="updateD3PolicyInspector()"></select>
+          </div>
+          <div class="res-card" style="margin-top:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="mono" style="font-size:17px; font-weight:600;" id="outPolCostStop">--</span>
+              <span id="outPolBadge" class="tier-tag">--</span>
+            </div>
+            <ul class="kv-list" style="border-top:1px solid #e7e7e2; padding-top:6px;">
+              <li><span class="k">Total Fleet Road Distance</span><span class="v" id="outPolKm">--</span></li>
+              <li><span class="k">Estimated Wave Cost</span><span class="v" id="outPolWavePkr">--</span></li>
+              <li><span class="k">Overall / Express On-Time</span><span class="v" id="outPolSla">--</span></li>
+              <li><span class="k">Workload Gini / Equity</span><span class="v" id="outPolGini">--</span></li>
+              <li><span class="k">Stops per Rider (Min&ndash;Max)</span><span class="v" id="outPolMinMax">--</span></li>
+              <li><span class="k">Max Single-Rider Distance</span><span class="v" id="outPolMaxKm">--</span></li>
+              <li><span class="k">Zuhr Prayer + Meal Break</span><span class="v" id="outPolBreak">--</span></li>
+              <li><span class="k">Day 2 High-Risk COD Gate</span><span class="v" id="outPolCod">--</span></li>
+            </ul>
+          </div>
+          <p class="note-text" style="margin-top:12px; font-size:12.5px; color:var(--muted);">
+            Integrates Day 2's calibrated COD refusal classifier directly into pre-dispatch gating: 16 orders with P(refusal) &ge; 0.14 are held for WhatsApp OTP / JazzCash link; 10 confirm and dispatch cleanly while 6 unconfirmed orders are held at the hub, saving 65.4 km of wasted deadhead mileage.
+          </p>
+        </div>
+      </div>
+
+      <div>
+        <div class="split-3" style="margin-bottom:16px;">
+          <div class="stat-tile">
+            <div class="sk">Workload Gini Reduction</div>
+            <div class="sv">0.580 &rarr; 0.276</div>
+            <div class="ss">Max rider stops cut from 21 to 10&ndash;11</div>
+          </div>
+          <div class="stat-tile">
+            <div class="sk">Mandatory Prayer &amp; Meal Break</div>
+            <div class="sv">25 min Window</div>
+            <div class="ss">FixedDurationIntervalVar in [13:05, 14:15]</div>
+          </div>
+          <div class="stat-tile" style="border-color: var(--ink); background:#ffffff;">
+            <div class="sk">Production Policy Saving</div>
+            <div class="sv">-49.3% Road Km</div>
+            <div class="ss">473.6 km vs 935.0 km &middot; 100.0% SLA</div>
+          </div>
+        </div>
+
+        <div class="box" style="margin-bottom:16px;">
+          <div class="box-hd">6-Policy Multi-Objective Pareto Sweep (Cost vs. On-Time % vs. Fairness)</div>
+          <div class="scroll-table"><table id="tblD3Pareto"></table></div>
+        </div>
+
+        <div class="box">
+          <div class="box-hd">3-Way Trade-Off Frontier: Wave Cost (PKR) vs. Equity (1 &minus; Gini) vs. SLA</div>
+          <div class="box-bd"><img class="fig" src="figures_d3/04_cost_ontime_fairness_tradeoff.png" alt="Cost On-Time Fairness Pareto" /></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- D3 VIEW 4: MILP FORMULATION & NP-HARDNESS -->
+  <div id="view-d3-milp" class="view">
+    <div class="split-3" style="margin-bottom:16px;">
+      <div class="stat-tile">
+        <div class="sk">18-Stop Single-Rider Search Space</div>
+        <div class="sv">6.40 &times; 10<sup>15</sup></div>
+        <div class="ss">18! permutations (before fleet partitioning)</div>
+      </div>
+      <div class="stat-tile">
+        <div class="sk">Directed OSRM Cost Matrix</div>
+        <div class="sv">c<sub>ij</sub> &ne; c<sub>ji</sub></div>
+        <div class="ss">Canal Bank U-turns, underpasses &amp; one-ways</div>
+      </div>
+      <div class="stat-tile" style="border-color: var(--ink); background:#ffffff;">
+        <div class="sk">Metaheuristic Solve Budget</div>
+        <div class="sv">0.24s &ndash; 2.50s</div>
+        <div class="ss">Tabu Search &amp; Guided Local Search (C++)</div>
+      </div>
+    </div>
+
+    <div class="split-2" style="margin-top:0;">
+      <div class="box">
+        <div class="box-hd">Mixed-Integer Linear Program (Rich MD-PDPTW-B)</div>
+        <div class="box-bd">
+          <pre class="code-block" style="line-height:1.55; white-space:pre-wrap;">Decision Variables:
+  x[i,j,k] in {0,1}   Rider k traverses OSRM road arc (i -> j)
+  y[i,k]   in {0,1}   Stop i assigned to rider k (or dropped z[i]=1)
+  T[i,k]   >= 0       Service start time (min) at node i on rider k
+  L[i,k]   in [0,Q_k] Cumulative parcel load (kg) departing node i (Q_k = 25 kg)
+  B[k]     in [e_B, l_B - d_B]   25-min Zuhr prayer/meal break start
+  W_max    >= 0       Maximum route workload across fleet (equity span)
+
+Objective (Lexicographic Weighted Cost):
+  min  SUM_{k,i,j} alpha_km * d[i,j] * x[i,j,k]
+     + alpha_span * W_max
+     + SUM_i M_drop[i] * z[i]
+     + SUM_{i,k} lambda_chg * 1[k != k_prev(i)] * y[i,k]
+
+Core Subject-To Constraints:
+  1. Partition / Disjunction:  SUM_k y[i,k] + z[i] = 1        for all i in C
+  2. Flow Conservation:        SUM_j x[i,j,k] = SUM_j x[j,i,k] = y[i,k]
+  3. Time &amp; Subtour (MTZ):     T[j,k] &ge; T[i,k] + s[i] + tau[i,j] + d_B*b[i,j,k] - M*(1 - x[i,j,k])
+  4. Hard Time Windows:        e[i] &le; T[i,k] &le; l[i]          (Express: l[i] = 13:00)
+  5. Bike Capacity (25 kg):    L[j,k] &ge; L[i,k] + q[j] - Q_max*(1 - x[i,j,k]),  0 &le; L[i,k] &le; 25
+  6. PDPTW Pairing &amp; Order:    y[p,k] = y[d,k],   T[p,k] + s[p] + tau[p,d] &le; T[d,k]
+  7. Workload Equity Bound:    W_max &ge; SUM_{i,j} tau[i,j] * x[i,j,k]   for all k in K</pre>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div class="box">
+          <div class="box-hd">VRP Variant Taxonomy Modeled in RaftarExpress</div>
+          <div class="scroll-table">
+            <table>
+              <thead>
+                <tr><th>Variant</th><th>Active Constraints</th><th>Lahore Operational Use Case</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="mono">CVRP</td><td>25 kg / 8-slot bike capacity</td><td>Heavy grocery &amp; multi-parcel dark-store waves</td></tr>
+                <tr><td class="mono">VRPTW</td><td>Hard [e_i, l_i] deadlines</td><td>Pre-1:00 PM Express promises &amp; rider shift cutoffs</td></tr>
+                <tr><td class="mono">PDPTW</td><td>Same-vehicle + precedence</td><td>Point-to-point courier &amp; restaurant-to-door legs</td></tr>
+                <tr><td class="mono">MDVRP</td><td>Multi-hub start/end depots</td><td>Joint dispatch across Gulberg, Johar Town, DHA &amp; Model Town</td></tr>
+                <tr><td class="mono">MD-PDPTW-B</td><td>Breaks + Span + Freeze + COD</td><td>Full production dispatch with Zuhr breaks &amp; COD gate</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="box-hd">Why VRP Is Strongly NP-Hard &amp; Requires Metaheuristics</div>
+          <div class="box-bd">
+            <p class="note-text" style="margin-bottom:8px;">
+              <strong>Polynomial Reduction (HC &le;<sub>p</sub> Metric TSP &le;<sub>p</sub> CVRP):</strong> Setting fleet size |K| = 1, bike capacity Q = &sum; q<sub>i</sub>, and windows [0, &infin;) reduces CVRP directly to the asymmetric Traveling Salesperson Problem on Lahore's directed OSRM graph, which encodes Hamiltonian Cycle (Karp, 1972). Moreover, feasibility alone with positive parcel weights reduces from Bin Packing, making VRP strongly NP-hard.
+            </p>
+            <p class="note-text">
+              <strong>Engineering Consequence:</strong> Exact branch-and-cut MIP solvers degrade exponentially above 20&ndash;25 stops, incompatible with a 5-minute rolling dispatch loop across 144+ active wave nodes. OR-Tools pairs fast constructive heuristics (Parallel Cheapest Insertion / Savings) with Guided Local Search (penalizing long OSRM arcs to escape local 2-Opt minima) and Tabu Search, achieving 52.6%&ndash;63.7% road-km reductions in &le; 2.5 seconds.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- ===================================================================== -->
@@ -342,7 +642,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <!-- ===================================================================== -->
 
   <!-- D2 VIEW 1: POINT ETA + QUANTILE ETA + LIVE TRACKER -->
-  <div id="view-d2-eta" class="view active">
+  <div id="view-d2-eta" class="view">
     <div class="workbench">
       <div class="box">
         <div class="box-hd">Order &amp; Telemetry Inputs (Live GBDT Tree Inference)</div>
@@ -770,12 +1070,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     };
 
     function setDayMode(mode) {
+      document.getElementById('btnModeD3').classList.toggle('active', mode === 'd3');
       document.getElementById('btnModeD2').classList.toggle('active', mode === 'd2');
       document.getElementById('btnModeD1').classList.toggle('active', mode === 'd1');
+      document.getElementById('nav-d3').style.display = mode === 'd3' ? 'flex' : 'none';
       document.getElementById('nav-d2').style.display = mode === 'd2' ? 'flex' : 'none';
       document.getElementById('nav-d1').style.display = mode === 'd1' ? 'flex' : 'none';
       const firstBtn = document.querySelector(`#nav-${mode} .nav-btn`);
-      const firstView = mode === 'd2' ? 'd2-eta' : 'd1-eda';
+      const firstView = mode === 'd3' ? 'd3-routes' : (mode === 'd2' ? 'd2-eta' : 'd1-eda');
       openView(firstView, firstBtn);
     }
 
@@ -802,6 +1104,122 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const th = '<thead><tr>' + cols.map(c => `<th class="${c.num ? 'num' : ''}">${c.label}</th>`).join('') + '</tr></thead>';
       const tb = '<tbody>' + rows.map(r => '<tr>' + cols.map(c => `<td class="${c.num ? 'num' : ''}">${r[c.key] ?? ''}</td>`).join('') + '</tr>').join('') + '</tbody>';
       el.innerHTML = th + tb;
+    }
+
+    // ---------------- DAY 3 OR-TOOLS VRP & PARETO FUNCTIONS ----------------
+    let activeD3Scen = 0;
+
+    function selectD3Scenario(idx) {
+      if (!DATA || !DATA.d3_vrp) return;
+      activeD3Scen = idx;
+      document.querySelectorAll('#d3ScenarioList .layer-item').forEach((el, i) => {
+        el.classList.toggle('selected', i === idx);
+        el.querySelector('input').checked = (i === idx);
+      });
+
+      if (idx === 0) {
+        const rows = DATA.d3_single_bench;
+        const base = rows.find(r => r.method === 'Rider_Chosen_Order') || rows[0];
+        const gls = rows.find(r => r.method === 'ORTools_GuidedLocalSearch') || rows[rows.length - 1];
+        document.getElementById('kpiD3BaseKm').textContent = base.total_road_km.toFixed(2) + ' km';
+        document.getElementById('kpiD3BaseSub').textContent = `${base.total_time_mins.toFixed(1)}m · On-Time ${base.on_time_pct}% (Express ${base.express_on_time_pct}%)`;
+        document.getElementById('kpiD3OptKm').textContent = gls.total_road_km.toFixed(2) + ' km';
+        document.getElementById('kpiD3OptSub').textContent = `${gls.total_time_mins.toFixed(1)}m · Load ${gls.max_bike_load_kg} / 25.0 kg`;
+        document.getElementById('kpiD3SavedPct').textContent = '-' + gls.km_saved_vs_baseline_pct.toFixed(2) + '% km';
+        document.getElementById('kpiD3SlaSub').textContent = `100.0% On-Time · 100.0% Pre-1PM Express (3/3)`;
+        document.getElementById('d3MapTitle').textContent = '18-Parcel Single-Rider VRPTW: Rider-Chosen (152.7 km) vs. OR-Tools GLS (72.3 km)';
+        document.getElementById('d3MapRaw').href = 'maps_d3/01_single_rider_18p_routes.html';
+        document.getElementById('d3RouteIframe').src = 'maps_d3/01_single_rider_18p_routes.html';
+        document.getElementById('d3BenchTableTitle').textContent = 'Scenario A: 18-Parcel Single-Rider VRPTW Benchmark';
+        document.getElementById('d3ScenarioFinding').textContent =
+          'Nearest-Neighbour (67.1 km) and 2-Opt (64.1 km) ignore deadlines and miss 1 of 3 pre-1:00 PM Express parcels (66.7% Express SLA). OR-Tools Guided Local Search & Tabu Search hit 100.0% Express & overall SLA in 72.34 km (-52.61% vs Rider-Chosen 152.67 km, exceeding the 15% target by 3.5x).';
+        fillD3BenchTable(rows);
+      } else {
+        const rows = DATA.d3_fleet_bench;
+        const base = rows.find(r => r.method === 'Rider_Chosen_Order') || rows[0];
+        const gls = rows.find(r => r.method === 'ORTools_GuidedLocalSearch') || rows[rows.length - 1];
+        document.getElementById('kpiD3BaseKm').textContent = base.total_road_km.toFixed(2) + ' km';
+        document.getElementById('kpiD3BaseSub').textContent = `16 riders · On-Time ${base.on_time_pct}% (Express ${base.express_on_time_pct}%)`;
+        document.getElementById('kpiD3OptKm').textContent = gls.total_road_km.toFixed(2) + ' km';
+        document.getElementById('kpiD3OptSub').textContent = `${gls.vehicles_used} bikes used · Max ${gls.max_bike_load_kg} / 25.0 kg`;
+        document.getElementById('kpiD3SavedPct').textContent = '-' + gls.km_saved_vs_baseline_pct.toFixed(2) + '% km';
+        document.getElementById('kpiD3SlaSub').textContent = `100.0% On-Time · 8/8 PDPTW Pairs Precedence-Valid`;
+        document.getElementById('d3MapTitle').textContent = '16-Rider 4-Hub MD-PDPTW Wave: Baseline (935.0 km) vs. OR-Tools GLS (346.5 km)';
+        document.getElementById('d3MapRaw').href = 'maps_d3/02_fleet_multi_hub_routes.html';
+        document.getElementById('d3RouteIframe').src = 'maps_d3/02_fleet_multi_hub_routes.html';
+        document.getElementById('d3BenchTableTitle').textContent = 'Scenario B: 16-Rider Multi-Hub MD-PDPTW Benchmark (144 Stops)';
+        document.getElementById('d3ScenarioFinding').textContent =
+          'Joint dispatch across Gulberg, Johar Town, DHA & Model Town (128 hub deliveries + 8 point-to-point pickup-delivery pairs = 144 stops). OR-Tools Guided Local Search cuts fleet distance from 935.02 km to 346.46 km (-62.95%, Tabu Search 339.83 km / -63.66%) with 100.0% SLA.';
+        fillD3BenchTable(rows);
+      }
+    }
+
+    function fillD3BenchTable(rows) {
+      fillTable('tblD3Benchmark', [
+        { key: 'method', label: 'Solver / Strategy' },
+        { key: 'stops_served', label: 'Stops', num: true },
+        { key: 'total_road_km', label: 'Road km', num: true },
+        { key: 'km_saved_vs_baseline_pct', label: 'Saved %', num: true },
+        { key: 'on_time_pct', label: 'On-Time %', num: true },
+        { key: 'express_on_time_pct', label: 'Express %', num: true },
+        { key: 'max_bike_load_kg', label: 'Max kg', num: true },
+        { key: 'solve_ms', label: 'Solve ms', num: true }
+      ], rows.map(r => ({
+        ...r,
+        total_road_km: Number(r.total_road_km).toFixed(2),
+        km_saved_vs_baseline_pct: Number(r.km_saved_vs_baseline_pct).toFixed(1) + '%',
+        on_time_pct: Number(r.on_time_pct).toFixed(1) + '%',
+        express_on_time_pct: Number(r.express_on_time_pct).toFixed(1) + '%',
+        max_bike_load_kg: Number(r.max_bike_load_kg).toFixed(1),
+        solve_ms: Number(r.solve_ms).toFixed(1)
+      })));
+    }
+
+    function updateD3Econ() {
+      if (!DATA || !DATA.d3_vrp) return;
+      const riders = parseInt(document.getElementById('d3FleetRiders').value, 10);
+      const waves = parseFloat(document.getElementById('d3WavesDay').value);
+      const costKm = parseInt(document.getElementById('d3CostKm').value, 10);
+
+      document.getElementById('lblD3Fleet').textContent = riders.toLocaleString() + ' riders';
+      document.getElementById('lblD3Waves').textContent = waves.toFixed(1) + ' waves';
+      document.getElementById('lblD3CostKm').textContent = costKm + ' PKR/km';
+
+      const waveSavedPerRider = (DATA.d3_vrp.fleet_wave_baseline_km - DATA.d3_vrp.fleet_wave_ortools_km) / 16.0;
+      const dailyKm = riders * waves * waveSavedPerRider;
+      const dailyPkr = dailyKm * costKm;
+      const annualM = (dailyPkr * 365.0) / 1e6;
+
+      document.getElementById('outD3WaveKm').textContent = waveSavedPerRider.toFixed(2) + ' km';
+      document.getElementById('outD3DailyKm').textContent = Math.round(dailyKm).toLocaleString() + ' km/d';
+      document.getElementById('outD3DailyPkr').textContent = 'PKR ' + Math.round(dailyPkr).toLocaleString() + '/d';
+      document.getElementById('outD3AnnualPkr').textContent = 'PKR ' + annualM.toFixed(1) + 'M/yr';
+    }
+
+    function updateD3PolicyInspector() {
+      if (!DATA || !DATA.d3_fairness) return;
+      const idx = parseInt(document.getElementById('d3PolicySelect').value, 10) || 0;
+      const p = DATA.d3_fairness.pareto_rows[idx];
+      if (!p) return;
+
+      document.getElementById('outPolCostStop').textContent = 'PKR ' + p.cost_per_stop_pkr.toFixed(1) + ' / stop';
+      const badge = document.getElementById('outPolBadge');
+      if (p.includes_cod_gate && p.includes_prayer_meal_break) {
+        badge.textContent = 'PRODUCTION'; badge.style.color = '#15803d';
+      } else if (p.workload_gini <= 0.38) {
+        badge.textContent = 'EQUITABLE'; badge.style.color = '#1d4ed8';
+      } else {
+        badge.textContent = 'UNBALANCED'; badge.style.color = '#b45309';
+      }
+
+      document.getElementById('outPolKm').textContent = `${p.total_road_km.toFixed(2)} km (${p.stops_served} stops)`;
+      document.getElementById('outPolWavePkr').textContent = 'PKR ' + Number(p.est_wave_cost_pkr).toLocaleString();
+      document.getElementById('outPolSla').textContent = `${p.on_time_pct.toFixed(1)}% / ${p.express_on_time_pct.toFixed(1)}%`;
+      document.getElementById('outPolGini').textContent = `Gini ${p.workload_gini.toFixed(4)} (${p.fairness_index_pct.toFixed(1)}% eq)`;
+      document.getElementById('outPolMinMax').textContent = `${p.min_rider_stops} – ${p.max_rider_stops} stops`;
+      document.getElementById('outPolMaxKm').textContent = p.max_rider_km.toFixed(2) + ' km';
+      document.getElementById('outPolBreak').textContent = p.includes_prayer_meal_break ? '25m Enforced [13:05–14:15]' : 'Disabled';
+      document.getElementById('outPolCod').textContent = p.includes_cod_gate ? 'Active (6 Unconfirmed Held)' : 'Disabled';
     }
 
     // ---------------- DAY 2 REAL GBDT TREE & CALIBRATOR INFERENCE ----------------
@@ -1225,6 +1643,54 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       GAZ = await gRes.json();
       EVAL = await eRes.json();
 
+      document.getElementById('topMetaStrip').innerHTML =
+        `Lahore &middot; ${DATA.sim.total_orders.toLocaleString()} orders &middot; 16/16 tests passing`;
+
+      // Populate Day 3 Views
+      selectD3Scenario(0);
+      updateD3Econ();
+
+      fillTable('tblD3Rolling', [
+        { key: 'minute', label: 'Min', num: true },
+        { key: 'pending_orders', label: 'Active Pool', num: true },
+        { key: 'newly_canceled', label: 'Canceled', num: true },
+        { key: 'completed_this_step', label: 'Delivered', num: true },
+        { key: 'failed_attempts_held_for_return', label: 'Failed Hold', num: true },
+        { key: 'planned_remaining_km', label: 'Rem. km', num: true },
+        { key: 'cumulative_churn_switches', label: 'Cum. Switches', num: true }
+      ], DATA.d3_rolling_log.map(r => ({
+        ...r,
+        minute: 't=' + r.minute + 'm',
+        planned_remaining_km: Number(r.planned_remaining_km).toFixed(2)
+      })));
+
+      const polSel = document.getElementById('d3PolicySelect');
+      polSel.innerHTML = DATA.d3_fairness.pareto_rows.map((r, i) =>
+        `<option value="${i}" ${i === DATA.d3_fairness.pareto_rows.length - 1 ? 'selected' : ''}>${r.policy}</option>`
+      ).join('');
+      updateD3PolicyInspector();
+
+      fillTable('tblD3Pareto', [
+        { key: 'policy', label: 'Dispatch Policy' },
+        { key: 'stops_served', label: 'Stops', num: true },
+        { key: 'total_road_km', label: 'Road km', num: true },
+        { key: 'cost_per_stop_pkr', label: 'PKR/Stop', num: true },
+        { key: 'on_time_pct', label: 'On-Time %', num: true },
+        { key: 'express_on_time_pct', label: 'Express %', num: true },
+        { key: 'workload_gini', label: 'Gini', num: true },
+        { key: 'fairness_index_pct', label: 'Equity %', num: true },
+        { key: 'span_range', label: 'Min–Max Stops', num: true }
+      ], DATA.d3_fairness.pareto_rows.map(r => ({
+        ...r,
+        total_road_km: Number(r.total_road_km).toFixed(2),
+        cost_per_stop_pkr: Number(r.cost_per_stop_pkr).toFixed(1),
+        on_time_pct: Number(r.on_time_pct).toFixed(1) + '%',
+        express_on_time_pct: Number(r.express_on_time_pct).toFixed(1) + '%',
+        workload_gini: Number(r.workload_gini).toFixed(4),
+        fairness_index_pct: Number(r.fairness_index_pct).toFixed(1) + '%',
+        span_range: `${r.min_rider_stops}–${r.max_rider_stops}`
+      })));
+
       // Populate Day 2 Tables
       fillTable('tblEtaModels', [
         { key: 'model', label: 'Estimator' },
@@ -1470,6 +1936,8 @@ def build_portal(out_dir: Path) -> None:
     (out_dir / "maps").mkdir(parents=True)
     (out_dir / "figures").mkdir(parents=True)
     (out_dir / "figures_d2").mkdir(parents=True)
+    (out_dir / "maps_d3").mkdir(parents=True)
+    (out_dir / "figures_d3").mkdir(parents=True)
     (out_dir / "data").mkdir(parents=True)
 
     for mp in MAPS_D1.glob("*.html"):
@@ -1478,6 +1946,10 @@ def build_portal(out_dir: Path) -> None:
         shutil.copy2(fp, out_dir / "figures" / fp.name)
     for fp2 in FIGS_D2.glob("*.png"):
         shutil.copy2(fp2, out_dir / "figures_d2" / fp2.name)
+    for mp3 in MAPS_D3.glob("*.html"):
+        shutil.copy2(mp3, out_dir / "maps_d3" / mp3.name)
+    for fp3 in FIGS_D3.glob("*.png"):
+        shutil.copy2(fp3, out_dir / "figures_d3" / fp3.name)
 
     sim = json.loads((PROCESSED / "day1_simulation_summary.json").read_text(encoding="utf-8"))
     net = json.loads((PROCESSED / "day1_road_network_summary.json").read_text(encoding="utf-8"))
@@ -1510,6 +1982,13 @@ def build_portal(out_dir: Path) -> None:
         "d2_quantile_calib": pd.read_csv(PROCESSED / "day2_eta_quantile_calibration.csv").to_dict(orient="records"),
         "d2_demand_wape": pd.read_csv(PROCESSED / "day2_demand_forecast_wape.csv").to_dict(orient="records"),
         "d2_cod_tiers": pd.read_csv(PROCESSED / "day2_cod_risk_tiers.csv").to_dict(orient="records"),
+        # Day 3 VRP, Rolling Horizon & Fairness Pareto
+        "d3_vrp": json.loads((PROCESSED / "day3_vrp_summary.json").read_text(encoding="utf-8")),
+        "d3_single_bench": pd.read_csv(PROCESSED / "day3_single_rider_18p_benchmark.csv").to_dict(orient="records"),
+        "d3_fleet_bench": pd.read_csv(PROCESSED / "day3_fleet_md_pdptw_benchmark.csv").to_dict(orient="records"),
+        "d3_rolling_metrics": json.loads((PROCESSED / "day3_rolling_batching_metrics.json").read_text(encoding="utf-8")),
+        "d3_rolling_log": pd.read_csv(PROCESSED / "day3_rolling_horizon_log.csv").to_dict(orient="records"),
+        "d3_fairness": json.loads((PROCESSED / "day3_fairness_summary.json").read_text(encoding="utf-8")),
     }
     (out_dir / "data" / "summary.json").write_text(json.dumps(summary_payload), encoding="utf-8")
 
@@ -1535,10 +2014,10 @@ pinned: false
 
 # RaftarExpress — Lahore AI Last-Mile Logistics Platform
 
-Unified Capstone workbench integrating Day 1 (Spatial Foundation, OSRM Routing, H3 Grid, Pakistani Address Geocoder, 60d PostGIS Log) and Day 2 (Point & Quantile ETA, 24h H3 Demand Forecasting, COD Refusal Risk + SHAP, and Prep-Time JIT Dispatch).
+Unified Capstone workbench integrating Day 1 (Spatial Foundation, OSRM Routing, H3 Grid, Pakistani Address Geocoder, 60d PostGIS Log), Day 2 (Point & Quantile ETA, 24h H3 Demand Forecasting, COD Refusal Risk + SHAP, and Prep-Time JIT Dispatch), and Day 3 (OR-Tools Rich MD-PDPTW Route Optimization, 5-Min Rolling-Horizon Stability, and Fairness/Prayer/COD-Gated Pareto Frontier).
 """
     (out_dir / "README.md").write_text(readme_card, encoding="utf-8")
-    print(f"[Live Portal] Built unified Day 1 + Day 2 workbench at {out_dir}")
+    print(f"[Live Portal] Built unified Day 1 + Day 2 + Day 3 workbench at {out_dir}")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,7 @@
+policy,stops_served,total_road_km,total_time_mins,est_wave_cost_pkr,cost_per_stop_pkr,on_time_pct,express_on_time_pct,workload_gini,fairness_index_pct,min_rider_stops,max_rider_stops,max_rider_km,includes_prayer_meal_break,includes_cod_gate
+1. Pure Min-Km (No Fairness / Soft SLA),144,337.54,1048.7,14170,98.4,99.31,100.0,0.5724,42.76,0,21,107.82,False,False
+2. Express Priority Enforced,144,346.46,1061.6,14478,100.5,100.0,100.0,0.5804,41.96,0,20,82.62,False,False
+3. Balanced Cost + Fairness Span,144,422.56,1190.7,17190,119.4,100.0,100.0,0.3677,63.23,0,12,61.58,False,False
+4. Strict Equal Workload Cap,144,444.5,1208.2,17883,124.2,100.0,100.0,0.3536,64.64,4,10,65.37,False,False
+5. Fair + Prayer & Meal Breaks (25m),144,539.0,1754.8,22989,159.6,100.0,100.0,0.2763,72.37,4,11,60.37,True,False
+6. Full Production (Fair + Breaks + COD Gate),138,473.64,1612.6,20519,148.7,100.0,100.0,0.3777,62.23,0,11,66.09,True,True

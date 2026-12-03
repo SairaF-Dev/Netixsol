@@ -1,0 +1,10 @@
+scenario,method,vehicles_used,stops_served,total_road_km,km_saved_vs_baseline_pct,total_time_mins,on_time_pct,express_on_time_pct,max_bike_load_kg,workload_gini,solve_ms
+single_rider_18p,Rider_Chosen_Order,1,18,152.67,0.0,294.08,61.11,33.33,22.79,0.0,0.1
+single_rider_18p,Nearest_Neighbour,1,18,67.07,56.07,167.97,94.44,66.67,22.79,0.0,0.3
+single_rider_18p,Two_Opt_Local_Search,1,18,64.109,58.01,163.87,94.44,66.67,22.79,0.0,2.3
+single_rider_18p,ORTools_CheapestArc_Greedy,1,17,59.516,61.02,150.71,100.0,100.0,21.76,0.0,15.1
+single_rider_18p,ORTools_Savings_Greedy,1,18,72.505,52.51,174.93,100.0,100.0,22.79,0.0,6.9
+single_rider_18p,ORTools_ParallelInsert_Greedy,1,18,73.575,51.81,177.71,100.0,100.0,22.79,0.0,6.7
+single_rider_18p,ORTools_SimulatedAnnealing,1,17,59.516,61.02,150.71,100.0,100.0,21.76,0.0,1501.2
+single_rider_18p,ORTools_TabuSearch,1,18,72.343,52.61,175.05,100.0,100.0,22.79,0.0,239.6
+single_rider_18p,ORTools_GuidedLocalSearch,1,18,72.343,52.61,175.05,100.0,100.0,22.79,0.0,1500.9

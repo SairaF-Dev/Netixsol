@@ -1,6 +1,6 @@
 # RaftarExpress — AI Last-Mile Logistics Platform (Week 15 Capstone)
 
-**Unified Live Platform (Day 1 + Day 2 Workbench):** https://sairafatima193-raftar-ai-logistics-platform.static.hf.space  
+**Unified Live Platform (Day 1 + Day 2 + Day 3 Workbench):** https://sairafatima193-raftar-ai-logistics-platform.static.hf.space  
 **Hugging Face Space Repository:** https://huggingface.co/spaces/sairafatima193/raftar-ai-logistics-platform  
 **Day 1 Standalone Archive Link:** https://sairafatima193-raftar-ai-logistics-day1.static.hf.space
 
@@ -16,6 +16,23 @@ Production-grade monorepo for **RaftarExpress** (Lahore, ~25,000 orders/day, 800
 | :-: | :--- | :--- | :--- | :-: |
 | **Day 1** | Geospatial Foundation, H3 Indexing, AI Address Intelligence & 60-Day PostGIS Simulation | `pipelines/run_day1.py` | [`notebooks/day1_geospatial_eda.ipynb`](notebooks/day1_geospatial_eda.ipynb) · [`docs/day1_submission_summary.md`](docs/day1_submission_summary.md) · [`docs/day1_simulation_assumptions.md`](docs/day1_simulation_assumptions.md) | Completed |
 | **Day 2** | ETA Prediction, Quantile ETA, 24h H3 Demand Forecasting, COD Risk & Prep-Time JIT | `pipelines/run_day2.py` | [`notebooks/day2_ml_predictions.ipynb`](notebooks/day2_ml_predictions.ipynb) · [`docs/day2_evaluation_report.md`](docs/day2_evaluation_report.md) | Completed |
+| **Day 3** | Operations Research VRP (`MD-PDPTW`), 5-Min Rolling-Horizon Dispatch, Fairness, Prayer Breaks & COD Gate | `pipelines/run_day3.py` | [`notebooks/day3_vrp_optimization.ipynb`](notebooks/day3_vrp_optimization.ipynb) · [`docs/day3_vrp_formulation.md`](docs/day3_vrp_formulation.md) · [`docs/day3_evaluation_report.md`](docs/day3_evaluation_report.md) | Completed |
+
+
+---
+
+## Day 3 Key Results Snapshot
+
+- **Task 1 — Mathematical MILP Formulation & Complexity ([`docs/day3_vrp_formulation.md`](docs/day3_vrp_formulation.md))**:
+  - Formal Mixed-Integer Linear Programming (`MILP`) specification for `CVRP`, `VRPTW`, `PDPTW`, and Multi-Depot `MD-PDPTW-B` over Lahore's asymmetric OSRM travel matrices (`c_ij != c_ji`), plus polynomial `NP-hardness` proof ($18! \approx 6.40 \times 10^{15}$ single-rider permutations).
+- **Tasks 2 & 3 — Baselines vs. Google OR-Tools VRP (`>= 15%` Hard Target Exceeded by `3.5x–4.2x`)**:
+  - **Scenario A (`18` Parcels, Single Rider, `3` Pre-1:00 PM Express, `25 kg` Limit)**: `Rider_Chosen_Order` requires `152.67 km` (`61.1%` On-Time, `33.3%` Express). `Nearest_Neighbour` (`67.07 km`) and `2-Opt` (`64.11 km`) violate pre-1:00 PM Express promises (`66.7%` Express SLA). `ORTools_GuidedLocalSearch` & `ORTools_TabuSearch` achieve **`72.34 km` (`-52.61%` km vs baseline)** with **`100.0%` overall & `100.0%` Express On-Time SLA** (`22.79 kg <= 25 kg`).
+  - **Scenario B (`16` Riders, `4` Hubs, `128` Deliveries + `8` `PDPTW` Pairs = `144` Stops)**: `ORTools_GuidedLocalSearch` slashes fleet distance from `935.02 km` to **`346.46 km` (`-62.95%`)** (`ORTools_TabuSearch`: **`339.83 km` / `-63.66%`**) with **`100.0%` On-Time SLA** and `8/8` valid pickup-before-delivery precedence, projecting **`~102,180 km/day` (`~PKR 2.86M/day`)** citywide savings across `800` riders.
+- **Task 4 — Directional Batching & 5-Minute Rolling-Horizon Stability**:
+  - Polar angular corridor clustering cuts batch road distance by **`30.63%`** (`513.41 km` → **`356.15 km`**).
+  - Across `12` rolling 5-minute epochs (`64` dynamic orders, `5` mid-route cancellations, `3` failed doorstep holds retained in bike capacity), our two-tier freeze lock (`VehicleVar` next-stop lock + `+1,800 m` switching inertia) cuts rider reassignment churn by **`95.0%`** (`56.04%` / `167` switches → **`2.83%` / `8` switches**).
+- **Task 5 — Workload Fairness (`Gini`), Prayer/Meal Breaks & Day 2 COD Gate**:
+  - Linearized workload span & route caps cut fleet stop `Gini` from `0.5804` (`0–20` stops/rider) to **`0.2763`** (`4–11` stops/rider) while enforcing mandatory **25-minute Zuhr prayer + lunch breaks** (`FixedDurationIntervalVar` inside `[13:05, 14:15]`) and holding `6` unconfirmed High/Critical COD orders pre-dispatch via Day 2's calibrated classifier (`473.64 km`, `-49.3%` vs baseline, `100.0%` SLA).
 
 
 ---
@@ -60,28 +77,42 @@ raftar-ai-logistics-platform/
 ├── pyproject.toml                      # Editable `raftar` package (Python 3.12 via uv)
 ├── .env.example                        # Environment template (GEMINI_API_KEY, DB, OSRM)
 ├── sql/
-│   └── 01_day1_foundation.sql          # PostGIS schema, GEOGRAPHY columns & GIST indexes
+│   ├── 01_day1_foundation.sql          # PostGIS schema, GEOGRAPHY columns & GIST indexes
+│   └── 03_day3_dispatch_routes.sql     # Dispatch benchmarks & route-stop PostGIS tables
 ├── scripts/
-│   └── prepare_osrm.py                 # Downloads Pakistan OSM, clips Lahore & compiles OSRM MLD
+│   ├── prepare_osrm.py                 # Downloads Pakistan OSM, clips Lahore & compiles OSRM MLD
+│   └── build_live_portal.py            # Builds unified Day 1-3 static HF Space workbench
 ├── src/raftar/                         # Core platform package shared across Days 1-5
 │   ├── config.py & db.py               # Central settings & PostGIS/SQLAlchemy connectors
 │   ├── routing/                        # OSMnx Lahore graph & OSRM route/matrix client
 │   ├── spatial/                        # Uber H3 Res 7/8/9 indexing & hex GeoJSON builders
 │   ├── address/                        # Normalizer, Gemini parser, Hybrid Geocoder & Evaluator
 │   ├── simulation/                     # 15 hubs, 800 riders & 60-day 1.5M order generator
-│   └── eda/                            # PostGIS SQL analytics & interactive Folium maps
+│   ├── eda/                            # PostGIS SQL analytics & interactive Folium maps
+│   ├── ml/                             # Day 2 Point/Quantile ETA, H3 Demand, COD Risk & Prep JIT
+│   └── dispatch/                       # Day 3 Baselines, OR-Tools VRP, Rolling Horizon & Fairness
 ├── pipelines/
-│   └── run_day1.py                     # Day 1 CLI runner (--step all|routing|simulate|h3|address|eda)
+│   ├── run_day1.py                     # Day 1 CLI runner
+│   ├── run_day2.py                     # Day 2 CLI runner
+│   └── run_day3.py                     # Day 3 CLI runner (--step all|vrp|rolling|fairness)
 ├── notebooks/
-│   └── day1_geospatial_eda.ipynb       # Executed Day 1 Geospatial EDA notebook
-├── reports/day1/
-│   ├── figures/                        # Publication PNG charts (circuity, H3, address eval, EDA)
-│   └── maps/                           # 8 interactive HTML maps (00_circuity .. 07_peak_supply)
+│   ├── day1_geospatial_eda.ipynb       # Executed Day 1 Geospatial EDA notebook
+│   ├── day2_ml_predictions.ipynb       # Executed Day 2 Predictive ML notebook
+│   └── day3_vrp_optimization.ipynb     # Executed Day 3 OR-Tools VRP & Pareto notebook
+├── reports/
+│   ├── day1/ (figures/, maps/)         # Day 1 PNG charts & 8 interactive HTML maps
+│   ├── day2/ (figures/)                # Day 2 ETA, Demand, COD SHAP & Prep JIT charts
+│   └── day3/ (figures/, maps/)         # Day 3 VRP route maps, rolling churn & Pareto charts
 ├── docs/
 │   ├── day1_simulation_assumptions.md  # Mathematical & behavioral simulation documentation
-│   └── day1_submission_summary.md      # Day 1 executive summary & grading checklist
+│   ├── day1_submission_summary.md      # Day 1 executive summary & grading checklist
+│   ├── day2_evaluation_report.md       # Day 2 ML evaluation & calibration report
+│   ├── day3_vrp_formulation.md         # Day 3 MILP VRP formulation & NP-hardness proof
+│   └── day3_evaluation_report.md       # Day 3 OR-Tools benchmark & Pareto trade-off report
 └── tests/
-    └── test_day1_foundation.py         # Automated pytest suite
+    ├── test_day1_foundation.py         # Day 1 automated pytest suite
+    ├── test_day2_models.py             # Day 2 automated pytest suite (+ live GBDT parity)
+    └── test_day3_vrp.py                # Day 3 automated pytest suite (VRP, churn & breaks)
 ```
 
 ---
@@ -110,6 +141,9 @@ docker compose up -d postgis osrm
 # Day 2: Prep-Time JIT, Point & Quantile ETA, 24h H3 Demand & COD Risk + SHAP
 .\.venv\Scripts\python.exe pipelines\run_day2.py --step all
 
-# Run full automated verification suite (Day 1 + Day 2: 11 tests)
+# Day 3: OR-Tools VRP, 5-Min Rolling Horizon, Fairness, Breaks & COD Pareto
+.\.venv\Scripts\python.exe pipelines\run_day3.py --step all
+
+# Run full automated verification suite (Day 1 + Day 2 + Day 3: 16 tests)
 .\.venv\Scripts\pytest.exe tests\ -v
 ```

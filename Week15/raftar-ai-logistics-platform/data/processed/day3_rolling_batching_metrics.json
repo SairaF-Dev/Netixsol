@@ -1,0 +1,18 @@
+{
+  "directional_batching": {
+    "fifo_unbatched_total_km": 513.41,
+    "directional_batched_total_km": 356.15,
+    "batching_km_saved_pct": 30.63,
+    "fifo_mean_angular_spread_deg": 61.1,
+    "directional_mean_angular_spread_deg": 61.5
+  },
+  "rolling_horizon_interval_mins": 5,
+  "total_dynamic_orders": 64,
+  "mid_route_cancellations_handled": 5,
+  "doorstep_failures_retained_on_bike": 3,
+  "unconstrained_reopt_rider_switches": 167,
+  "unconstrained_churn_pct": 56.04,
+  "stability_locked_rider_switches": 8,
+  "stability_locked_churn_pct": 2.83,
+  "churn_reduction_pct": 95.0
+}

@@ -1,0 +1,10 @@
+scenario,method,vehicles_used,stops_served,total_road_km,km_saved_vs_baseline_pct,total_time_mins,on_time_pct,express_on_time_pct,max_bike_load_kg,workload_gini,solve_ms
+fleet_wave_md_pdptw,Rider_Chosen_Order,16,144,935.016,0.0,1967.45,91.67,81.82,23.05,0.3805,0.9
+fleet_wave_md_pdptw,Nearest_Neighbour,16,144,620.267,33.66,1508.94,100.0,100.0,21.22,0.3164,1.5
+fleet_wave_md_pdptw,Two_Opt_Local_Search,16,144,572.815,38.74,1453.95,100.0,100.0,21.22,0.3181,15.1
+fleet_wave_md_pdptw,ORTools_CheapestArc_Greedy,11,144,342.17,63.4,1061.04,100.0,100.0,24.96,0.5565,2426.4
+fleet_wave_md_pdptw,ORTools_Savings_Greedy,10,144,356.972,61.82,1066.71,100.0,100.0,24.86,0.6002,1681.8
+fleet_wave_md_pdptw,ORTools_ParallelInsert_Greedy,10,144,349.921,62.58,1068.47,100.0,100.0,24.97,0.5803,2191.4
+fleet_wave_md_pdptw,ORTools_SimulatedAnnealing,11,144,342.633,63.36,1062.3,100.0,100.0,24.96,0.5525,2503.3
+fleet_wave_md_pdptw,ORTools_TabuSearch,11,144,339.827,63.66,1057.23,100.0,100.0,24.96,0.5602,2502.5
+fleet_wave_md_pdptw,ORTools_GuidedLocalSearch,10,144,346.46,62.95,1061.6,100.0,100.0,24.97,0.5804,2502.5

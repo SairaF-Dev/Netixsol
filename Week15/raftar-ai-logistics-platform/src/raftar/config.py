@@ -27,6 +27,9 @@ class Settings:
     reports_day2_dir: Path = PROJECT_ROOT / "reports" / "day2"
     figures_day2_dir: Path = PROJECT_ROOT / "reports" / "day2" / "figures"
     models_day2_dir: Path = PROJECT_ROOT / "models" / "day2"
+    reports_day3_dir: Path = PROJECT_ROOT / "reports" / "day3"
+    maps_day3_dir: Path = PROJECT_ROOT / "reports" / "day3" / "maps"
+    figures_day3_dir: Path = PROJECT_ROOT / "reports" / "day3" / "figures"
     sql_dir: Path = PROJECT_ROOT / "sql"
 
     # Greater Lahore Bounding Box (West, South, East, North)
@@ -77,6 +80,8 @@ class Settings:
             self.figures_day1_dir,
             self.figures_day2_dir,
             self.models_day2_dir,
+            self.maps_day3_dir,
+            self.figures_day3_dir,
         ):
             directory.mkdir(parents=True, exist_ok=True)
 
