@@ -90,10 +90,16 @@ async function refresh() {
           <div class="s">${cod && o.cod_tier && o.cod_tier !== 'LOW' ? 'Customer may refuse: call before arriving' : '&nbsp;'}</div></div>
         <div class="tile"><div class="k">Customer expects</div><div class="v" style="font-size:16px">${esc(o.live_banner || o.eta_banner)}</div><div class="s">from now</div></div>
       </div>
-      <div class="s muted" style="margin-top:8px">Road distance hub to customer ${fmt(o.road_km, 1)} km${o.address_confidence < 0.5 ? '. Address is unclear: check the pin and landmark.' : '.'}</div>`;
+      <div class="s muted" style="margin-top:8px">Road distance hub to customer ${fmt(o.road_km, 1)} km${o.address_confidence < 0.5 ? '. Address is unclear: check the pin and landmark.' : '.'}</div>
+      ${r.order2 && r.order2.order_id ? `<div style="margin-top:10px; font-size:13px;">Then: order <b class="mono">#${r.order2.order_id}</b>, same direction, ${fmt(Number(r.order2.kpi_leg_km), 1)} km further${r.order2.payment_method === 'COD' ? ` · collect PKR ${fmt(r.order2.order_value_pkr)}` : ''}</div>` : ''}`;
     const path = o.path || [];
     if (path.length) L.polyline(path, { color: '#9a520a', weight: 4, opacity: o.status === 'PICKED_UP' ? 0.9 : 0.4 }).addTo(layer);
     L.circleMarker(drop, { radius: 7, color: '#fff', weight: 2, fillColor: '#1c1a16', fillOpacity: 1 }).addTo(layer).bindTooltip('Customer');
+    if (r.order2 && r.order2.drop_lat) {
+      const d2 = [Number(r.order2.drop_lat), Number(r.order2.drop_lon)];
+      L.polyline([drop, d2], { color: '#9a520a', weight: 3, dashArray: '6 6', opacity: 0.8 }).addTo(layer);
+      L.circleMarker(d2, { radius: 7, color: '#fff', weight: 2, fillColor: '#6b6356', fillOpacity: 1 }).addTo(layer).bindTooltip('Second customer');
+    }
     if (path.length) L.marker(path[0], { icon: hubIcon() }).addTo(layer).bindTooltip('Hub');
     if (fitted !== o.order_id) { map.fitBounds(L.latLngBounds([me, drop, ...(path.length ? [path[0]] : [])]).pad(0.25)); fitted = o.order_id; }
   } else {

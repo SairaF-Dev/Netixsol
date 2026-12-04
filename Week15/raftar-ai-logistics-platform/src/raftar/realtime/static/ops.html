@@ -55,7 +55,7 @@ getJSON('/api/hubs').then(h => {
 
 function renderTiles(k) {
   const t = [
-    ['Orders', fmt(k.orders), `${fmt(k.pending)} waiting · ${fmt(k.active)} on the road`],
+    ['Orders', fmt(k.orders), `${fmt(k.pending)} waiting · ${fmt(k.active)} on the road · ${fmt(k.paired || 0)} paired`],
     ['Delivered', fmt(k.delivered), k.on_time_pct === null ? 'on-time % after first deliveries' : `${fmt(k.on_time_pct, 1)}% within the quoted range`],
     ['Order to rider', k.dispatch_ms_p95 === null ? '–' : `${fmt(k.dispatch_ms_p95 / 1000, 1)} s`, 'p95, order placed to rider assigned'],
     ['ETA error', k.eta_mae_mins === null ? '–' : `${fmt(k.eta_mae_mins, 1)} min`, 'average gap, quoted vs actual'],
@@ -90,6 +90,7 @@ function renderRiders(list) {
 const KIND = {
   order_created: e => `New order #${e.order_id} at ${hubName(e.hub_id)}${e.cod_tier && e.cod_tier !== '"LOW"' && e.cod_tier !== 'LOW' ? ` · COD risk ${unq(e.cod_tier)}` : ''}`,
   assigned: e => `#${e.order_id} → ${e.rider_id} in ${(Number(e.dispatch_ms) / 1000).toFixed(1)} s, ETA ${unq(e.eta)}`,
+  paired: e => `#${e.order_id} added to ${e.rider_id}'s trip with #${e.first_order_id} (drops ${e.hop_km} km apart), ETA ${unq(e.eta)}`,
   picked_up: e => `#${e.order_id} picked up by ${e.rider_id}`,
   delivered: e => `#${e.order_id} delivered in ${e.actual_mins} min${e.on_time === 'true' ? '' : ' (late)'}`,
   reposition: e => e.action === 'move' ? `Moving ${JSON.parse(e.riders).length} riders ${hubName(unq(e.src))} → ${hubName(unq(e.dst))}`

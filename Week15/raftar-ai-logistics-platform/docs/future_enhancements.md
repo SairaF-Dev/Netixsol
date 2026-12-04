@@ -4,7 +4,7 @@ In order of value for the money and effort, based on what the impact evaluation 
 
 ## Next (before or during the A/B test)
 
-1. **Order pairing in the live dispatcher.** The impact evaluation's main saving comes from giving a rider still at the hub a second order going the same way (drops within 1 km, at most 2 extra minutes for the first customer). The live dispatcher still sends one order per rider. Add it as a second pass after the Hungarian match: for each new order, look for an assigned rider at the same hub who has not left and whose drop is close; push a second job and a two-stop path.
+1. **Smarter pairing.** Pairing is live with a fixed rule (drops within 1 km, at most 2 extra minutes, first customer delivered first). Next: allow three stops in quiet hours, let the nearer customer go first when that is faster for both, and tune the rule per hub from the A/B test.
 2. **Real data back into the models.** Every model was trained on simulated orders. Re-train ETA, prep time and COD risk on the first 4–6 weeks of real orders, re-tune the conformal ETA correction, and compare against the current versions before switching.
 3. **Login and roles.** The demo has no authentication. Riders, ops staff and customers need separate access: riders only to their own socket, customers only to their own order (a signed link), ops to everything.
 4. **Address confirmation before dispatch.** When the geocoder's confidence is low, ask the customer to confirm the pin (WhatsApp location or a map tap) before a rider is sent.

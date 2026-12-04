@@ -126,3 +126,57 @@ def test_order_dispatch_pickup_and_delivery_end_to_end():
         assert final["status"] == "DELIVERED" and float(final["actual_mins"]) > 0
         k = client.get("/api/kpis").json()
         assert k["delivered"] == 1 and k["dispatch_ms_p50"] is not None
+
+
+@pytest.mark.skipif(not _redis_up(), reason="needs Redis (docker compose up -d redis)")
+def test_paired_trip_two_orders_one_rider():
+    """A second order going the same way joins a trip that has not left the hub; both are delivered in turn."""
+    import time as _t
+
+    from fastapi.testclient import TestClient
+
+    from raftar.realtime.api import app
+    from raftar.realtime.dispatcher import Dispatcher
+
+    with TestClient(app) as client:
+        client.post("/api/sim/start", json={"start_sim": "2026-04-14T13:00:00", "speed": 120, "reset": True})
+        hub = client.get("/api/hubs").json()["HUB_GUL"]
+        body = {"hub_id": "HUB_GUL", "order_value_pkr": 900, "payment_method": "PREPAID", "address_confidence": 0.9}
+        with client.websocket_connect("/ws/rider/RDR_0001") as ws:
+            ws.send_text(json.dumps({"lat": hub["lat"] + 0.002, "lon": hub["lon"], "seq": 1}))
+            assert json.loads(ws.receive_text())["type"] == "ack"
+
+            a = client.post("/api/orders", json={**body, "drop_lat": 31.52, "drop_lon": 74.36}).json()["order_id"]
+            assert asyncio.run(Dispatcher().cycle()) == 1
+            assert json.loads(ws.receive_text())["type"] == "job"
+
+            # About 250 m from the first drop, same kitchen: joins the trip instead of waiting for a free rider.
+            b = client.post("/api/orders", json={**body, "drop_lat": 31.522, "drop_lon": 74.361}).json()["order_id"]
+            assert asyncio.run(Dispatcher().cycle()) == 1
+            job2 = json.loads(ws.receive_text())
+            assert job2["type"] == "job2" and job2["order_id"] == b
+            ob = client.get(f"/api/orders/{b}").json()
+            assert ob["status"] == "ASSIGNED" and ob["rider_id"] == "RDR_0001" and ob["paired_with"] == a
+            assert client.get("/api/riders/RDR_0001").json()["order_id2"] == b
+
+            # At 120x a 2-minute pairing window is 1 real second; wait until both kitchens are done.
+            ready = max(float(client.get(f"/api/orders/{x}").json().get(k) or 0) for x in (a, b) for k in ("ready_ts", "leave_ts"))
+            _t.sleep(max(0.0, ready - _t.time()) + 0.3)
+            ws.send_text(json.dumps({"lat": hub["lat"], "lon": hub["lon"], "seq": 2}))
+            msgs = [json.loads(ws.receive_text()) for _ in range(2)]
+            pickup = next(m for m in msgs if m["type"] == "pickup")
+            assert len(pickup["stops"]) == 2
+            assert all(client.get(f"/api/orders/{x}").json()["status"] == "PICKED_UP" for x in (a, b))
+
+            ws.send_text(json.dumps({"lat": 31.52, "lon": 74.36, "seq": 3}))
+            msgs = [json.loads(ws.receive_text()) for _ in range(2)]
+            assert next(m for m in msgs if m["type"] == "delivered")["next"] == b
+            r = client.get("/api/riders/RDR_0001").json()
+            assert r["status"] == "TO_CUSTOMER" and r["order_id"] == b
+
+            ws.send_text(json.dumps({"lat": 31.522, "lon": 74.361, "seq": 4}))
+            msgs = [json.loads(ws.receive_text()) for _ in range(2)]
+            assert next(m for m in msgs if m["type"] == "delivered")["next"] is None
+            assert client.get("/api/riders/RDR_0001").json()["status"] == "IDLE"
+        k = client.get("/api/kpis").json()
+        assert k["delivered"] == 2 and k["paired"] == 1

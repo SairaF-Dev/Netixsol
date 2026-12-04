@@ -19,6 +19,8 @@ POST /api/orders ──► PENDING ──(dispatcher, ≤ 2 s)──► ASSIGNED
         └─ COD risk CRITICAL ──► HELD_COD ──(customer or ops confirms)──► PENDING
 ```
 
+**Pairing.** Before matching free riders, the dispatcher tries to add each waiting order to a trip that has not left its hub: the rider has one order, the two drops are at most `PAIR_KM` (default 1.0 km) apart, and waiting for the second kitchen delays the first customer by at most `PAIR_DELAY_MIN` (default 2 simulated minutes). The first customer keeps their place and is delivered first. Set `PAIR_KM=0` to turn pairing off.
+
 ## REST endpoints
 
 | Method | Path | What it does |
@@ -35,7 +37,7 @@ POST /api/orders ──► PENDING ──(dispatcher, ≤ 2 s)──► ASSIGNED
 | GET | `/api/riders-online` | All riders: id, position, status |
 | GET | `/api/riders/{id}` | One rider and the current job |
 | GET | `/api/hubs` | The 15 hubs |
-| GET | `/api/events?count=40` | Latest events: order created, assigned, picked up, delivered, repositioning, COD confirmed |
+| GET | `/api/events?count=40` | Latest events: order created, assigned, paired, picked up, delivered, repositioning, COD confirmed |
 | GET | `/api/kpis` | Live totals for dashboards: orders, on time, dispatch latency p50/p95/p99, ETA error, km per order, COD flagged, riders moved |
 
 ### Create an order
@@ -94,8 +96,9 @@ Messages from the server:
 | :--- | :--- |
 | `ack` | Ping received (`seq` echoed) |
 | `job` | New order: `order_id`, `hub` [lat, lon], `drop` [lat, lon] |
-| `pickup` | Picked up (geofence): `order_id`, `path` to the customer |
-| `delivered` | Delivered (geofence) |
+| `job2` | Second order added to the trip: `order_id`, `drop` [lat, lon] |
+| `pickup` | Picked up (geofence): `order_id`, `path` to the first customer, `stops` (one drop, or two on a paired trip) |
+| `delivered` | Delivered (geofence); `next` is the second order's id on a paired trip, else null |
 | `reposition` | Move to another hub: `to_hub`, `target` [lat, lon] |
 | `idle` | Back to free at `hub_id` |
 
@@ -130,6 +133,7 @@ API (`:8015/metrics`) and dispatcher (`:9101/metrics`):
 | `raftar_dispatch_latency_seconds` | Order created to rider assigned |
 | `raftar_dispatch_cycle_seconds` | One dispatch cycle |
 | `raftar_assigned_total` | Orders assigned |
+| `raftar_paired_total` | Orders added to a trip that had not left the hub |
 | `raftar_reposition_moves_total` | Riders moved by the RL policy |
 
 Grafana (`:3001`) opens on the "RaftarExpress live" dashboard built from these.

@@ -368,7 +368,7 @@ pres.addSection({ title: "Next" });
   const s = slideOf("Next", "What is still missing");
   const cols3 = [
     ["Data", C.accent3, ["All models learned a simulated Lahore; retrain on the first 4–6 weeks of real orders", "The COD stop rate is a guess (30–70%); the A/B test measures it"]],
-    ["Product", C.accent1, ["Pairing is measured in the simulator; the live dispatcher still sends one order per rider", "No login yet for riders, customers and ops", "Confirm the pin when the address match is weak"]],
+    ["Product", C.accent1, ["Pairing is live with one fixed rule; tune it per hub and allow three stops", "No login yet for riders, customers and ops", "Confirm the pin when the address match is weak"]],
     ["Scale", C.accent2, ["Move the event stream to Kafka at about 10× the fleet", "Redis failover and rebuilding state from events", "Alerts on dispatch time and missing pings"]],
   ];
   cols3.forEach(([h, col, items], i) => {
@@ -379,8 +379,8 @@ pres.addSection({ title: "Next" });
     text(s, items.map((t, k) => ({ text: t, options: { bullet: true, breakLine: k < items.length - 1 } })), { x: x + 0.3, y: 2.8, w: 3.35, h: 2.4, fontSize: 15, paraSpaceAfter: 10 });
   });
   card(s, 0.6, 5.6, 12.1, 1.0, C.text1);
-  text(s, [{ text: "First after launch: ", options: { bold: true, color: C.accent1 } }, { text: "retrain on real orders, put pairing in the live dispatcher, then run the 21-day A/B test." }], { x: 0.9, y: 5.7, w: 11.5, h: 0.8, fontSize: 16, color: C.background1, valign: "middle" });
-  s.addNotes("The biggest caveat: everything was trained and tested on simulated data. The first job after launch is to retrain on real orders and run the A/B test. Pairing in the live dispatcher is the first engineering item, because that is where the measured saving comes from.");
+  text(s, [{ text: "First after launch: ", options: { bold: true, color: C.accent1 } }, { text: "retrain on real orders, then run the 21-day A/B test with two pairing settings." }], { x: 0.9, y: 5.7, w: 11.5, h: 0.8, fontSize: 16, color: C.background1, valign: "middle" });
+  s.addNotes("The biggest caveat: everything was trained and tested on simulated data. The first job after launch is to retrain on real orders and run the A/B test. Pairing already runs live with one fixed rule; the A/B test should try two settings.");
 }
 
 // ================================================================ 15. Close

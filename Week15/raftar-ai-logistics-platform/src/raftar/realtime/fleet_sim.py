@@ -100,10 +100,12 @@ async def run_rider(uri: str, r: SimRider, st: Stats, ping_s: float, stop: async
                         r.drop = m["drop"]
                         r.set_path([m["hub"]], "to_hub")
                     elif t == "pickup":
-                        # OSRM snaps the route end to the road; finish at the customer's exact pin.
-                        r.set_path(list(m.get("path") or []) + [r.drop], "to_customer")
+                        # OSRM snaps the route end to the road; finish at each customer's exact pin
+                        # (two stops on a paired trip).
+                        r.set_path(list(m.get("path") or []) + list(m.get("stops") or [r.drop]), "to_customer")
                     elif t == "delivered":
-                        r.set_path([], "idle")
+                        if not m.get("next"):  # a paired trip keeps riding to the second customer
+                            r.set_path([], "idle")
                     elif t == "reposition":
                         r.set_path([m["target"]], "repositioning")
                     elif t == "idle":

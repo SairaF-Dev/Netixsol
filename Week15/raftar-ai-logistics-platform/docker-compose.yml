@@ -79,6 +79,9 @@ services:
     environment:
       REDIS_URL: redis://redis:6379/0
       METRICS_PORT: "9101"
+      # Pairing rule: drops at most PAIR_KM apart, first customer waits at most PAIR_DELAY_MIN extra. PAIR_KM=0 turns it off.
+      PAIR_KM: ${PAIR_KM:-1.0}
+      PAIR_DELAY_MIN: ${PAIR_DELAY_MIN:-2.0}
     depends_on:
       api:
         condition: service_healthy

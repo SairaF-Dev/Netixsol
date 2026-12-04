@@ -91,6 +91,11 @@ def _f(h: dict, k: str, d: float = 0.0) -> float:
         return d
 
 
+def _leave_ts(o: dict) -> float:
+    """When the order can leave the hub: its kitchen time, or later if a paired order is still cooking."""
+    return max(_f(o, "ready_ts"), _f(o, "leave_ts"))
+
+
 # ----------------------------------------------------------------------------- lifecycle
 async def _pubsub_router() -> None:
     """Forward Redis pub/sub messages to whichever sockets are connected to this process."""
@@ -171,7 +176,7 @@ async def live_eta(order: dict, rider: dict, lat: float, lon: float) -> tuple[fl
         rem = haversine_km(lat, lon, _f(order, "drop_lat"), _f(order, "drop_lon")) * hub["circuity"] / speed
     else:
         to_hub = haversine_km(lat, lon, hub["lat"], hub["lon"]) * 1.35 / speed
-        kitchen = max(0.0, (_f(order, "ready_ts") - time.time()) * S.clock.speed / 60.0)
+        kitchen = max(0.0, (_leave_ts(order) - time.time()) * S.clock.speed / 60.0)
         rem = max(to_hub, kitchen) + leg
     p50 = max(1.0, rem)
     p90 = max(p50 + 2.0, p50 * spread)
@@ -373,6 +378,8 @@ async def get_rider(rid: str) -> dict:
         o = await S.r.hgetall(f"order:{h['order_id']}")
         o["path"] = json.loads(o.get("path") or "[]")
         h["order"] = o
+    if h.get("order_id2"):
+        h["order2"] = await S.r.hgetall(f"order:{h['order_id2']}")
     h["hub"] = S.hubs.get(h.get("hub_id", ""), {})
     return h
 
@@ -403,7 +410,7 @@ def _pct(vals: list[float], q: float) -> float | None:
 async def kpis() -> dict:
     p = S.r.pipeline()
     for k in ("kpi:orders", "kpi:assigned", "kpi:delivered", "kpi:on_time", "kpi:on_time_legacy",
-              "kpi:cod_flagged", "kpi:reposition_moves", "kpi:delivered_km"):
+              "kpi:cod_flagged", "kpi:reposition_moves", "kpi:delivered_km", "kpi:paired"):
         p.get(k)
     p.lrange("kpi:dispatch_ms", 0, 4999)
     p.lrange("kpi:eta_abs_err", 0, 4999)
@@ -421,7 +428,7 @@ async def kpis() -> dict:
         "orders": c[0], "assigned": c[1], "delivered": delivered, "pending": pending, "active": active, "held_cod": held,
         "on_time_pct": round(100 * c[3] / delivered, 1) if delivered else None,
         "legacy_promise_on_time_pct": round(100 * c[4] / delivered, 1) if delivered else None,
-        "cod_flagged": c[5], "reposition_moves": c[6],
+        "cod_flagged": c[5], "reposition_moves": c[6], "paired": c[8],
         "km_per_order": round(c[7] / 1000 / delivered, 2) if delivered else None,
         "dispatch_ms_p50": _pct(disp, 0.5), "dispatch_ms_p95": _pct(disp, 0.95), "dispatch_ms_p99": _pct(disp, 0.99),
         "eta_mae_mins": round(sum(err) / len(err), 2) if err else None,
@@ -483,14 +490,29 @@ async def _geofence_order(rid: str, h: dict, lat: float, lon: float) -> None:
     now = time.time()
     if status in ("TO_HUB", "AT_HUB"):
         at_hub = haversine_km(lat, lon, hub["lat"], hub["lon"]) * 1000 <= store.PICKUP_RADIUS_M
-        if at_hub and now >= _f(o, "ready_ts"):
+        if at_hub and now >= _leave_ts(o):
+            oid2 = h.get("order_id2") or ""
+            o2 = await S.r.hgetall(f"order:{oid2}") if oid2 else {}
+            if o2 and now < _leave_ts(o2):
+                oid2 = ""  # cannot happen with the dispatcher's leave_ts, but never leave an order behind silently
+                o2 = {}
             p = S.r.pipeline()
             p.hset(f"order:{oid}", mapping={"status": "PICKED_UP", "picked_ts": f"{now:.3f}"})
+            if o2:
+                p.hset(f"order:{oid2}", mapping={"status": "PICKED_UP", "picked_ts": f"{now:.3f}"})
             p.hset(f"rider:{rid}", "status", "TO_CUSTOMER")
+            p.srem(f"hub:{o['hub_id']}:open_trips", rid)  # the trip has left: no more pairing
             await p.execute()
+            stops = [[_f(o, "drop_lat"), _f(o, "drop_lon")]]
             GEOFENCE.labels("pickup").inc()
             await store.emit(S.r, "picked_up", order_id=oid, rider_id=rid)
-            await store.push(S.r, f"rider:{rid}", {"type": "pickup", "order_id": oid, "path": json.loads(o["path"])})
+            if o2:
+                stops.append([_f(o2, "drop_lat"), _f(o2, "drop_lon")])
+                GEOFENCE.labels("pickup").inc()
+                await store.emit(S.r, "picked_up", order_id=oid2, rider_id=rid)
+                await store.push(S.r, f"track:{oid2}", {"type": "status", "order_id": oid2, "status": "PICKED_UP"})
+            await store.push(S.r, f"rider:{rid}", {"type": "pickup", "order_id": oid, "path": json.loads(o["path"]),
+                                                   "stops": stops})
             o["status"] = "PICKED_UP"
         elif at_hub and status == "TO_HUB":
             await S.r.hset(f"rider:{rid}", "status", "AT_HUB")
@@ -498,16 +520,27 @@ async def _geofence_order(rid: str, h: dict, lat: float, lon: float) -> None:
     elif status == "TO_CUSTOMER":
         dist_m = haversine_km(lat, lon, _f(o, "drop_lat"), _f(o, "drop_lon")) * 1000
         if dist_m <= store.DROPOFF_RADIUS_M:
-            await _deliver(rid, o, lat, lon, now)
+            await _deliver(rid, o, lat, lon, now, next_oid=h.get("order_id2") or "")
             return
     p50, p90, banner = await live_eta(o, h, lat, lon)
     await S.r.hset(f"order:{oid}", mapping={"live_p50": p50, "live_p90": p90, "live_banner": banner})
     ETA_PUSHES.inc()
     await store.push(S.r, f"track:{oid}", {"type": "eta", "order_id": oid, "status": o["status"], "rider": [lat, lon],
                                            "p50": p50, "p90": p90, "banner": banner})
+    oid2 = h.get("order_id2") or ""
+    if oid2:  # the second stop of a paired trip: first customer's remaining time plus the hop
+        o2 = await S.r.hgetall(f"order:{oid2}")
+        if o2:
+            hop = _f(o2, "kpi_leg_km") / rider_speed_km_min(rid)
+            q50, q90 = round(p50 + hop, 1), round(p90 + hop * 1.3, 1)
+            b2 = format_customer_eta_range(q50, q90)
+            await S.r.hset(f"order:{oid2}", mapping={"live_p50": q50, "live_p90": q90, "live_banner": b2})
+            ETA_PUSHES.inc()
+            await store.push(S.r, f"track:{oid2}", {"type": "eta", "order_id": oid2, "status": o2.get("status"),
+                                                    "rider": [lat, lon], "p50": q50, "p90": q90, "banner": b2})
 
 
-async def _deliver(rid: str, o: dict, lat: float, lon: float, now: float) -> None:
+async def _deliver(rid: str, o: dict, lat: float, lon: float, now: float, next_oid: str = "") -> None:
     oid = o["order_id"]
     actual = S.clock.sim_minutes_since(_f(o, "created_ts"))
     quoted_hi = _f(o, "quoted_p90")
@@ -516,16 +549,20 @@ async def _deliver(rid: str, o: dict, lat: float, lon: float, now: float) -> Non
     p = S.r.pipeline()
     p.hset(f"order:{oid}", mapping={"status": "DELIVERED", "delivered_ts": f"{now:.3f}", "actual_mins": round(actual, 1),
                                     "on_time": int(on_time)})
-    p.hset(f"rider:{rid}", mapping={"status": "IDLE", "order_id": ""})
-    p.geoadd("riders:idle", (lon, lat, rid))
-    p.sadd("riders:idle_set", rid)
+    if next_oid:  # paired trip: ride on to the second customer
+        p.hset(f"rider:{rid}", mapping={"status": "TO_CUSTOMER", "order_id": next_oid, "order_id2": ""})
+    else:
+        p.hset(f"rider:{rid}", mapping={"status": "IDLE", "order_id": "", "order_id2": ""})
+        p.geoadd("riders:idle", (lon, lat, rid))
+        p.sadd("riders:idle_set", rid)
     p.srem("orders:active", oid)
     p.incr("kpi:delivered")
     p.incrby("kpi:on_time", int(on_time))
     p.incrby("kpi:on_time_legacy", int(legacy_on_time))
-    # Deadhead to the hub plus the delivery leg, in metres.
+    # Deadhead to the hub plus the delivery leg, in metres. A paired second stop only adds the hop.
     to_hub_km = _f(o, "pickup_km", 0.0)
-    p.incrby("kpi:delivered_km", int((to_hub_km + _f(o, "road_km")) * 1000))
+    leg_km = _f(o, "kpi_leg_km") if o.get("kpi_leg_km") else _f(o, "road_km")
+    p.incrby("kpi:delivered_km", int((to_hub_km + leg_km) * 1000))
     p.lpush("kpi:eta_abs_err", f"{abs(actual - _f(o, 'quoted_p50')):.2f}")
     p.ltrim("kpi:eta_abs_err", 0, 4999)
     await p.execute()
@@ -534,7 +571,7 @@ async def _deliver(rid: str, o: dict, lat: float, lon: float, now: float) -> Non
                      hub_id=o["hub_id"])
     await store.push(S.r, f"track:{oid}", {"type": "status", "order_id": oid, "status": "DELIVERED",
                                            "actual_mins": round(actual, 1)})
-    await store.push(S.r, f"rider:{rid}", {"type": "delivered", "order_id": oid})
+    await store.push(S.r, f"rider:{rid}", {"type": "delivered", "order_id": oid, "next": next_oid or None})
 
 
 # ----------------------------------------------------------------------------- sockets

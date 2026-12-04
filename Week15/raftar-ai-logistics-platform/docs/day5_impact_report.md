@@ -108,7 +108,7 @@ The headline uses 1.0 km and 2 minutes, the widest rule that does not lower on-t
 - **The COD figure is the least certain.** Nobody knows yet how many flagged customers will confirm, prepay or cancel. 30–70% stopped is a guess; the range above covers it.
 - **The replay knows true kitchen times**, so today's operations may look slightly better in the twin than they are. That would make the real saving somewhat larger, not smaller.
 - **What is left out:** freed riders, fewer customer complaints from better ETAs, and the effect of RL repositioning (in Day 4 it helped only on surge days and is not counted here).
-- **The live demo dispatcher sends one order per rider.** Pairing is measured in the twin. Adding it to the live dispatcher (a second job pushed to a rider still at the hub) is the first item in future work.
+- **Pairing runs live too.** The live dispatcher uses the same rule (1 km, 2 minutes; the first customer is always delivered first). In a 5-minute live run (800 riders, 6× speed, 30 simulated minutes), 49 of 563 orders were paired, with no errors and no change in order-to-rider time; km per delivered order was 3.49 against 3.67 in the same run with pairing off. That run is short and only counts the first deliveries, so it shows the feature works, not how much it saves; the 10-day figures above are the estimate (`data/processed/day5_live_pairing_on.json`, `..._off.json`).
 
 ## Next step
 

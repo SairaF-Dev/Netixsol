@@ -1,0 +1,45 @@
+{
+  "config": {
+    "riders": 800,
+    "ping_every_s": 10.0,
+    "orders_per_day": 25000.0,
+    "sim_speed": 6.0,
+    "minutes": 5.0,
+    "sim_start": "2026-04-14T18:00:00"
+  },
+  "load": {
+    "riders_connected": 800,
+    "pings_sent": 25074,
+    "pings_acked": 25074,
+    "pings_per_s": 83.6,
+    "ping_rtt_ms_p50": 20.6,
+    "ping_rtt_ms_p95": 100.2,
+    "ping_rtt_ms_p99": 167.2,
+    "orders_posted": 584,
+    "order_post_ms_p50": 107.7,
+    "order_post_ms_p95": 199.2,
+    "client_errors": 0
+  },
+  "server_kpis": {
+    "orders": 585,
+    "assigned": 572,
+    "delivered": 186,
+    "pending": 3,
+    "active": 386,
+    "held_cod": 10,
+    "on_time_pct": 100.0,
+    "legacy_promise_on_time_pct": 61.8,
+    "cod_flagged": 28,
+    "reposition_moves": 12,
+    "paired": 0,
+    "km_per_order": 3.67,
+    "dispatch_ms_p50": 1240.1,
+    "dispatch_ms_p95": 2076.1,
+    "dispatch_ms_p99": 2160.1,
+    "eta_mae_mins": 4.44,
+    "riders_online": 0,
+    "riders_idle": 0,
+    "api_cpu_pct": 0.0,
+    "api_rss_mb": 259.5
+  }
+}
