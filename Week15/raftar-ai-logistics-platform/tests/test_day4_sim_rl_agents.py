@@ -205,3 +205,14 @@ def test_grounding_verifier_eta_range_negation_and_roman_urdu():
     missing = {"status_code": "NOT_FOUND", "order_id": 99999999, "found": False}
     assert not verify("Aap ka order pohanch raha hai.", missing)
     assert verify("Yeh order system mein nahi mila, number check kar lein.", missing)
+
+
+def test_referral_check_blocks_invented_contact_channels():
+    from raftar.agents.delivery_agent import _REFERRAL
+
+    assert _REFERRAL.search("Advance payment ke liye hamari helpline par rabta kar saktay hain.")
+    assert _REFERRAL.search("Please call centre ko call karein")
+    assert _REFERRAL.search("WhatsApp par message kar dein")
+    # Normal replies, including the complaint callback, must pass.
+    assert not _REFERRAL.search("Hamari team 20 minute mein aap se rabta kare gi.")
+    assert not _REFERRAL.search("Aap ka order #2435229: rider order le kar aap ki taraf aa raha hai.")

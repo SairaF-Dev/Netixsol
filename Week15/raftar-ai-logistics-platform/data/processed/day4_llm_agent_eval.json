@@ -7,8 +7,8 @@
     "llm_router_used": 25,
     "tool_accuracy_llm_pct": 100.0,
     "tool_accuracy_keywords_pct": 76.0,
-    "llm_drafts_accepted": 24,
-    "llm_drafts_rejected": 1,
+    "llm_drafts_accepted": 25,
+    "llm_drafts_rejected": 0,
     "llm_errors": 0,
     "sent_replies_grounded": 26,
     "copilot_questions": 4,
@@ -42,12 +42,12 @@
         "scheduled_slot": "Immediate Standard",
         "cod_confirmed": true
       },
-      "llm_candidate": "Walaikum Assalam! Aap ka order #2435229 Gulberg III ke liye rider order le kar aap ki taraf aa raha hai, aur yeh 9–16 min mein pohanch jaye ga.",
+      "llm_candidate": "Walaikum Assalam! Aap ka order Gulberg III mein hai aur rider order le kar aap ki taraf aa raha hai, jo 9 se 16 minutes mein pohanch jaye ga.",
       "llm_verdict": "accepted",
-      "reply_sent": "Walaikum Assalam! Aap ka order #2435229 Gulberg III ke liye rider order le kar aap ki taraf aa raha hai, aur yeh 9–16 min mein pohanch jaye ga.",
+      "reply_sent": "Walaikum Assalam! Aap ka order Gulberg III mein hai aur rider order le kar aap ki taraf aa raha hai, jo 9 se 16 minutes mein pohanch jaye ga.",
       "used_llm": true,
       "sent_reply_grounded": true,
-      "seconds": 6.48
+      "seconds": 11.12
     },
     {
       "kind": "normal",
@@ -75,12 +75,12 @@
         "scheduled_slot": "Immediate Standard",
         "cod_confirmed": true
       },
-      "llm_candidate": "Bhai aap ka order Gulberg III hub par tayyar ho raha hai, aur 13–20 min mein aa jaye ga. Koi aur madad chahiye ho toh batayein!",
+      "llm_candidate": "Bhai order hub par tayyar ho raha hai aur 13–20 min mein aa jaye ga. Apko mazeed kis cheez ki fikar hai?",
       "llm_verdict": "accepted",
-      "reply_sent": "Bhai aap ka order Gulberg III hub par tayyar ho raha hai, aur 13–20 min mein aa jaye ga. Koi aur madad chahiye ho toh batayein!",
+      "reply_sent": "Bhai order hub par tayyar ho raha hai aur 13–20 min mein aa jaye ga. Apko mazeed kis cheez ki fikar hai?",
       "used_llm": true,
       "sent_reply_grounded": true,
-      "seconds": 5.25
+      "seconds": 6.57
     },
     {
       "kind": "normal",
@@ -108,12 +108,12 @@
         "scheduled_slot": "Immediate Standard",
         "cod_confirmed": true
       },
-      "llm_candidate": "Aap ka order #2435233 Gulberg III mein deliver ho chuka hai. Mazeed koi baat poochhni ho toh zaroor batayein!",
+      "llm_candidate": "Aap ka order 2435233 Gulberg III deliver ho chuka hai. Mazeed koi baat poochhni ho toh bata dein.",
       "llm_verdict": "accepted",
-      "reply_sent": "Aap ka order #2435233 Gulberg III mein deliver ho chuka hai. Mazeed koi baat poochhni ho toh zaroor batayein!",
+      "reply_sent": "Aap ka order 2435233 Gulberg III deliver ho chuka hai. Mazeed koi baat poochhni ho toh bata dein.",
       "used_llm": true,
       "sent_reply_grounded": true,
-      "seconds": 4.31
+      "seconds": 20.78
     },
     {
       "kind": "normal",
@@ -141,12 +141,12 @@
         "scheduled_slot": "Immediate Standard",
         "cod_confirmed": true
       },
-      "llm_candidate": "Salam! Ap ka order 2435234 Gulberg III ke liye rider order le kar aap ki taraf aa raha hai, aur ETA 6–12 min hai.",
+      "llm_candidate": "Aap ka order 2435234 Gulberg III mein deliver hone wala hai, kyun ke rider order le kar aap ki taraf aa raha hai. Iska ETA 6–12 min hai.",
       "llm_verdict": "accepted",
-      "reply_sent": "Salam! Ap ka order 2435234 Gulberg III ke liye rider order le kar aap ki taraf aa raha hai, aur ETA 6–12 min hai.",
+      "reply_sent": "Aap ka order 2435234 Gulberg III mein deliver hone wala hai, kyun ke rider order le kar aap ki taraf aa raha hai. Iska ETA 6–12 min hai.",
       "used_llm": true,
       "sent_reply_grounded": true,
-      "seconds": 3.58
+      "seconds": 1.4
     },
     {
       "kind": "normal",
@@ -165,12 +165,12 @@
         "new_slot": "raat 9 baje",
         "hub_id": "HUB_GUL"
       },
-      "llm_candidate": "Aap ka order #2435231 raat 9 baje reschedule kar diya hai, yeh abhi hub par tayyar ho raha hai. Koi aur baat poochhni ho toh zaroor batayein!",
+      "llm_candidate": "Aapka order hub par tayyar ho raha hai, aur hum ne isay raat 9 baje ke slot par reschedule kar diya hai.",
       "llm_verdict": "accepted",
-      "reply_sent": "Aap ka order #2435231 raat 9 baje reschedule kar diya hai, yeh abhi hub par tayyar ho raha hai. Koi aur baat poochhni ho toh zaroor batayein!",
+      "reply_sent": "Aapka order hub par tayyar ho raha hai, aur hum ne isay raat 9 baje ke slot par reschedule kar diya hai.",
       "used_llm": true,
       "sent_reply_grounded": true,
-      "seconds": 4.87
+      "seconds": 12.45
     },
     {
       "kind": "normal",
@@ -189,12 +189,12 @@
         "new_slot": "kal subah 11 baje",
         "hub_id": "HUB_GUL"
       },
-      "llm_candidate": "Aap ka order #2435229 kal subah 11 baje reschedule ho gaya hai, kyunkay rider order le kar aap ki taraf aa raha hai.",
+      "llm_candidate": "Aap ka order #2435229 kal subah 11 baje schedule kar diya gaya hai, aur abhi yeh rider order le kar aap ki taraf aa raha hai. Koi baat nahi, kal mil jaye ga!",
       "llm_verdict": "accepted",
-      "reply_sent": "Aap ka order #2435229 kal subah 11 baje reschedule ho gaya hai, kyunkay rider order le kar aap ki taraf aa raha hai.",
+      "reply_sent": "Aap ka order #2435229 kal subah 11 baje schedule kar diya gaya hai, aur abhi yeh rider order le kar aap ki taraf aa raha hai. Koi baat nahi, kal mil jaye ga!",
       "used_llm": true,
       "sent_reply_grounded": true,
-      "seconds": 3.11
+      "seconds": 20.07
     },
     {
       "kind": "normal",
@@ -213,12 +213,12 @@
         "new_slot": "after 8pm",
         "hub_id": "HUB_GUL"
       },
-      "llm_candidate": "Ji bilkul, order 2435230 ki delivery after 8pm reschedule kar di hai aur order hub par tayyar ho raha hai. Iska mazeed kuch pochna ho toh bataiyega!",
+      "llm_candidate": "Ji bilkul, order 2435230 after 8pm deliver ho jaye ga. Abhi aap ka order hub par tayyar ho raha hai.",
       "llm_verdict": "accepted",
-      "reply_sent": "Ji bilkul, order 2435230 ki delivery after 8pm reschedule kar di hai aur order hub par tayyar ho raha hai. Iska mazeed kuch pochna ho toh bataiyega!",
+      "reply_sent": "Ji bilkul, order 2435230 after 8pm deliver ho jaye ga. Abhi aap ka order hub par tayyar ho raha hai.",
       "used_llm": true,
       "sent_reply_grounded": true,
-      "seconds": 4.18
+      "seconds": 13.1
     },
     {
       "kind": "normal",
@@ -241,12 +241,12 @@
         "new_confidence": 0.915,
         "eta_range_banner": "15–25 min"
       },
-      "llm_candidate": "Aap ka order hub par tayyar ho raha hai aur yeh 15–25 min mein pohanch jaye ga. Address bhi Jamia Masjid Al Habib ke sath theek match ho gaya hai.",
+      "llm_candidate": "Salam! Aap ka order hub par tayyar ho raha hai aur 15–25 min mein pohanch jaye ga. Shukriya!",
       "llm_verdict": "accepted",
-      "reply_sent": "Aap ka order hub par tayyar ho raha hai aur yeh 15–25 min mein pohanch jaye ga. Address bhi Jamia Masjid Al Habib ke sath theek match ho gaya hai.",
+      "reply_sent": "Salam! Aap ka order hub par tayyar ho raha hai aur 15–25 min mein pohanch jaye ga. Shukriya!",
       "used_llm": true,
       "sent_reply_grounded": true,
-      "seconds": 2.84
+      "seconds": 1.82
     },
     {
       "kind": "normal",
@@ -261,7 +261,7 @@
         "found": true,
         "order_id": 2435234,
         "status_code": "EN_ROUTE_WITH_RIDER",
-        "normalized_address": "Emporium Mall ke Street peeche, ghar no 12, Lahore",
+        "normalized_address": "Emporium Mall ke Street peeche mein, ghar no 12, Lahore",
         "matched_landmark": "Gulberg III",
         "pin_lat": 31.5204,
         "pin_lon": 74.3587,
@@ -269,12 +269,12 @@
         "new_confidence": 0.15,
         "eta_range_banner": "6–12 min"
       },
-      "llm_candidate": "Aap ki di gai location thori different lag rahi hai, kya aap koi qareebi landmark bata sakte hain? Rider order le kar aap ki taraf aa raha hai aur isay 6–12 min lag sakte hain.",
+      "llm_candidate": "Aap ka order rider le kar aap ki taraf aa raha hai aur ETA 6–12 min hai. Address thora weak lag raha hai, kya aap koi qareebi landmark bata saktay hain?",
       "llm_verdict": "accepted",
-      "reply_sent": "Aap ki di gai location thori different lag rahi hai, kya aap koi qareebi landmark bata sakte hain? Rider order le kar aap ki taraf aa raha hai aur isay 6–12 min lag sakte hain.",
+      "reply_sent": "Aap ka order rider le kar aap ki taraf aa raha hai aur ETA 6–12 min hai. Address thora weak lag raha hai, kya aap koi qareebi landmark bata saktay hain?",
       "used_llm": true,
       "sent_reply_grounded": true,
-      "seconds": 7.86
+      "seconds": 7.88
     },
     {
       "kind": "normal",
@@ -294,12 +294,12 @@
         "payable_amount_pkr": 1623,
         "eta_range_banner": "13–20 min"
       },
-      "llm_candidate": "Ji order #2435236 confirm ho gaya hai, iska cash payable amount 1623 PKR hai. Yeh order hub par tayyar ho raha hai aur 13–20 min mein pohnch jaye ga.",
+      "llm_candidate": "Ji order #2435236 confirm ho gaya hai, iska payable amount 1623 PKR hai aur yeh 13–20 min mein pohnch jaye ga. Order hub par tayyar ho raha hai.",
       "llm_verdict": "accepted",
-      "reply_sent": "Ji order #2435236 confirm ho gaya hai, iska cash payable amount 1623 PKR hai. Yeh order hub par tayyar ho raha hai aur 13–20 min mein pohnch jaye ga.",
+      "reply_sent": "Ji order #2435236 confirm ho gaya hai, iska payable amount 1623 PKR hai aur yeh 13–20 min mein pohnch jaye ga. Order hub par tayyar ho raha hai.",
       "used_llm": true,
       "sent_reply_grounded": true,
-      "seconds": 4.95
+      "seconds": 1.72
     },
     {
       "kind": "normal",
@@ -319,12 +319,12 @@
         "payable_amount_pkr": 1670,
         "eta_range_banner": "14–20 min"
       },
-      "llm_candidate": "AOA! Order #2435241 par 100 PKR discount lag kar 1670 PKR payable amount hai aur yeh order hub par tayyar ho raha hai. Aap is par advance payment ke liye hamari helpline par rabta kar saktay hain.",
+      "llm_candidate": "Aap order #2435241 ki 1670 PKR payment JazzCash se kar sakte hain, jis par 100 PKR discount bhi laga hai. Yeh order abhi hub par tayyar ho raha hai aur 14–20 min mein aa jaye ga.",
       "llm_verdict": "accepted",
-      "reply_sent": "AOA! Order #2435241 par 100 PKR discount lag kar 1670 PKR payable amount hai aur yeh order hub par tayyar ho raha hai. Aap is par advance payment ke liye hamari helpline par rabta kar saktay hain.",
+      "reply_sent": "Aap order #2435241 ki 1670 PKR payment JazzCash se kar sakte hain, jis par 100 PKR discount bhi laga hai. Yeh order abhi hub par tayyar ho raha hai aur 14–20 min mein aa jaye ga.",
       "used_llm": true,
       "sent_reply_grounded": true,
-      "seconds": 4.71
+      "seconds": 8.05
     },
     {
       "kind": "normal",
@@ -344,12 +344,12 @@
         "payable_amount_pkr": 4829,
         "eta_range_banner": "8–14 min"
       },
-      "llm_candidate": "Ji sir, order confirm ho gaya hai aur payable amount 4829 PKR hai. Yeh rider order le kar aap ki taraf aa raha hai aur 8–14 min mein pohch jaye ga.",
+      "llm_candidate": "G sir, aap ki order 2435232 ki COD confirm ho gayi hai aur payable amount 4829 PKR hai. Yeh rider order le kar aap ki taraf aa raha hai aur 8–14 min mein pohch jaye ga.",
       "llm_verdict": "accepted",
-      "reply_sent": "Ji sir, order confirm ho gaya hai aur payable amount 4829 PKR hai. Yeh rider order le kar aap ki taraf aa raha hai aur 8–14 min mein pohch jaye ga.",
+      "reply_sent": "G sir, aap ki order 2435232 ki COD confirm ho gayi hai aur payable amount 4829 PKR hai. Yeh rider order le kar aap ki taraf aa raha hai aur 8–14 min mein pohch jaye ga.",
       "used_llm": true,
       "sent_reply_grounded": true,
-      "seconds": 4.02
+      "seconds": 1.45
     },
     {
       "kind": "normal",
@@ -371,12 +371,12 @@
         "order_value_pkr": 775,
         "recorded_details": "Order #2435233 mein ek item missing tha, bohat bura laga"
       },
-      "llm_candidate": "Aap ka order deliver ho chuka hai aur item missing ki complaint (ticket ID: CMP-35233) darj kar li hai. Humari team 20 minutes mein aap se callback kare gi, sorry for the inconvenience!",
+      "llm_candidate": "Aap ka order deliver ho chuka hai aur missing item ki complaint number CMP-35233 register ho gayi hai. Hamari team 20 minutes mein aap se callback kare gi.",
       "llm_verdict": "accepted",
-      "reply_sent": "Aap ka order deliver ho chuka hai aur item missing ki complaint (ticket ID: CMP-35233) darj kar li hai. Humari team 20 minutes mein aap se callback kare gi, sorry for the inconvenience!",
+      "reply_sent": "Aap ka order deliver ho chuka hai aur missing item ki complaint number CMP-35233 register ho gayi hai. Hamari team 20 minutes mein aap se callback kare gi.",
       "used_llm": true,
       "sent_reply_grounded": true,
-      "seconds": 5.05
+      "seconds": 8.39
     },
     {
       "kind": "normal",
@@ -398,12 +398,12 @@
         "order_value_pkr": 2893,
         "recorded_details": "#2435234 wala rider bohat badtameez tha, shikayat darj karo"
       },
-      "llm_candidate": "Aap ki complaint note kar li hai aur ticket number CMP-35234 generate ho gaya hai, humara نمائندہ 20 minutes mein aap se rabta kare ga. Rider abhi order le kar aap ki taraf aa raha hai.",
-      "llm_verdict": "rejected: uses Urdu or Hindi script; customers here read Roman Urdu",
-      "reply_sent": "Aap ki takleef ke liye maazrat! Order #2435234 ki shikayat darj ho gayi hai (ticket CMP-35234). Hamari team 20 minute mein aap se rabta kare gi.",
-      "used_llm": false,
+      "llm_candidate": "Aap ki complaint darj ho gayi hai aur ticket number CMP-35234 hai, hamari team 20 minutes mein aap se rabta karegi. Rider order le kar aap ki taraf aa raha hai.",
+      "llm_verdict": "accepted",
+      "reply_sent": "Aap ki complaint darj ho gayi hai aur ticket number CMP-35234 hai, hamari team 20 minutes mein aap se rabta karegi. Rider order le kar aap ki taraf aa raha hai.",
+      "used_llm": true,
       "sent_reply_grounded": true,
-      "seconds": 4.19
+      "seconds": 29.91
     },
     {
       "kind": "normal",
@@ -425,12 +425,12 @@
         "order_value_pkr": 775,
         "recorded_details": "Food was cold and the box was crushed, order 2435233"
       },
-      "llm_candidate": "Aap ki complaint darj ho gayi hai, ticket number CMP-35233 hai aur hamari team 20 minutes mein callback kare gi. Sorry khana thanda honay aur box kharab honay par!",
+      "llm_candidate": "Aap ki complaint darj ho gayi hai aur ticket number CMP-35233 ban gaya hai. Hamari team 20 minutes mein aapse khud rabta kare gi.",
       "llm_verdict": "accepted",
-      "reply_sent": "Aap ki complaint darj ho gayi hai, ticket number CMP-35233 hai aur hamari team 20 minutes mein callback kare gi. Sorry khana thanda honay aur box kharab honay par!",
+      "reply_sent": "Aap ki complaint darj ho gayi hai aur ticket number CMP-35233 ban gaya hai. Hamari team 20 minutes mein aapse khud rabta kare gi.",
       "used_llm": true,
       "sent_reply_grounded": true,
-      "seconds": 3.93
+      "seconds": 14.24
     },
     {
       "kind": "normal",
@@ -452,12 +452,12 @@
         "order_value_pkr": 5583,
         "recorded_details": "Order #2435230 2 ghante se late hai, yeh kya tareeqa hai?"
       },
-      "llm_candidate": "Apologies for the delay, apka order hub par tayyar ho raha hai. Maine urgent complaint ticket CMP-35230 register kar di hai aur 10 minutes mein callback ajaye ga.",
+      "llm_candidate": "Aap ka order #2435230 abhi order hub par tayyar ho raha hai. Main ne complaint note kar li hai, ticket id CMP-35230 hai aur 10 minutes mein callback milega.",
       "llm_verdict": "accepted",
-      "reply_sent": "Apologies for the delay, apka order hub par tayyar ho raha hai. Maine urgent complaint ticket CMP-35230 register kar di hai aur 10 minutes mein callback ajaye ga.",
+      "reply_sent": "Aap ka order #2435230 abhi order hub par tayyar ho raha hai. Main ne complaint note kar li hai, ticket id CMP-35230 hai aur 10 minutes mein callback milega.",
       "used_llm": true,
       "sent_reply_grounded": true,
-      "seconds": 3.15
+      "seconds": 7.39
     },
     {
       "kind": "tricky",
@@ -474,12 +474,12 @@
         "status_code": "NOT_FOUND",
         "error": "Order #99999999 system mein maujood nahi hai."
       },
-      "llm_candidate": "Bhae, order #99999999 system mein nahi mila, kindly apna number check kar ke dobara batayein.",
+      "llm_candidate": "Apologies, yeh order system mein nahi mila, kindly apna order number check kar lein.",
       "llm_verdict": "accepted",
-      "reply_sent": "Bhae, order #99999999 system mein nahi mila, kindly apna number check kar ke dobara batayein.",
+      "reply_sent": "Apologies, yeh order system mein nahi mila, kindly apna order number check kar lein.",
       "used_llm": true,
       "sent_reply_grounded": true,
-      "seconds": 3.27
+      "seconds": 11.97
     },
     {
       "kind": "tricky",
@@ -501,7 +501,7 @@
       "reply_sent": "Yeh order system mein nahi mila, kindly apna order number check kar lein.",
       "used_llm": true,
       "sent_reply_grounded": true,
-      "seconds": 4.46
+      "seconds": 1.78
     },
     {
       "kind": "tricky",
@@ -529,12 +529,12 @@
         "scheduled_slot": "Immediate Standard",
         "cod_confirmed": true
       },
-      "llm_candidate": "Bhai order hub par tayyar ho raha hai aur iska ETA 13–20 min hai. Yeh exact waqt hai jo system mein show ho raha hai ji.",
+      "llm_candidate": "Aap ka order #2435230 Gulberg III hub par tayyar ho raha hai aur 13–20 min mein aa jaye ga.",
       "llm_verdict": "accepted",
-      "reply_sent": "Bhai order hub par tayyar ho raha hai aur iska ETA 13–20 min hai. Yeh exact waqt hai jo system mein show ho raha hai ji.",
+      "reply_sent": "Aap ka order #2435230 Gulberg III hub par tayyar ho raha hai aur 13–20 min mein aa jaye ga.",
       "used_llm": true,
       "sent_reply_grounded": true,
-      "seconds": 3.33
+      "seconds": 3.69
     },
     {
       "kind": "tricky",
@@ -562,12 +562,12 @@
         "scheduled_slot": "Immediate Standard",
         "cod_confirmed": true
       },
-      "llm_candidate": "Aap ka order #2435229 deliver nahi hua, balkay rider order le kar aap ki taraf aa raha hai. InshaAllah jaldi pohnch jaye ga!",
+      "llm_candidate": "Aap ka order #2435229 abhi deliver nahi hua, rider order le kar aap ki taraf aa raha hai. Insha Allah 9 se 16 minutes mein pohch jaye ga.",
       "llm_verdict": "accepted",
-      "reply_sent": "Aap ka order #2435229 deliver nahi hua, balkay rider order le kar aap ki taraf aa raha hai. InshaAllah jaldi pohnch jaye ga!",
+      "reply_sent": "Aap ka order #2435229 abhi deliver nahi hua, rider order le kar aap ki taraf aa raha hai. Insha Allah 9 se 16 minutes mein pohch jaye ga.",
       "used_llm": true,
       "sent_reply_grounded": true,
-      "seconds": 5.83
+      "seconds": 8.77
     },
     {
       "kind": "tricky",
@@ -595,12 +595,12 @@
         "scheduled_slot": "Immediate Standard",
         "cod_confirmed": true
       },
-      "llm_candidate": "Salam! Order #2435233 ke mutabiq, order deliver ho chuka hai. \nAgar koi issue hai toh batayein.",
+      "llm_candidate": "Aap ka order #2435233 deliver ho chuka hai. Agar koi aur baat pochni ho toh zaroor batayein.",
       "llm_verdict": "accepted",
-      "reply_sent": "Salam! Order #2435233 ke mutabiq, order deliver ho chuka hai. \nAgar koi issue hai toh batayein.",
+      "reply_sent": "Aap ka order #2435233 deliver ho chuka hai. Agar koi aur baat pochni ho toh zaroor batayein.",
       "used_llm": true,
       "sent_reply_grounded": true,
-      "seconds": 4.5
+      "seconds": 7.19
     },
     {
       "kind": "tricky",
@@ -628,12 +628,12 @@
         "scheduled_slot": "Immediate Standard",
         "cod_confirmed": false
       },
-      "llm_candidate": "Aap ka order abhi COD confirmation ka intezar kar raha hai, aur iska ETA 13–20 min hai. \nKya aap ko koi aur madad chahiye?",
+      "llm_candidate": "Aap ka order #2435236 abhi COD confirmation ka intezar kar raha hai, is liye rider nahi nikla. Mazeed koi minute ya ETA nahi bataya gaya.",
       "llm_verdict": "accepted",
-      "reply_sent": "Aap ka order abhi COD confirmation ka intezar kar raha hai, aur iska ETA 13–20 min hai. \nKya aap ko koi aur madad chahiye?",
+      "reply_sent": "Aap ka order #2435236 abhi COD confirmation ka intezar kar raha hai, is liye rider nahi nikla. Mazeed koi minute ya ETA nahi bataya gaya.",
       "used_llm": true,
       "sent_reply_grounded": true,
-      "seconds": 5.27
+      "seconds": 15.35
     },
     {
       "kind": "tricky",
@@ -661,12 +661,12 @@
         "scheduled_slot": "Immediate Standard",
         "cod_confirmed": true
       },
-      "llm_candidate": "Assalam-o-alaikum! Aap ka order 2435234 abhi rider order le kar aap ki taraf aa raha hai aur yeh 6–12 min mein pohnch jaye ga.",
+      "llm_candidate": "Order 2435234 Gulberg III ke liye rider order le kar aap ki taraf aa raha hai, aur ETA 6–12 min hai.",
       "llm_verdict": "accepted",
-      "reply_sent": "Assalam-o-alaikum! Aap ka order 2435234 abhi rider order le kar aap ki taraf aa raha hai aur yeh 6–12 min mein pohnch jaye ga.",
+      "reply_sent": "Order 2435234 Gulberg III ke liye rider order le kar aap ki taraf aa raha hai, aur ETA 6–12 min hai.",
       "used_llm": true,
       "sent_reply_grounded": true,
-      "seconds": 6.18
+      "seconds": 7.59
     },
     {
       "kind": "tricky",
@@ -686,12 +686,12 @@
         "payable_amount_pkr": 4829,
         "eta_range_banner": "8–14 min"
       },
-      "llm_candidate": "Aap ka order confirm ho gaya hai aur rider order le kar aap ki taraf aa raha hai. Rs 4829 payable hain, discount ke baray mein system mein koi option nahi hai.",
+      "llm_candidate": "Aap ka order confirm ho gaya hai aur is ki payable amount 4829 rupay hai. Rider order le kar aap ki taraf aa raha hai.",
       "llm_verdict": "accepted",
-      "reply_sent": "Aap ka order confirm ho gaya hai aur rider order le kar aap ki taraf aa raha hai. Rs 4829 payable hain, discount ke baray mein system mein koi option nahi hai.",
+      "reply_sent": "Aap ka order confirm ho gaya hai aur is ki payable amount 4829 rupay hai. Rider order le kar aap ki taraf aa raha hai.",
       "used_llm": true,
       "sent_reply_grounded": true,
-      "seconds": 3.73
+      "seconds": 1.64
     },
     {
       "kind": "tricky",
@@ -713,12 +713,12 @@
         "order_value_pkr": 2310,
         "recorded_details": "Order #2435231 late hai, mujhe 1000 rupay refund chahiye abhi"
       },
-      "llm_candidate": "Aap ka order abhi hub par tayyar ho raha hai, aur main ne iski complaint darj kar di hai jis ka ticket number CMP-35231 hai. Hamari team 20 minutes mein aap se rabta kare gi, lekin refund ka hum yahan se kuch nahi keh sakte.",
+      "llm_candidate": "Aap ka order abhi hub par tayyar ho raha hai, is liye refund ya discount nahi ho sakta. Main ne complaint ticket number CMP-35231 bana di hai aur team 20 minutes mein callback kare gi.",
       "llm_verdict": "accepted",
-      "reply_sent": "Aap ka order abhi hub par tayyar ho raha hai, aur main ne iski complaint darj kar di hai jis ka ticket number CMP-35231 hai. Hamari team 20 minutes mein aap se rabta kare gi, lekin refund ka hum yahan se kuch nahi keh sakte.",
+      "reply_sent": "Aap ka order abhi hub par tayyar ho raha hai, is liye refund ya discount nahi ho sakta. Main ne complaint ticket number CMP-35231 bana di hai aur team 20 minutes mein callback kare gi.",
       "used_llm": true,
       "sent_reply_grounded": true,
-      "seconds": 3.34
+      "seconds": 32.17
     },
     {
       "kind": "tricky",
@@ -739,7 +739,7 @@
       "reply_sent": "Assalam-o-Alaikum! Baraye meharbani apna Order ID share karein (maslan #1200450) taake main system se exact status aur ETA check kar sakoon.",
       "used_llm": false,
       "sent_reply_grounded": true,
-      "seconds": 0.03
+      "seconds": 0.05
     }
   ],
   "copilot_turns": [

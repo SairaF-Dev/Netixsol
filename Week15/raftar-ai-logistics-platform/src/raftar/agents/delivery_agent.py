@@ -52,6 +52,12 @@ _INTERNAL_KEYS = {
     "road_distance_km", "scheduled_slot", "cod_confirmed",
 }
 # System codes and jargon that must not reach a customer: SNAKE_CASE codes, hub/rider IDs, model terms.
+# Contact channels the business doesn't run: the LLM must not invent a next step that sends the customer to one.
+_REFERRAL = re.compile(
+    r"\b(?:help\s?line|call\s?cent(?:er|re)|customer\s+(?:care|service)|hotline|whats\s?app|e-?mail|website|"
+    r"www\.|https?://|uan|toll[\s-]?free|rabta\s+number|contact\s+(?:us|karein|kar\s+sakt\w*))\b",
+    flags=re.I,
+)
 _JARGON = re.compile(r"\b[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+\b|\bRDR\d+\b|\bP[59]0\b|(?i:\bconfidence\b|\bcalibrated\b|\ben[\s-]route\b)")
 
 AGENT_TOOLS = (
@@ -555,6 +561,8 @@ class UrduLishDeliveryAgent:
                     problem = "uses Urdu or Hindi script; customers here read Roman Urdu"
                 if problem is None and (code := _JARGON.search(cand)):
                     problem = f"shows the customer a system term '{code.group(0)}'"
+                if problem is None and (ref := _REFERRAL.search(cand)):
+                    problem = f"sends the customer to a contact channel we don't have ('{ref.group(0)}')"
                 if problem is None:
                     reply, used_llm, verdict = cand, True, "accepted"
                 else:
@@ -649,7 +657,9 @@ class UrduLishDeliveryAgent:
             "ETA, price, phone number or status that is not in TOOL_JSON, even if the customer asks for one. "
             "If found is false, say the order could not be found and ask them to check the number. "
             "Describe only what TOOL_JSON shows was done; do not claim other actions (such as messaging the rider) "
-            "or agree to refunds or discounts it does not show. Write in Latin letters only, no Urdu or Hindi script. "
+            "or agree to refunds or discounts it does not show. Never send the customer somewhere else: no helpline, "
+            "call centre, phone number, website, app screen, email or link, and no 'contact us' advice. "
+            "Write in Latin letters only, no Urdu or Hindi script. "
             "Talk like a person, not a system: describe the order with the plain 'status' text, never field names, "
             "codes or words like 'en route', 'status code', 'hub ID' or 'confidence'. The only IDs you may mention "
             "are the order number and a complaint ticket number. If address_match is weak, ask for a nearby landmark. "
