@@ -1,7 +1,7 @@
 # Day 4 Evaluation Report — City Digital Twin, Dispatch Policies, RL Repositioning & AI Agents
 
 ## Executive Summary
-Before risking a new dispatch policy on 25,000 real Lahore customers, we built a discrete-event **SimPy City Digital Twin**, validated it against 60-day PostGIS empirical records, benchmarked **Greedy**, **Hungarian Batch Assignment**, and **OR-Tools Rolling VRP** across the **exact same 10 simulated days**, trained **PPO** and **DQN** reinforcement learning agents in a custom **Gymnasium** multi-hub repositioning environment, and launched two zero-hallucination LLM/tool systems: an **UrduLish Customer Delivery Agent** and an **Operations Copilot**.
+Before risking a new dispatch policy on 25,000 real Lahore customers, we built a discrete-event **SimPy City Digital Twin**, validated it against 60-day PostGIS empirical records, benchmarked **Greedy**, **Hungarian Batch Assignment**, and **OR-Tools Rolling VRP** across the **exact same 10 simulated days**, trained **PPO** and **DQN** reinforcement learning agents in a custom **Gymnasium** multi-hub repositioning environment, and built two grounded tool systems: an **UrduLish Customer Delivery Agent** and an **Operations Copilot**.
 
 ---
 
@@ -22,6 +22,8 @@ Before risking a new dispatch policy on 25,000 real Lahore customers, we built a
 | **Fleet Shift Utilization (%)** | `92.47%` | `88.89%` | `3.58` | `3.87%` |
 | **COD Doorstep Refusal (%)** | `5.79%` | `6.00%` | `0.21` | `3.63%` |
 
+**Limits:** the twin replays an `8%` order sample with the fleet scaled by `8% × 1.85` per hub (a tuned factor), and validation uses a replay of the historical dispatcher, which knows each order's true prep time, not the three rules benchmarked below. The weakest fit is the slow tail (P90 `+15.6%`).
+
 ---
 
 ## 2. Task 2 — 10-Day Dispatch Policy Benchmark (`src/raftar/twin/policies.py`)
@@ -35,16 +37,23 @@ All three policies were evaluated inside the exact same SimPy Digital Twin on th
 | **`3_ORTools_Rolling_VRP`** | `68.72%` | `29.34` | `46.62` | **`9.090` (`-24.64%`)** | **`4.449`** | `1.29` | **`356.83`** | **`-23.86%`** |
 
 ### Key Insights
+0. **Note on names:** `2_Hungarian_Batch_5m` re-batches every `2` minutes (the runner never overrides the `batch_interval_mins = 2.0` default); the name is kept so stored results still match.
 1. **Why Greedy Fails (`12.06 km/order`, `58.4m` P90):** Immediate FIFO dispatch grabs whichever rider frees up first across adjacent zones (`7.28 km` empty deadhead!) and sends them with `0` prep hold, starving peak hours.
 2. **Hungarian Bipartite Matching (`scipy.optimize.linear_sum_assignment`):** Pooling short rolling batches with Day 2's `P38` JIT prep hold cuts empty deadhead by `2.36 km/order`, halves counter wait (`2.10m` → `1.07m`), cuts P90 tail delay by **16.1 minutes** (`58.35m` → `42.20m`), and achieves the **highest single-drop On-Time SLA (`75.51%`)**.
-3. **OR-Tools Rolling VRP (`pywrapcp.RoutingModel` + COD Gate):** Multi-drop chaining (`1–3` co-directional stops within `25 kg` bike capacity) plus pre-dispatch COD confirmation gating achieves the **lowest road distance (`9.090 km/order`, `-24.64%`)** and **lowest unit cost (`PKR 356.83/order`, `-23.86%` = `~PKR 2.80M/day` at 25k orders)**, while illustrating the real operational trade-off between multi-drop bundling savings and tight single-order SLA windows (`68.72%` vs `75.51%` Hungarian).
+3. **OR-Tools Rolling VRP (`pywrapcp.RoutingModel` + COD Gate):** Multi-drop chaining (`1–3` co-directional stops within `25 kg` bike capacity) plus pre-dispatch COD confirmation gating achieves the **lowest road distance (`9.090 km/order`, `-24.64%`)** and **lowest unit cost (`PKR 356.83/order`, `-23.86%` vs Greedy; an illustrative `~PKR 2.80M/day` if scaled to 25k orders)**, while illustrating the real operational trade-off between multi-drop bundling savings and tight single-order SLA windows (`68.72%` vs `75.51%` Hungarian).
+
+### Caveats
+- **Weak reference.** Every saving above is measured against `Greedy`, which ignores prep time and pulls riders across zones. In the same twin, the historical-dispatcher replay used for validation scores better than all three rules (`90.6%` on time, `7.17 km` and `PKR 275` per order), although it is flattered by knowing true prep times.
+- **Where Hungarian wins.** Greedy is more on time than Hungarian on 5 of the 6 normal days (e.g. `88.7%` vs `84.6%` on `2026-04-09`); Hungarian's overall lead comes from the 4 Ramadan, rain and sale days, where Greedy collapses to `43–67%`.
+- **COD gate uses hidden information.** The OR-Tools policy's gate only acts on orders the simulator already knows will be refused, with an assumed `35%` cancel / `30%` prepay response. The effect is small (`450` → `423` doorstep refusals, `25` extra cancellations), but a real gate would also hit customers who would have paid.
+- **Saturated fleet.** Utilization is `99.2%` under every rule, so on-time rates mostly reflect rider shortage on hard days; results could rank differently with more riders.
 
 ---
 
 ## 3. Task 3 — Gymnasium RL for Proactive Rider Repositioning (`src/raftar/rl/`)
 
 ### MDP Formulation (`LahoreRepositioningEnv`)
-- **State (`Box(30,)`):** Idle riders (`6`), backlog queue (`6`), **Day 2 40-min ahead H3 demand forecast** (`6`), net projected supply-minus-demand gap (`6`), and `[hour_sin, hour_cos, is_ramadan, is_pre_iftar, is_rain_now, is_sale_day]` (`6`).
+- **State (`Box(30,)`):** Idle riders (`6`), backlog queue (`6`), **40-min-ahead demand forecast** (`6`; generated inside the environment as true demand with ~8% noise, not the Day 2 H3 model, so it is close to perfect except in storms), net projected supply-minus-demand gap (`6`), and `[hour_sin, hour_cos, is_ramadan, is_pre_iftar, is_rain_now, is_sale_day]` (`6`).
 - **Action (`Discrete(13)`):** Action `0 = HOLD` (`0` deadhead km) or Actions `1..12` moving `4` idle riders along real OSRM corridors connecting commercial lunch hubs (`Gulberg III`, `Model Town`, `Samanabad`) and suburban evening hubs (`DHA Phase 5`, `Johar Town`, `Wapda Town`).
 - **Reward:** $r_t = \frac{1}{25}\big(+1.8 N_{\text{on\_time}} - 4.5 N_{\text{late}} - 9.0 N_{\text{overflow}} - 0.30 D_{\text{reposition\_km}} - 1.5 \mathbb{I}\{\text{invalid}\}\big)$.
 
@@ -54,14 +63,16 @@ All three policies were evaluated inside the exact same SimPy Digital Twin on th
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **`1_No_Repositioning`** | `31.77` | `81.05%` | `89.11%` | `86.44%` | `76.81%` | `71.83%` | `0.0` | `0.0` |
 | **`2_Reactive_Queue_Rule`** | `72.85` | `87.08%` | `96.10%` | `91.70%` | `86.03%` | **`74.48%`** | `269.2` | `0.0` |
-| **`3_DQN_Repositioning`** | `74.43` | `90.08%` | `97.41%` | `97.66%` | `92.58%` | `72.66%` | `1,373.8` | `226.7` |
-| **`4_PPO_Repositioning`** | **`87.52`** | **`90.00%`** | **`99.06%`** | **`95.97%`** | **`91.33%`** | `73.63%` | `621.5` | **`0.0`** |
+| **`3_DQN_Repositioning`** | `74.43` | **`90.08%`** | `97.41%` | `97.66%` | `92.58%` | `72.66%` | `1,373.8` | `226.7` |
+| **`4_PPO_Repositioning`** | **`87.52`** | `90.00%` | **`99.06%`** | **`95.97%`** | **`91.33%`** | `73.63%` | `621.5` | **`0.0`** |
+
+Each cell averages `18` seeded 24-hour episodes; each agent comes from one training run. PPO has the best reward, not the best of everything: DQN is marginally more on time overall, and the reactive rule is cheapest (`PKR 38,421` vs `42,506` per day). Before Iftar PPO is slightly *dearer* than not moving at all (`PKR 24,437` vs `24,121`) because of repositioning km, while the reactive rule costs `PKR 16,921`.
 
 ### Honest Engineering Discussion: Where RL Helped vs. Where It Didn't
 1. **Where RL Helped Strongly (Predictable Spatial-Temporal Imbalances):**
-   - During **Regular Suburban Dinner (`89.11%` → `99.06%`)**, **Ramadan Pre-Iftar (`86.44%` → `95.97%`)**, and **Mega-Sale Surges (`76.81%` → `91.33%`, `-27.4%` total cost)**, `PPO` reads `hour_sin/cos` + Day 2's demand forecast to pre-stage idle commercial-zone riders into `DHA Phase 5` and `Johar Town` **20–40 minutes before** the surge hits—beating `Reactive_Queue_Rule` (`91.70%` Iftar), which waits until backlogs already overflow.
-   - Unlike `DQN` (which burned `226.7 km/day` in noisy off-peak deadhead moves due to Q-value overestimation on nearly tied actions), `PPO` learned **zero (`0.00 km`) wasted off-peak movement**, strictly selecting `Action 0 (HOLD)` during calm morning hours.
-2. **Where RL Did NOT Help (Out-of-Distribution Simultaneous Shocks):**
+   - During **Regular Suburban Dinner (`89.11%` → `99.06%`)**, **Ramadan Pre-Iftar (`86.44%` → `95.97%`)**, and **Mega-Sale Surges (`76.81%` → `91.33%`, `-27.4%` total cost)**, `PPO` uses `hour_sin/cos` and the environment's 40-min forecast to move idle commercial-zone riders toward `DHA Phase 5` and `Johar Town` before queues build, beating `Reactive_Queue_Rule` on time (`91.70%` Iftar), which waits until backlogs already overflow. (How far ahead it moves riders was not measured.)
+   - Unlike `DQN` (which burned `226.7 km/day` in off-peak deadhead moves, plausibly from Q-value noise on nearly tied actions), `PPO` learned **zero (`0.00 km`) wasted off-peak movement**, strictly selecting `Action 0 (HOLD)` during calm morning hours.
+2. **Where RL Did NOT Help (Unforecasted Citywide Shocks):** flash-rain days are one of the four training situations; what the agent lacks is warning, since the forecast omits the storm (it sees rain only once it starts).
    - During **Unforecasted Flash-Rain Shocks** (`71.83%` → `73.63%`, `Reactive_Queue_Rule` `74.48%`), a sudden cloudburst hits *all 6 hubs simultaneously* without prior warning in the 40-min forecast while slowing street transit. Because **no hub has genuine idle surplus**, moving riders locks them in rain-soaked transit rather than serving local queues (`DQN` actually loses money: `PKR 123,380` vs `PKR 89,763` baseline!). In citywide simultaneous supply crunches, dynamic surge pricing / SLA buffer widening (`Day 2 Rain P90`) is required instead of spatial repositioning.
 
 ---
@@ -70,7 +81,7 @@ All three policies were evaluated inside the exact same SimPy Digital Twin on th
 
 ### UrduLish Customer Delivery Agent (`delivery_agent.py`)
 - Implements 5 verified tools (`get_order_status_and_eta`, `reschedule_delivery`, `clarify_delivery_address`, `confirm_cod_order`, `raise_customer_complaint`) connected directly to PostGIS, Day 1's Roman-Urdu normalizer + `5,450`-POI landmark geocoder, and Day 2's calibrated ETA range formatter.
-- **Zero-Hallucination Guarantee:** Enforces a deterministic post-generation verifier (`verify_grounded_reply`) checking that every number and status claim in any response exists verbatim in the tool JSON payload, rejecting ungrounded numbers or fabricated statuses (`100%` pass rate across valid + adversarial `#99999999` tests, audited in PostGIS `agent_action_audit`).
+- **Grounding check:** Enforces a deterministic post-generation verifier (`verify_grounded_reply`) checking that every number and status claim in any response exists verbatim in the tool JSON payload, rejecting ungrounded numbers or fabricated statuses (`100%` pass rate across valid + adversarial `#99999999` tests, audited in PostGIS `agent_action_audit`). Replies are fixed UrduLish templates filled from tool output; an optional Gemini rewrite runs only with an API key and is replaced by the template if the verifier finds a number or status not in the tool output. All `6` recorded demo turns and the live page use the templates (`used_llm = false`), so the `100%` pass rate shows the guard on templates, not on live LLM text. The verifier checks numbers and status words only, not other promises a reply might make.
 
 ### Operations Copilot (`ops_copilot.py`)
 - Answers UrduLish root-cause queries (e.g., *"Aaj DHA hub mein late deliveries kyun barh gayi?"*) by computing exact hub-day vs. 30-day baseline SQL decompositions (`HUB_DH5` on `2026-04-05`: late rate `5.65%` → `25.3%` driven by `826` rain orders lifting traffic `1.38x` → `1.63x`, rider turnout dropping `62` → `50`, `+34.0%` Ramadan Iftar volume surge, and `2.02x` peak capacity overload at `17:00`).

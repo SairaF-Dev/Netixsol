@@ -220,7 +220,7 @@
     }
   ],
   "honest_findings": {
-    "where_rl_helped": "During predictable spatial imbalances (Ramadan Pre-Iftar & Suburban Dinner), PPO reads hour_sin/cos + Day 2's 60m demand forecast to pre-stage idle Gulberg/Model Town riders into DHA Phase 5 & Johar Town 20-40 min BEFORE the surge\u2014lifting Ramadan Iftar On-Time SLA from 86.44% to 95.97% and cutting penalty+deadhead cost from PKR 24120.6 to PKR 24436.6.",
-    "where_rl_did_not_help": "During sudden unforecasted Flash-Rain Shocks (out-of-distribution simultaneous surge across ALL 6 hubs when the 60m forecast had no rain warning), no hub has true idle surplus: PPO barely shifts On-Time SLA (71.83% -> 73.63%) while spending 469.16 km in slow rain transit. Additionally, DQN's value-estimation noise incurs higher off-peak empty deadhead km than PPO."
+    "where_rl_helped": "Where demand shifts predictably, PPO beats leaving riders in place: before Iftar 86.4% -> 96.0% on time, regular peak 89.1% -> 99.1%, sale days 76.8% -> 91.3%. It sees a 40-minute demand forecast (made inside the simulator: true demand with about 8% noise, not the Day 2 model), so it can move riders before queues build. It is not the cheapest: the simple queue rule costs PKR 38,421 a day against PPO's PKR 42,506, at 87.1% on time against 90.0%.",
+    "where_rl_did_not_help": "In a sudden storm every hub is short at once, so there are no spare riders to move. Storm days are part of training; what the agent lacks is warning, because the forecast leaves the storm out. PPO moves on-time only from 71.8% to 73.6% while driving 469 km to reposition, and the simple queue rule does better (74.5%). DQN also wastes 227 km a day moving riders in quiet hours; PPO wastes none."
   }
 }

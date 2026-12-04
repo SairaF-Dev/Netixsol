@@ -662,7 +662,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="view-intro">
           <div class="vi-eyebrow">Day 4 · Simulation</div>
           <h1 class="vi-title">Testing dispatch rules in a simulated Lahore</h1>
-          <p class="vi-desc">You can't try a new dispatch rule on 25,000 real customers. We built a simulator of the city, within 6.2% of our historical data on six key measures, and ran three rules over the same 10 days, including Ramadan, rain, weekend and sale days. <strong>OR-Tools re-planning</strong> drove the fewest kilometres per order; <strong>Hungarian batching</strong> delivered fastest.</p>
+          <p class="vi-desc">You can't try a new dispatch rule on 25,000 real customers. We built a simulator of the city, within 6.2% of our historical data on six key measures, and ran three rules over the same 10 days, including Ramadan, rain, weekend and sale days. <strong>OR-Tools re-planning</strong> drove the fewest kilometres per order; <strong>Hungarian batching</strong> delivered fastest. The savings are measured against a weak greedy rule: a replay of the historical dispatcher, which knows each order&rsquo;s true prep time, did better than all three (91% on time, PKR 275 an order).</p>
         </div>
 
         <div class="split-3" style="margin-bottom:16px;">
@@ -679,7 +679,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="stat-tile highlight">
             <div class="sk">OR-Tools re-planning</div>
             <div class="sv">&minus;24.6% km</div>
-            <div class="ss">per order; cost PKR 469 &rarr; 357</div>
+            <div class="ss">per order vs. greedy; cost PKR 469 &rarr; 357, but on time only 69%</div>
           </div>
         </div>
 
@@ -740,7 +740,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <select id="d4PolFilter" aria-label="Filter by dispatch rule" onchange="updateD4DailyPolTable()" style="width:220px; min-height:34px; padding:4px 10px; font-size:0.8125rem;">
               <option value="ALL">All three rules</option>
               <option value="1_Greedy_Immediate">Greedy Immediate (FIFO)</option>
-              <option value="2_Hungarian_Batch_5m">Hungarian 5m Batch</option>
+              <option value="2_Hungarian_Batch_5m">Hungarian, batch every 2 min</option>
               <option value="3_ORTools_Rolling_VRP">OR-Tools Rolling VRP</option>
             </select>
           </div>
@@ -753,7 +753,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="view-intro">
           <div class="vi-eyebrow">Day 4 · Reinforcement learning</div>
           <h1 class="vi-title">Moving idle riders before the rush, not after</h1>
-          <p class="vi-desc">Before Iftar and dinner, suburban hubs like DHA and Johar Town run short of riders while Gulberg and Model Town have spare. A PPO agent learned when to send riders ahead of time, lifting on-time delivery before Iftar from 86% to 96%. It did not help in sudden citywide rain, when no hub has riders to spare. Move the sliders to see what it decides.</p>
+          <p class="vi-desc">Before Iftar and dinner, suburban hubs like DHA and Johar Town run short of riders while Gulberg and Model Town have spare. A PPO agent learned when to send riders ahead of time, lifting on-time delivery before Iftar from 86% to 96%. It did not help in sudden citywide rain, when no hub has riders to spare. This runs in a simplified six-hub simulator whose 40-minute forecast is nearly perfect, so treat it as a proof of idea. Move the sliders to see what it decides.</p>
         </div>
 
         <div class="workbench">
@@ -796,7 +796,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
               <div class="stat-tile highlight">
                 <div class="sk">On time before Iftar</div>
                 <div class="sv">86% &rarr; 96%</div>
-                <div class="ss">riders moved 20&ndash;40 min before the rush</div>
+                <div class="ss">moves riders using a 40-min demand forecast</div>
               </div>
               <div class="stat-tile">
                 <div class="sk">Wasted km when it&rsquo;s quiet</div>
@@ -806,7 +806,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
               <div class="stat-tile">
                 <div class="sk">Sudden heavy rain</div>
                 <div class="sv">72% &rarr; 74%</div>
-                <div class="ss">little gain: no hub has riders to spare</div>
+                <div class="ss">little gain; a simple queue rule did better (74.5%)</div>
               </div>
             </div>
 
@@ -850,7 +850,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="view-intro">
           <div class="vi-eyebrow">Day 4 · Customer agent</div>
           <h1 class="vi-title">A support agent that won't make up an ETA</h1>
-          <p class="vi-desc">Customers write in Roman Urdu and English. The agent can check status and ETA, reschedule, fix an address, confirm a COD order or log a complaint, and every number it gives comes from the order record. Pick an order and try a message. The fake order <strong>#99999999</strong> shows what happens when there is no record to answer from.</p>
+          <p class="vi-desc">Customers write in Roman Urdu and English. The agent can check status and ETA, reschedule, fix an address, confirm a COD order or log a complaint, and every number it gives comes from the order record. Replies here are fixed templates filled from that record; an optional LLM rewrite is checked the same way. Pick an order and try a message. The fake order <strong>#99999999</strong> shows what happens when there is no record to answer from.</p>
         </div>
 
         <div class="workbench">
@@ -1842,12 +1842,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     const HUMAN_LABELS = {
       '1_Greedy_Immediate': 'Greedy Immediate (FIFO)',
-      '2_Hungarian_Batch_5m': 'Hungarian 5m Batch + JIT',
+      '2_Hungarian_Batch_5m': 'Hungarian 2-min Batch + JIT',
       '3_ORTools_Rolling_VRP': 'OR-Tools Rolling VRP',
       '1_No_Repositioning': 'No Repositioning (Local Only)',
       '2_Reactive_Queue_Rule': 'Reactive Queue Rule',
       '3_DQN_Repositioning': 'DQN Agent',
-      '4_PPO_Repositioning': 'PPO Agent (Production)',
+      '4_PPO_Repositioning': 'PPO Agent',
       'Rider_Chosen_Order': 'Rider-Chosen Baseline',
       'Nearest_Neighbour': 'Nearest Neighbour',
       'Two_Opt_Local_Search': '2-Opt Local Search',
@@ -2016,7 +2016,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const dates = [...new Set(DATA.d4_pol_daily.map(r => r.sim_date))].sort();
       const specs = [
         ['1_Greedy_Immediate', 'Greedy, first come first served', '#b8ad98'],
-        ['2_Hungarian_Batch_5m', 'Hungarian batching every 5 min', '#5f574b'],
+        ['2_Hungarian_Batch_5m', 'Hungarian batching every 2 min', '#5f574b'],
         ['3_ORTools_Rolling_VRP', 'OR-Tools re-planning', '#e08a1e']
       ];
       const datasets = specs.map(([key, label, col]) => ({

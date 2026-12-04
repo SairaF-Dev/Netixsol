@@ -793,7 +793,7 @@ def twin_validation(daily: pd.DataFrame, val_df: pd.DataFrame, out: Path | None 
     return _save(fig, out)
 
 
-POLICY_NAMES = {"1_Greedy_Immediate": "Nearest free rider", "2_Hungarian_Batch_5m": "Batch every 5 min",
+POLICY_NAMES = {"1_Greedy_Immediate": "Nearest free rider", "2_Hungarian_Batch_5m": "Batch every 2 min",
                 "3_ORTools_Rolling_VRP": "Rolling OR-Tools"}
 POLICY_COLS = {"1_Greedy_Immediate": GREY_LIGHT, "2_Hungarian_Batch_5m": GREY_MID, "3_ORTools_Rolling_VRP": MARK}
 
@@ -854,10 +854,11 @@ def policies_10day(daily_df: pd.DataFrame, summary_df: pd.DataFrame, out: Path |
     note = ""
     if len(ort) and float(ort["on_time_pct"].iloc[0]) < float(s["on_time_pct"].max()):
         top = s.loc[s["on_time_pct"].idxmax()]
-        note = (f" It gives up some on-time delivery for that: {float(ort['on_time_pct'].iloc[0]):.0f}% against "
+        note = (f" OR-Tools gives up some on-time delivery for that: {float(ort['on_time_pct'].iloc[0]):.0f}% against "
                 f"{float(top['on_time_pct']):.0f}% for {POLICY_NAMES.get(top['policy_name'], top['policy_name']).lower()}.")
     headline(fig, f"Rolling OR-Tools dispatch costs {saved:.0f}% less per order than sending the nearest free rider",
-             f"Three policies replayed on the same {int(s['total_orders'].iloc[0]):,} orders over 10 simulated days.{note}")
+             f"Three policies replayed on the same {int(s['total_orders'].iloc[0]):,} orders over 10 simulated days. "
+             f"The nearest-free-rider reference ignores prep time and zones, so it is a weak baseline.{note}")
     _top_space(fig)
     return _save(fig, out)
 

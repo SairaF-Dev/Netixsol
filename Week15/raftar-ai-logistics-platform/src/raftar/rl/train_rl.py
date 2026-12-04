@@ -285,28 +285,43 @@ def train_and_evaluate_rl_repositioning(
 
     fig_path = rl_learning(curve_df, eval_df)
 
-    iftar_no = eval_df[(eval_df["policy_name"] == "1_No_Repositioning") & (eval_df["regime"] == "Ramadan_Iftar")].iloc[0]
-    iftar_ppo = eval_df[(eval_df["policy_name"] == "4_PPO_Repositioning") & (eval_df["regime"] == "Ramadan_Iftar")].iloc[0]
-    rain_no = eval_df[(eval_df["policy_name"] == "1_No_Repositioning") & (eval_df["regime"] == "Flash_Rain_Shock")].iloc[0]
-    rain_ppo = eval_df[(eval_df["policy_name"] == "4_PPO_Repositioning") & (eval_df["regime"] == "Flash_Rain_Shock")].iloc[0]
-
     summary = {
         "overall": overall_df.to_dict(orient="records"),
         "by_regime": eval_df.to_dict(orient="records"),
-        "honest_findings": {
-            "where_rl_helped": (
-                f"During predictable spatial imbalances (Ramadan Pre-Iftar & Suburban Dinner), PPO reads hour_sin/cos + "
-                f"Day 2's 60m demand forecast to pre-stage idle Gulberg/Model Town riders into DHA Phase 5 & Johar Town "
-                f"20-40 min BEFORE the surge—lifting Ramadan Iftar On-Time SLA from {iftar_no['on_time_pct']}% to "
-                f"{iftar_ppo['on_time_pct']}% and cutting penalty+deadhead cost from PKR {iftar_no['total_cost_pkr']} to PKR {iftar_ppo['total_cost_pkr']}."
-            ),
-            "where_rl_did_not_help": (
-                f"During sudden unforecasted Flash-Rain Shocks (out-of-distribution simultaneous surge across ALL 6 hubs "
-                f"when the 60m forecast had no rain warning), no hub has true idle surplus: PPO barely shifts On-Time SLA "
-                f"({rain_no['on_time_pct']}% -> {rain_ppo['on_time_pct']}%) while spending {rain_ppo['reposition_km_per_day']} km "
-                f"in slow rain transit. Additionally, DQN's value-estimation noise incurs higher off-peak empty deadhead km than PPO."
-            ),
-        },
+        "honest_findings": honest_findings(eval_df, overall_df),
     }
     (settings.processed_dir / "day4_rl_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     return overall_df, eval_df, summary, fig_path
+
+
+def honest_findings(eval_df: pd.DataFrame, overall_df: pd.DataFrame) -> dict[str, str]:
+    """Plain-language findings, built only from the evaluation numbers."""
+
+    def cell(policy: str, regime: str, col: str) -> float:
+        row = eval_df[(eval_df["policy_name"] == policy) & (eval_df["regime"] == regime)]
+        return float(row[col].iloc[0])
+
+    def overall(policy: str, col: str) -> float:
+        return float(overall_df.loc[overall_df["policy_name"] == policy, col].iloc[0])
+
+    no, rule, dqn, ppo = "1_No_Repositioning", "2_Reactive_Queue_Rule", "3_DQN_Repositioning", "4_PPO_Repositioning"
+    ot = "on_time_pct"
+    helped = (
+        f"Where demand shifts predictably, PPO beats leaving riders in place: before Iftar "
+        f"{cell(no, 'Ramadan_Iftar', ot):.1f}% -> {cell(ppo, 'Ramadan_Iftar', ot):.1f}% on time, regular peak "
+        f"{cell(no, 'Regular_Peak', ot):.1f}% -> {cell(ppo, 'Regular_Peak', ot):.1f}%, sale days "
+        f"{cell(no, 'Sale_Surge', ot):.1f}% -> {cell(ppo, 'Sale_Surge', ot):.1f}%. It sees a 40-minute demand forecast "
+        f"(made inside the simulator: true demand with about 8% noise, not the Day 2 model), so it can move riders "
+        f"before queues build. It is not the cheapest: the simple queue rule costs PKR {overall(rule, 'total_cost_pkr'):,.0f} "
+        f"a day against PPO's PKR {overall(ppo, 'total_cost_pkr'):,.0f}, at {overall(rule, ot):.1f}% on time against "
+        f"{overall(ppo, ot):.1f}%."
+    )
+    not_helped = (
+        f"In a sudden storm every hub is short at once, so there are no spare riders to move. Storm days are part of "
+        f"training; what the agent lacks is warning, because the forecast leaves the storm out. PPO moves on-time only "
+        f"from {cell(no, 'Flash_Rain_Shock', ot):.1f}% to {cell(ppo, 'Flash_Rain_Shock', ot):.1f}% while driving "
+        f"{cell(ppo, 'Flash_Rain_Shock', 'reposition_km_per_day'):.0f} km to reposition, and the simple queue rule does "
+        f"better ({cell(rule, 'Flash_Rain_Shock', ot):.1f}%). DQN also wastes {overall(dqn, 'offpeak_wasted_km'):.0f} km "
+        f"a day moving riders in quiet hours; PPO wastes none."
+    )
+    return {"where_rl_helped": helped, "where_rl_did_not_help": not_helped}

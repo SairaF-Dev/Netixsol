@@ -114,8 +114,8 @@ def run_greedy_dispatch_day(day_ds: DayTwinDataset) -> TwinDayMetrics:
 
 def run_hungarian_batch_day(day_ds: DayTwinDataset, batch_interval_mins: float = 2.0) -> TwinDayMetrics:
     """
-    Policy 2 — `2_Hungarian_Batch_5m`:
-      - Buffers incoming orders into 5-minute batch waves (`t = 5, 10, 15, ...`).
+    Policy 2 — `2_Hungarian_Batch_5m` (name kept for stored results; batches every `batch_interval_mins`, default 2):
+      - Buffers incoming orders into short batch waves (`t = 2, 4, 6, ...` at the default).
       - Applies Day 2 Just-in-Time (`est_prep_q38_mins`) prep gating so orders with long remaining
         kitchen prep wait for the next batch rather than locking riders idle at counters.
       - Solves global minimum-cost bipartite matching between riders and orders via
