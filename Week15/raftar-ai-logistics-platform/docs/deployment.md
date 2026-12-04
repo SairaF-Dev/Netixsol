@@ -1,5 +1,7 @@
 # Live deployment on GitHub Codespaces
 
+Live link: https://raftar-live-69rj995jx6vphr6xx-8015.app.github.dev/
+
 The real-time platform runs in a GitHub Codespace (4 cores, 16 GB) with Docker Compose:
 OSRM with the Lahore road graph, Redis, the API, the dispatcher, Prometheus and Grafana.
 A simulated evening runs in a loop, so the map is busy whenever someone opens the link:

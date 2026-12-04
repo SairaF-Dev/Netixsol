@@ -3,7 +3,7 @@
 Two browser windows:
 
 - **Portal** (Days 1–5 results): https://sairafatima193-raftar-ai-logistics-platform.static.hf.space
-- **Live platform** (Day 5): `http://localhost:8015/` or the Codespaces link
+- **Live platform** (Day 5): https://raftar-live-69rj995jx6vphr6xx-8015.app.github.dev/ (Codespaces) or `http://localhost:8015/`
 
 The brief asks for eight moments; each one is marked **[1]** to **[8]**.
 

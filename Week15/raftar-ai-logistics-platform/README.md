@@ -1,6 +1,7 @@
 # RaftarExpress — AI Last-Mile Logistics Platform (Week 15 Capstone)
 
 **Unified Live Platform (Days 1–5 Workbench):** https://sairafatima193-raftar-ai-logistics-platform.static.hf.space  
+**Live Real-time System (Day 5, GitHub Codespaces):** https://raftar-live-69rj995jx6vphr6xx-8015.app.github.dev/ (press Continue on GitHub's notice; see [docs/deployment.md](docs/deployment.md))  
 **Hugging Face Space Repository:** https://huggingface.co/spaces/sairafatima193/raftar-ai-logistics-platform  
 **Day 1 Standalone Archive Link:** https://sairafatima193-raftar-ai-logistics-day1.static.hf.space
 
