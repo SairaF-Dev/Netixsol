@@ -35,6 +35,25 @@ STATUS_FORBIDDEN_CLAIMS = {
     "NOT_FOUND": [r"\bmin(?:s|utes?)?\b"] + _SAYS_DELIVERED + _SAYS_EN_ROUTE + _SAYS_PREPARING + _SAYS_ARRIVING,
 }
 
+# How each status reads to a customer (Roman Urdu).
+STATUS_PLAIN = {
+    "PREPARING_AT_HUB": "order hub par tayyar ho raha hai",
+    "EN_ROUTE_WITH_RIDER": "rider order le kar aap ki taraf aa raha hai",
+    "HELD_FOR_COD_CONFIRMATION": "order aap ki COD confirmation ka intezar kar raha hai",
+    "DELIVERED": "order deliver ho chuka hai",
+    "NOT_FOUND": "yeh order system mein nahi mila",
+}
+
+# Internal fields a customer never needs to see; the LLM is not shown them.
+_INTERNAL_KEYS = {
+    "status_code", "hub_id", "rider_id", "pin_lat", "pin_lon", "old_confidence", "new_confidence",
+    "eta_p50_mins", "eta_p90_mins", "priority", "confirmation_mode", "category", "recorded_details",
+    "error", "reason", "normalized_address", "address_confidence", "cod_risk_prob", "dropoff_lat", "dropoff_lon",
+    "road_distance_km", "scheduled_slot", "cod_confirmed",
+}
+# System codes and jargon that must not reach a customer: SNAKE_CASE codes, hub/rider IDs, model terms.
+_JARGON = re.compile(r"\b[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+\b|\bRDR\d+\b|\bP[59]0\b|(?i:\bconfidence\b|\bcalibrated\b|\ben[\s-]route\b)")
+
 AGENT_TOOLS = (
     "get_order_status_and_eta",
     "reschedule_delivery",
@@ -88,6 +107,27 @@ class AgentTurnResult:
     router: str = "keywords"  # "llm" when Gemini chose the tool
     llm_candidate: str | None = None  # the LLM's draft reply, kept even when rejected
     llm_verdict: str = "not_run"  # accepted | rejected: <reason> | error: <type> | not_run
+
+
+_SLOT_DAY = re.compile(r"\b(aaj|kal|parson|today|tomorrow)\b", re.I)
+_SLOT_PART = re.compile(r"\b(subah|dopahar|sham|shaam|raat|morning|evening|night)\b", re.I)
+_SLOT_HOUR = re.compile(r"\b(\d{1,2}(?::\d{2})?)\s*(baje|pm|am)\b", re.I)
+
+
+def normalise_slot(text: str) -> str:
+    """Pull a clean delivery time ("kal shaam 6 baje") out of a customer message; '' if none."""
+    if _SLOT_HOUR.search(text) is None and _SLOT_DAY.search(text) is None and _SLOT_PART.search(text) is None:
+        return ""
+    parts = []
+    for rx in (_SLOT_DAY, _SLOT_PART):
+        m = rx.search(text)
+        if m:
+            parts.append(m.group(1).lower().replace("sham", "shaam").replace("shaaam", "shaam"))
+    h = _SLOT_HOUR.search(text)
+    if h:
+        unit = h.group(2).lower()
+        parts.append(f"{h.group(1)} {unit}" if unit == "baje" else f"{h.group(1)} {unit.upper()}")
+    return " ".join(parts)
 
 
 class UrduLishDeliveryAgent:
@@ -273,7 +313,9 @@ class UrduLishDeliveryAgent:
                 "reschedule_allowed": False,
                 "reason": "Order pehle hi deliver ho chuka hai, is liye reschedule mumkin nahi.",
             }
-        clean_slot = requested_slot.strip() or "Today 19:00-20:00"
+        raw_slot = requested_slot.strip()
+        # A short slot (the LLM router's) is kept as given; a long one is a whole sentence, so pull the time out.
+        clean_slot = (raw_slot if len(raw_slot) <= 25 else normalise_slot(raw_slot) or raw_slot) or "Today 19:00-20:00"
         rec["scheduled_slot"] = clean_slot
         rec["eta_range_banner"] = f"Scheduled ({clean_slot})"
         return {
@@ -418,56 +460,59 @@ class UrduLishDeliveryAgent:
                 "Main andazay se koi ETA ya status nahi bata sakta — please apna Order ID dobara check karein."
             )
 
+        status = STATUS_PLAIN.get(str(out.get("status_code")), "")
+        banner = str(out.get("eta_range_banner", ""))
+        if banner.startswith("Scheduled (") and banner.endswith(")"):
+            eta_txt = f"Delivery '{banner[len('Scheduled ('):-1]}' par hogi."
+        else:
+            eta_txt = f"Andazan {banner} mein pohanch jaye ga."
+
         if tool_name == "get_order_status_and_eta":
             st = out["status_code"]
             if st == "DELIVERED":
-                return (
-                    f"Order #{order_id} ({out['area_name']}) rider {out['rider_id']} ke zariye "
-                    f"deliver ho chuka hai (Amount: PKR {out['order_value_pkr']})."
-                )
+                return f"Aap ka order #{order_id} ({out['area_name']}) deliver ho chuka hai. RaftarExpress ka shukriya!"
             if st == "HELD_FOR_COD_CONFIRMATION":
                 return (
-                    f"Order #{order_id} ({out['area_name']}, PKR {out['order_value_pkr']} COD) abhi hub {out['hub_id']} "
-                    f"par aapki confirmation ka intezar kar raha hai. Confirm hone ke baad estimated delivery {out['eta_range_banner']} hai."
+                    f"Aap ka order #{order_id} (PKR {out['order_value_pkr']}, cash on delivery) aap ki confirmation ka "
+                    f"intezar kar raha hai. Confirm hote hi bhej diya jaye ga."
                 )
-            return (
-                f"Order #{order_id} ka current status {st} hai (Hub {out['hub_id']}, Rider {out['rider_id']}). "
-                f"Calibrated delivery ETA {out['eta_range_banner']} hai (P50: {out['eta_p50_mins']} min, P90: {out['eta_p90_mins']} min)."
-            )
+            return f"Aap ka order #{order_id}: {status}. {eta_txt}"
 
         if tool_name == "reschedule_delivery":
             if not out.get("reschedule_allowed", False):
-                return f"Order #{order_id} already DELIVERED hai, is liye reschedule mumkin nahi hai."
-            return (
-                f"Jee zaroor! Order #{order_id} (Status: {out['status_code']}) ko naye time slot "
-                f"'{out['new_slot']}' par reschedule kar diya gaya hai (Hub {out['hub_id']})."
-            )
+                return f"Order #{order_id} pehle hi deliver ho chuka hai, is liye waqt badla nahi ja sakta."
+            return f"Jee zaroor! Order #{order_id} ab '{out['new_slot']}' par deliver hoga."
 
         if tool_name == "clarify_delivery_address":
+            if out.get("status_code") == "DELIVERED":
+                return f"Order #{order_id} pehle hi deliver ho chuka hai, is liye address ab badla nahi ja sakta."
+            if float(out.get("new_confidence", 0)) >= 0.70:
+                return (
+                    f"Shukriya! Order #{order_id} ka address update ho gaya hai ({out['matched_landmark']} ke paas). "
+                    f"{eta_txt}"
+                )
             return (
-                f"Shukriya! Order #{order_id} ka updated address '{out['normalized_address']}' "
-                f"(Landmark: {out['matched_landmark']}, Pin: {out['pin_lat']}, {out['pin_lon']}) save ho gaya hai. "
-                f"Address confidence {out['old_confidence']} se barh kar {out['new_confidence']} ho gaya hai; updated ETA: {out['eta_range_banner']}."
+                f"Shukriya, order #{order_id} ka address note kar liya hai. Location poori tarah match nahi hui, "
+                "is liye qareeb ka koi mashhoor landmark bhi bata dein."
             )
 
         if tool_name == "confirm_cod_order":
             disc_txt = (
-                f"PKR {out['discount_applied_pkr']} prepay discount ke baad payable PKR {out['payable_amount_pkr']} hai."
+                f"PKR {out['discount_applied_pkr']} discount ke baad aap ko PKR {out['payable_amount_pkr']} dene hon ge."
                 if out["discount_applied_pkr"] > 0
-                else f"COD amount PKR {out['payable_amount_pkr']} confirm ho gaya hai."
+                else f"Delivery par PKR {out['payable_amount_pkr']} cash dena hoga."
             )
-            return (
-                f"Bohat shukriya! Order #{order_id} ({out['confirmation_mode']}) dispatch ke liye release kar diya gaya hai "
-                f"(Status: {out['status_code']}). {disc_txt} Expected ETA: {out['eta_range_banner']}."
-            )
+            if out.get("status_code") == "DELIVERED":
+                return f"Order #{order_id} pehle hi deliver ho chuka hai, is liye ab confirmation ki zaroorat nahi."
+            return f"Bohat shukriya! Order #{order_id} confirm ho gaya hai. {disc_txt} {eta_txt}"
 
         if tool_name == "raise_customer_complaint":
             return (
-                f"Aapki takleef ke liye maazrat! Order #{order_id} ke liye complaint ticket {out['ticket_id']} "
-                f"({out['priority']}, Category: {out['category']}) darj kar li gayi hai. Hamari support team {out['sla_callback_mins']} min mein rabta karegi."
+                f"Aap ki takleef ke liye maazrat! Order #{order_id} ki shikayat darj ho gayi hai (ticket {out['ticket_id']}). "
+                f"Hamari team {out['sla_callback_mins']} minute mein aap se rabta kare gi."
             )
 
-        return f"Order #{order_id}: Status {out.get('status_code')}."
+        return f"Order #{order_id}: {status}."
 
     def handle_message(self, user_message: str, explicit_order_id: int | None = None) -> AgentTurnResult:
         """Route a customer UrduLish message to the right verified tool, format, verify, and audit-log."""
@@ -501,10 +546,15 @@ class UrduLishDeliveryAgent:
         verdict = "not_run"
         if self._client is not None:
             try:
-                cand = self._phrase_with_llm(user_message, tool_name, tool_out)
-                problem = self.grounding_problem(cand, tool_out) if cand else "empty reply"
-                if problem is None and re.search(r"[؀-ۿऀ-ॿ]", cand):
+                view = self.customer_view(tool_out)
+                cand = self._phrase_with_llm(user_message, tool_name, view)
+                # Check against what the LLM was shown (plus the true status), so hidden fields can't leak.
+                problem = self.grounding_problem(cand, {**view, "status_code": tool_out.get("status_code", "NOT_FOUND")}) \
+                    if cand else "empty reply"
+                if problem is None and re.search("[؀-ۿऀ-ॿ]", cand):
                     problem = "uses Urdu or Hindi script; customers here read Roman Urdu"
+                if problem is None and (code := _JARGON.search(cand)):
+                    problem = f"shows the customer a system term '{code.group(0)}'"
                 if problem is None:
                     reply, used_llm, verdict = cand, True, "accepted"
                 else:
@@ -531,6 +581,17 @@ class UrduLishDeliveryAgent:
             llm_candidate=cand,
             llm_verdict=verdict,
         )
+
+    @staticmethod
+    def customer_view(tool_out: dict[str, Any]) -> dict[str, Any]:
+        """What the customer may be told: no internal IDs or codes, status as a plain phrase."""
+        view = {k: v for k, v in tool_out.items() if k not in _INTERNAL_KEYS}
+        view["status"] = STATUS_PLAIN.get(str(tool_out.get("status_code", "NOT_FOUND")), "")
+        if "new_confidence" in tool_out:
+            view["address_match"] = "strong" if float(tool_out["new_confidence"]) >= 0.70 else "weak, ask for a nearby landmark"
+        if "priority" in tool_out:
+            view["urgent_ticket"] = tool_out["priority"] == "HIGH_PRIORITY"
+        return view
 
     # -------------------------------------------------------------------------
     def _route_with_llm(self, user_message: str) -> tuple[str, dict[str, Any]] | None:
@@ -560,8 +621,7 @@ class UrduLishDeliveryAgent:
         if any(w in msg_low for w in ("complaint", "shikayat", "thanda", "rude", "damaged", "missing", "issue", "kharab")):
             return "raise_customer_complaint", {"complaint_category": "Food_Quality_Or_Rider_Conduct"}
         if any(w in msg_low for w in ("reschedule", "baad mein", "sham", "slot", "delay kar", "time change", "baje")):
-            slot_m = re.search(r"(\d{1,2}\s*(?:pm|am|baje)[^,.]*)", user_message, flags=re.I)
-            return "reschedule_delivery", {"requested_slot": slot_m.group(1).strip() if slot_m else "Today 19:00-20:00"}
+            return "reschedule_delivery", {"requested_slot": normalise_slot(user_message) or "Today 19:00-20:00"}
         if any(w in msg_low for w in ("address", "gali", "samne", "house", "makan", "blk", "block", "pin", "landmark")):
             addr_part = user_message.split(":", 1)[1].strip() if ":" in user_message else user_message
             return "clarify_delivery_address", {"address_text": re.sub(r"#?\b\d{5,9}\b", "", addr_part).strip()}
@@ -590,11 +650,14 @@ class UrduLishDeliveryAgent:
             "If found is false, say the order could not be found and ask them to check the number. "
             "Describe only what TOOL_JSON shows was done; do not claim other actions (such as messaging the rider) "
             "or agree to refunds or discounts it does not show. Write in Latin letters only, no Urdu or Hindi script. "
+            "Talk like a person, not a system: describe the order with the plain 'status' text, never field names, "
+            "codes or words like 'en route', 'status code', 'hub ID' or 'confidence'. The only IDs you may mention "
+            "are the order number and a complaint ticket number. If address_match is weak, ask for a nearby landmark. "
             "At most 2 short sentences."
         )
         resp = self._client.models.generate_content(
             model=settings.gemini_model,
-            contents=f"CUSTOMER_MSG: {user_message}\nTOOL_NAME: {tool_name}\nTOOL_JSON: {json.dumps(tool_out)}",
+            contents=f"CUSTOMER_MSG: {user_message}\nTOOL_NAME: {tool_name}\nTOOL_JSON: {json.dumps(tool_out, ensure_ascii=False)}",
             config=types.GenerateContentConfig(system_instruction=sys_prompt, temperature=0.0),
         )
         return (resp.text or "").strip()

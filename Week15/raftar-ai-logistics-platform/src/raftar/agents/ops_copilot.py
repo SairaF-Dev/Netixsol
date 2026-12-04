@@ -28,6 +28,40 @@ HUB_KEYWORD_ALIASES: dict[str, tuple[str, ...]] = {
 }
 
 
+# Plain names a hub manager would use, so the LLM never sees (or repeats) database field names.
+PLAIN_MEASURES = {
+    "target_date": "date",
+    "zone": "hub area",
+    "orders_today": "orders that day",
+    "baseline_daily_orders": "usual orders per day (30-day average)",
+    "order_volume_change_pct": "change in orders vs usual (%)",
+    "late_pct_today": "late deliveries that day (%)",
+    "late_pct_baseline": "usual late deliveries (%)",
+    "late_spike_pp": "rise in late deliveries (percentage points)",
+    "avg_delivery_mins_today": "average delivery time that day (minutes)",
+    "avg_delivery_mins_baseline": "usual average delivery time (minutes)",
+    "avg_promised_mins_today": "average promised time (minutes)",
+    "avg_prep_mins_today": "average kitchen wait that day (minutes)",
+    "avg_prep_mins_baseline": "usual kitchen wait (minutes)",
+    "avg_traffic_mult_today": "trips took this many times longer than in free traffic, that day",
+    "avg_traffic_mult_baseline": "trips usually take this many times longer than in free traffic",
+    "avg_road_km_today": "average trip length (km)",
+    "avg_circuity_today": "how much longer roads are than a straight line (times)",
+    "peak_hour": "busiest hour",
+    "peak_hour_orders": "orders in the busiest hour",
+    "hub_capacity_orders_hr": "orders the hub can handle per hour",
+    "peak_capacity_overload_ratio": "busiest hour load vs capacity (times)",
+    "active_riders_today": "riders on shift that day",
+    "baseline_riders": "usual riders on shift",
+    "rider_util_pct_today": "rider busy time (%)",
+    "rain_orders_today": "orders placed in rain",
+    "is_ramadan": "Ramadan day",
+    "is_sale_day": "sale day",
+    "cod_refusal_pct_today": "cash-on-delivery orders refused (%)",
+}
+_FIELD_JARGON = re.compile(r"\b[a-z]+_[a-z_]+\b|\b(?:util|mult|pct|avg)\b|\bHUB_[A-Z0-9]+\b", flags=re.I)
+
+
 @dataclass
 class CopilotAnswer:
     """Grounded Operations Copilot analytical response."""
@@ -242,37 +276,41 @@ class OperationsCopilot:
         diag = self.diagnose_hub_lateness(hub_id=hub_id, target_date=eff_date)
 
         # Build crisp deterministic UrduLish + English root-cause synthesis
+        def moved(before: float, after: float) -> str:
+            return "barh kar" if after > before else ("kam ho kar" if after < before else "barabar,")
+
         drivers = []
         if diag["rain_orders_today"] > 0:
             drivers.append(
-                f"Barish/Storm impact ({diag['rain_orders_today']} rain-window orders): traffic multiplier "
-                f"{diag['avg_traffic_mult_baseline']}x se barh kar {diag['avg_traffic_mult_today']}x ho gaya aur active riders "
-                f"{diag['baseline_riders']} se kam ho kar {diag['active_riders_today']} reh gaye"
+                f"Barish: {diag['rain_orders_today']} orders barish mein gaye. Safar free traffic se "
+                f"{diag['avg_traffic_mult_today']} guna lamba laga (aam din {diag['avg_traffic_mult_baseline']} guna), aur shift par "
+                f"{diag['active_riders_today']} riders the (aam din {round(diag['baseline_riders'])})"
             )
         if diag["is_sale_day"] or diag["order_volume_change_pct"] >= 12.0:
             drivers.append(
-                f"Demand Surge (+{diag['order_volume_change_pct']}%): orders {diag['baseline_daily_orders']} se jump ho kar "
-                f"{diag['orders_today']} par aa gaye"
+                f"Zyada orders: {diag['orders_today']} orders aaye, aam din {round(diag['baseline_daily_orders'])} aate hain "
+                f"({diag['order_volume_change_pct']:+}%)"
             )
         if diag["peak_capacity_overload_ratio"] > 1.0:
             drivers.append(
-                f"Hub Queue Bottleneck ({diag['peak_hour']}): {diag['peak_hour_orders']} orders/hr vs {diag['hub_capacity_orders_hr']}/hr "
-                f"capacity ({diag['peak_capacity_overload_ratio']}x load), jis se prep wait {diag['avg_prep_mins_baseline']} min se "
-                f"{diag['avg_prep_mins_today']} min tak pohanch gaya"
+                f"Kitchen par bojh: {diag['peak_hour']} wale ghante mein {diag['peak_hour_orders']} orders aaye jab ke kitchen "
+                f"ghante mein {diag['hub_capacity_orders_hr']} bana sakta hai. Kitchen ka intezar {diag['avg_prep_mins_baseline']} "
+                f"minute se {moved(diag['avg_prep_mins_baseline'], diag['avg_prep_mins_today'])} {diag['avg_prep_mins_today']} minute ho gaya"
             )
         drivers.append(
-            f"Road Circuity & Fleet Saturation: {diag['zone']} ka mean road distance {diag['avg_road_km_today']} km "
-            f"(circuity {diag['avg_circuity_today']}x vs straight-line promised {diag['avg_promised_mins_today']} min) aur "
-            f"rider utilization {diag['rider_util_pct_today']}% rahi"
+            f"Raste aur riders: aik delivery average {diag['avg_road_km_today']} km ki thi, aur riders apna "
+            f"{diag['rider_util_pct_today']}% waqt masroof rahe"
         )
 
         det_answer = (
-            f"[{diag['target_date']} · {diag['zone']} ({diag['hub_id']})] Late deliveries {diag['late_pct_baseline']}% "
-            f"baseline se barh kar {diag['late_pct_today']}% (+{diag['late_spike_pp']} pp; mean delivery {diag['avg_delivery_mins_today']} min "
-            f"vs {diag['avg_delivery_mins_baseline']} min) hone ki ahem wajoohaat:\n"
+            f"{diag['zone']}, {diag['target_date']}: late deliveries aam din {diag['late_pct_baseline']}% hoti hain, is din "
+            f"{diag['late_pct_today']}% rahin. Aik delivery average {diag['avg_delivery_mins_today']} minute mein hui "
+            f"(aam din {diag['avg_delivery_mins_baseline']} minute). "
+            + ("Wajoohaat:\n" if diag["late_pct_today"] > diag["late_pct_baseline"] else "Din theek raha, phir bhi yeh cheezen dekhne wali hain:\n")
             + "\n".join(f"  {i + 1}. {d}." for i, d in enumerate(drivers))
-            + f"\nRecommended Action: {diag['peak_hour']} se 30 min pehle Gulberg/Model Town se 4-6 idle riders pre-stage karein "
-              f"aur COD refusal ({diag['cod_refusal_pct_today']}%) roknay ke liye high-risk orders par OTP gate lagayein."
+            + f"\nMashwara: {diag['peak_hour']} se 30 minute pehle "
+              f"{'/'.join([z for z in ('Gulberg', 'Model Town', 'Johar Town') if not str(diag['zone']).startswith(z)][:2])} se 4-6 khali riders yahan bhej dein, aur "
+              f"COD wapas hone wale orders ({diag['cod_refusal_pct_today']}%) kam karne ke liye risky orders par OTP confirmation lagayein."
         )
 
         ans_text = det_answer
@@ -282,20 +320,25 @@ class OperationsCopilot:
         if self._client is not None:
             try:
                 sys_inst = (
-                    "You are RaftarExpress's Operations Copilot. Answer hub managers in Roman Urdu mixed with English "
-                    "metric names. Use ONLY numbers that appear in DIAGNOSTICS_JSON; never compute, round differently or "
-                    "invent a number. Explain the main causes (late %, order volume, prep wait, traffic, rider turnout, "
-                    "peak overload) and end with one concrete recommendation. Say each measure in plain words "
-                    "(e.g. 'late deliveries', 'riders on shift'), never the JSON field names. Latin letters only. "
-                    "At most 6 short lines."
+                    "You are RaftarExpress's Operations Copilot. Answer hub managers in Roman Urdu mixed with simple "
+                    "English, the way a senior colleague talks. Use ONLY numbers that appear in HUB_FACTS; never compute, "
+                    "round differently or invent a number. Explain the main causes (late deliveries, order volume, kitchen "
+                    "wait, traffic, riders on shift, busiest-hour overload) and end with one concrete recommendation. "
+                    "HUB_FACTS names are descriptions: say them naturally in your own words ('kitchen wait 15.8 minute', not 'average kitchen wait that day (minutes) 15.8'); never copy brackets, never use abbreviations like util, mult, pct or avg, and no codes. "
+                    "Latin letters only. At most 6 short lines."
                 )
+                facts = {PLAIN_MEASURES.get(k, k.replace("_", " ")): v for k, v in diag.items() if k != "hub_id"}
                 resp = self._client.models.generate_content(
                     model=settings.gemini_model,
-                    contents=f"QUESTION: {question}\nDIAGNOSTICS_JSON: {json.dumps(diag, ensure_ascii=False)}",
+                    contents=f"QUESTION: {question}\nHUB_FACTS: {json.dumps(facts, ensure_ascii=False)}",
                     config=types.GenerateContentConfig(system_instruction=sys_inst, temperature=0.0),
                 )
                 cand = (resp.text or "").strip()
                 problem = self._number_problem(cand, diag) if cand else "empty reply"
+                if problem is None and (code := _FIELD_JARGON.search(cand)):
+                    problem = f"uses a field name or abbreviation '{code.group(0)}'"
+                if problem is None and re.search("[؀-ۿऀ-ॿ]", cand):
+                    problem = "uses Urdu or Hindi script"
                 if problem is None:
                     ans_text, used_llm, verdict = cand, True, "accepted"
                 else:

@@ -215,7 +215,7 @@
         "scheduled_slot": "Immediate Standard",
         "cod_confirmed": true
       },
-      "reply_urdulish": "Order #2435229 ka current status EN_ROUTE_WITH_RIDER hai (Hub HUB_GUL, Rider RDR_0089). Calibrated delivery ETA 9–16 min hai (P50: 10.2 min, P90: 14.7 min).",
+      "reply_urdulish": "Aap ka order #2435229: rider order le kar aap ki taraf aa raha hai. Andazan 9–16 min mein pohanch jaye ga.",
       "used_llm": false,
       "hallucination_check_passed": true
     },
@@ -235,7 +235,7 @@
         "new_confidence": 0.915,
         "eta_range_banner": "13–18 min"
       },
-      "reply_urdulish": "Shukriya! Order #2435230 ka updated address 'House 18-C, Street 4, Opposite Jamia Masjid, Johar Town, Lahore' (Landmark: Jamia Masjid Al Habib, Pin: 31.462545, 74.319313) save ho gaya hai. Address confidence 0.55 se barh kar 0.915 ho gaya hai; updated ETA: 13–18 min.",
+      "reply_urdulish": "Shukriya! Order #2435230 ka address update ho gaya hai (Jamia Masjid Al Habib ke paas). Andazan 13–18 min mein pohanch jaye ga.",
       "used_llm": false,
       "hallucination_check_passed": true
     },
@@ -252,7 +252,7 @@
         "payable_amount_pkr": 2210,
         "eta_range_banner": "15–25 min"
       },
-      "reply_urdulish": "Bohat shukriya! Order #2435231 (JAZZCASH_PREPAY_DISCOUNT) dispatch ke liye release kar diya gaya hai (Status: PREPARING_AT_HUB). PKR 100 prepay discount ke baad payable PKR 2210 hai. Expected ETA: 15–25 min.",
+      "reply_urdulish": "Bohat shukriya! Order #2435231 confirm ho gaya hai. PKR 100 discount ke baad aap ko PKR 2210 dene hon ge. Andazan 15–25 min mein pohanch jaye ga.",
       "used_llm": false,
       "hallucination_check_passed": true
     },
@@ -265,10 +265,10 @@
         "order_id": 2435232,
         "status_code": "EN_ROUTE_WITH_RIDER",
         "reschedule_allowed": true,
-        "new_slot": "7 baje reschedule kar dein please",
+        "new_slot": "shaam 7 baje",
         "hub_id": "HUB_GUL"
       },
-      "reply_urdulish": "Jee zaroor! Order #2435232 (Status: EN_ROUTE_WITH_RIDER) ko naye time slot '7 baje reschedule kar dein please' par reschedule kar diya gaya hai (Hub HUB_GUL).",
+      "reply_urdulish": "Jee zaroor! Order #2435232 ab 'shaam 7 baje' par deliver hoga.",
       "used_llm": false,
       "hallucination_check_passed": true
     },
@@ -287,7 +287,7 @@
         "order_value_pkr": 775,
         "recorded_details": "Order #2435233 ka khana thanda tha aur packing kharab thi, complaint darj karein"
       },
-      "reply_urdulish": "Aapki takleef ke liye maazrat! Order #2435233 ke liye complaint ticket CMP-35233 (STANDARD, Category: Food_Quality_Or_Rider_Conduct) darj kar li gayi hai. Hamari support team 20 min mein rabta karegi.",
+      "reply_urdulish": "Aap ki takleef ke liye maazrat! Order #2435233 ki shikayat darj ho gayi hai (ticket CMP-35233). Hamari team 20 minute mein aap se rabta kare gi.",
       "used_llm": false,
       "hallucination_check_passed": true
     },
@@ -342,7 +342,7 @@
         "is_sale_day": false,
         "cod_refusal_pct_today": 4.46
       },
-      "answer_text": "[2026-04-05 · DHA Phase 5 (HUB_DH5)] Late deliveries 5.65% baseline se barh kar 25.3% (+19.65 pp; mean delivery 29.0 min vs 24.7 min) hone ki ahem wajoohaat:\n  1. Barish/Storm impact (826 rain-window orders): traffic multiplier 1.38x se barh kar 1.63x ho gaya aur active riders 62.0 se kam ho kar 50 reh gaye.\n  2. Demand Surge (+34.0%): orders 2026.3 se jump ho kar 2715 par aa gaye.\n  3. Hub Queue Bottleneck (17:00): 384 orders/hr vs 190/hr capacity (2.02x load), jis se prep wait 10.1 min se 12.3 min tak pohanch gaya.\n  4. Road Circuity & Fleet Saturation: DHA Phase 5 ka mean road distance 7.48 km (circuity 1.94x vs straight-line promised 24.4 min) aur rider utilization 100.0% rahi.\nRecommended Action: 17:00 se 30 min pehle Gulberg/Model Town se 4-6 idle riders pre-stage karein aur COD refusal (4.46%) roknay ke liye high-risk orders par OTP gate lagayein.",
+      "answer_text": "DHA Phase 5, 2026-04-05: late deliveries aam din 5.65% hoti hain, is din 25.3% rahin. Aik delivery average 29.0 minute mein hui (aam din 24.7 minute). Wajoohaat:\n  1. Barish: 826 orders barish mein gaye. Safar free traffic se 1.63 guna lamba laga (aam din 1.38 guna), aur shift par 50 riders the (aam din 62).\n  2. Zyada orders: 2715 orders aaye, aam din 2026 aate hain (+34.0%).\n  3. Kitchen par bojh: 17:00 wale ghante mein 384 orders aaye jab ke kitchen ghante mein 190 bana sakta hai. Kitchen ka intezar 10.1 minute se barh kar 12.3 minute ho gaya.\n  4. Raste aur riders: aik delivery average 7.48 km ki thi, aur riders apna 100.0% waqt masroof rahe.\nMashwara: 17:00 se 30 minute pehle Gulberg/Model Town se 4-6 khali riders yahan bhej dein, aur COD wapas hone wale orders (4.46%) kam karne ke liye risky orders par OTP confirmation lagayein.",
       "numbers_verified": true
     },
     {
@@ -380,7 +380,7 @@
         "is_sale_day": false,
         "cod_refusal_pct_today": 6.87
       },
-      "answer_text": "[2026-04-14 · Johar Town (HUB_JHR)] Late deliveries 5.54% baseline se barh kar 0.81% (+-4.73 pp; mean delivery 20.3 min vs 20.8 min) hone ki ahem wajoohaat:\n  1. Hub Queue Bottleneck (20:00): 309 orders/hr vs 240/hr capacity (1.29x load), jis se prep wait 10.7 min se 10.3 min tak pohanch gaya.\n  2. Road Circuity & Fleet Saturation: Johar Town ka mean road distance 4.2 km (circuity 1.67x vs straight-line promised 19.4 min) aur rider utilization 97.7% rahi.\nRecommended Action: 20:00 se 30 min pehle Gulberg/Model Town se 4-6 idle riders pre-stage karein aur COD refusal (6.87%) roknay ke liye high-risk orders par OTP gate lagayein.",
+      "answer_text": "Johar Town, 2026-04-14: late deliveries aam din 5.54% hoti hain, is din 0.81% rahin. Aik delivery average 20.3 minute mein hui (aam din 20.8 minute). Din theek raha, phir bhi yeh cheezen dekhne wali hain:\n  1. Kitchen par bojh: 20:00 wale ghante mein 309 orders aaye jab ke kitchen ghante mein 240 bana sakta hai. Kitchen ka intezar 10.7 minute se kam ho kar 10.3 minute ho gaya.\n  2. Raste aur riders: aik delivery average 4.2 km ki thi, aur riders apna 97.7% waqt masroof rahe.\nMashwara: 20:00 se 30 minute pehle Gulberg/Model Town se 4-6 khali riders yahan bhej dein, aur COD wapas hone wale orders (6.87%) kam karne ke liye risky orders par OTP confirmation lagayein.",
       "numbers_verified": true
     },
     {
@@ -418,7 +418,7 @@
         "is_sale_day": true,
         "cod_refusal_pct_today": 3.73
       },
-      "answer_text": "[2026-04-11 · Gulberg III (HUB_GUL)] Late deliveries 4.81% baseline se barh kar 24.5% (+19.68 pp; mean delivery 24.4 min vs 19.2 min) hone ki ahem wajoohaat:\n  1. Demand Surge (+63.9%): orders 2538.5 se jump ho kar 4160 par aa gaye.\n  2. Hub Queue Bottleneck (19:00): 365 orders/hr vs 220/hr capacity (1.66x load), jis se prep wait 10.4 min se 15.8 min tak pohanch gaya.\n  3. Road Circuity & Fleet Saturation: Gulberg III ka mean road distance 3.06 km (circuity 1.83x vs straight-line promised 17.0 min) aur rider utilization 99.7% rahi.\nRecommended Action: 19:00 se 30 min pehle Gulberg/Model Town se 4-6 idle riders pre-stage karein aur COD refusal (3.73%) roknay ke liye high-risk orders par OTP gate lagayein.",
+      "answer_text": "Gulberg III, 2026-04-11: late deliveries aam din 4.81% hoti hain, is din 24.5% rahin. Aik delivery average 24.4 minute mein hui (aam din 19.2 minute). Wajoohaat:\n  1. Zyada orders: 4160 orders aaye, aam din 2538 aate hain (+63.9%).\n  2. Kitchen par bojh: 19:00 wale ghante mein 365 orders aaye jab ke kitchen ghante mein 220 bana sakta hai. Kitchen ka intezar 10.4 minute se barh kar 15.8 minute ho gaya.\n  3. Raste aur riders: aik delivery average 3.06 km ki thi, aur riders apna 99.7% waqt masroof rahe.\nMashwara: 19:00 se 30 minute pehle Model Town/Johar Town se 4-6 khali riders yahan bhej dein, aur COD wapas hone wale orders (3.73%) kam karne ke liye risky orders par OTP confirmation lagayein.",
       "numbers_verified": true
     }
   ],

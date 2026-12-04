@@ -921,7 +921,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
               <button class="chip-btn" onclick="askCopilotHub('HUB_GUL', 'Gulberg hub mein sale surge aur prep wait ka khulasa batao', this)">Gulberg III (Mega-Sale)</button>
               <button class="chip-btn" onclick="askCopilotHub('HUB_JHR', 'Johar Town hub ki performance aur COD refusal batao', this)">Johar Town (Dinner Peak)</button>
               <button class="chip-btn" onclick="askCopilotHub('HUB_MDL', 'Model Town hub mein late deliveries kyun barh gayi?', this)">Model Town</button>
-              <button class="chip-btn" onclick="askCopilotHub('HUB_WPD', 'Wapda Town hub ka load aur traffic multiplier batao', this)">Wapda Town</button>
+              <button class="chip-btn" onclick="askCopilotHub('HUB_WPD', 'Wapda Town hub ka load aur traffic ka asar batao', this)">Wapda Town</button>
               <button class="chip-btn" onclick="askCopilotHub('HUB_ANK', 'Anarkali Old City hub mein messy addresses aur COD refusal kya raha?', this)">Anarkali / Walled City</button>
             </div>
 
@@ -2320,6 +2320,27 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       stream.scrollTop = stream.scrollHeight;
     }
 
+    const STATUS_PLAIN_JS = {
+      PREPARING_AT_HUB: 'order hub par tayyar ho raha hai',
+      EN_ROUTE_WITH_RIDER: 'rider order le kar aap ki taraf aa raha hai',
+      HELD_FOR_COD_CONFIRMATION: 'order aap ki COD confirmation ka intezar kar raha hai',
+      DELIVERED: 'order deliver ho chuka hai'
+    };
+    function normaliseSlot(text) {
+      const day = text.match(/\b(aaj|kal|parson|today|tomorrow)\b/i);
+      const part = text.match(/\b(subah|dopahar|sham|shaam|raat|morning|evening|night)\b/i);
+      const hour = text.match(/\b(\d{1,2}(?::\d{2})?)\s*(baje|pm|am)\b/i);
+      const out = [];
+      if (day) out.push(day[1].toLowerCase());
+      if (part) out.push(part[1].toLowerCase().replace(/^sham$/, 'shaam'));
+      if (hour) out.push(hour[2].toLowerCase() === 'baje' ? `${hour[1]} baje` : `${hour[1]} ${hour[2].toUpperCase()}`);
+      return out.join(' ');
+    }
+    function etaPhrase(rec) {
+      if (rec.status_code === 'DELIVERED') return '';
+      if (rec.scheduled_slot && rec.scheduled_slot !== 'Immediate Standard') return `Delivery '${rec.scheduled_slot}' par hogi.`;
+      return `Andazan ${rec.eta_range_banner} mein pohanch jaye ga.`;
+    }
     function runD4DeliveryAgent() {
       const inputEl = document.getElementById('d4AgentInput');
       const msg = (inputEl.value || '').trim();
@@ -2349,19 +2370,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           const sla = prio === 'HIGH_PRIORITY' ? 10 : 20;
           const tkt = 'CMP-' + String(oid % 100000).padStart(5, '0');
           toolOut = { found: true, order_id: oid, status_code: rec.status_code, ticket_id: tkt, priority: prio, sla_callback_mins: sla };
-          reply = `Aapki takleef ke liye maazrat! Order #${oid} ke liye complaint ticket ${tkt} (${prio}) darj kar li gayi hai. Hamari support team ${sla} min mein rabta karegi.`;
+          reply = `Aap ki takleef ke liye maazrat! Order #${oid} ki shikayat darj ho gayi hai (ticket ${tkt}). Hamari team ${sla} minute mein aap se rabta kare gi.`;
         } else if (/(reschedule|baad mein|sham|slot|baje)/.test(low)) {
           toolName = 'reschedule_delivery';
           if (rec.status_code === 'DELIVERED') {
             toolOut = { found: true, order_id: oid, status_code: 'DELIVERED', reschedule_allowed: false };
-            reply = `Order #${oid} already DELIVERED hai, is liye reschedule mumkin nahi hai.`;
+            reply = `Order #${oid} pehle hi deliver ho chuka hai, is liye waqt badla nahi ja sakta.`;
           } else {
-            const sm = msg.match(/(\d{1,2}\s*(?:pm|am|baje)[^,.]*)/i);
-            const slot = sm ? sm[1].trim() : 'Today 19:00-20:00';
+            const slot = normaliseSlot(msg) || 'Today 19:00-20:00';
             rec.scheduled_slot = slot;
             rec.eta_range_banner = `Scheduled (${slot})`;
             toolOut = { found: true, order_id: oid, status_code: rec.status_code, reschedule_allowed: true, new_slot: slot, hub_id: rec.hub_id };
-            reply = `Jee zaroor! Order #${oid} (Status: ${rec.status_code}) ko naye time slot '${slot}' par reschedule kar diya gaya hai (Hub ${rec.hub_id}).`;
+            reply = `Jee zaroor! Order #${oid} ab '${slot}' par deliver hoga.`;
           }
         } else if (/(address|gali|samne|house|makan|blk|block|landmark)/.test(low)) {
           toolName = 'clarify_delivery_address';
@@ -2393,23 +2413,31 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             matched_landmark: bestPoi ? bestPoi.name : (lm || area), pin_lat: +lat.toFixed(6), pin_lon: +lon.toFixed(6),
             old_confidence: oldConf, new_confidence: rec.address_confidence, eta_range_banner: rec.eta_range_banner
           };
-          reply = `Shukriya! Order #${oid} ka updated address '${norm}' (Landmark: ${toolOut.matched_landmark}, Pin: ${toolOut.pin_lat}, ${toolOut.pin_lon}) save ho gaya hai. Confidence ${oldConf} se barh kar ${rec.address_confidence} ho gaya; ETA: ${rec.eta_range_banner}.`;
+          reply = rec.status_code === 'DELIVERED'
+            ? `Order #${oid} pehle hi deliver ho chuka hai, is liye address ab badla nahi ja sakta.`
+            : rec.address_confidence >= 0.70
+            ? `Shukriya! Order #${oid} ka address update ho gaya hai (${toolOut.matched_landmark} ke paas). ${etaPhrase(rec)}`
+            : `Shukriya, order #${oid} ka address note kar liya hai. Location poori tarah match nahi hui, is liye qareeb ka koi mashhoor landmark bhi bata dein.`;
         } else if (/(confirm|cod|jazzcash|prepay)/.test(low)) {
           toolName = 'confirm_cod_order';
           const isPre = /(jazzcash|prepay)/.test(low);
-          const disc = isPre ? 100 : 0;
+          const disc = isPre && rec.status_code !== 'DELIVERED' ? 100 : 0;
           rec.cod_confirmed = true;
-          if (isPre) { rec.payment_method = 'JazzCash_Prepaid'; rec.order_value_pkr = Math.max(0, rec.order_value_pkr - 100); }
+          if (disc > 0) { rec.payment_method = 'JazzCash_Prepaid'; rec.order_value_pkr = Math.max(0, rec.order_value_pkr - 100); }
           if (rec.status_code === 'HELD_FOR_COD_CONFIRMATION') rec.status_code = 'PREPARING_AT_HUB';
           toolOut = { found: true, order_id: oid, status_code: rec.status_code, discount_applied_pkr: disc, payable_amount_pkr: rec.order_value_pkr, eta_range_banner: rec.eta_range_banner };
-          reply = `Bohat shukriya! Order #${oid} dispatch ke liye release kar diya gaya hai (Status: ${humanize(rec.status_code)}). ${disc > 0 ? 'PKR 100 JazzCash discount ke baad ' : ''}Payable PKR ${rec.order_value_pkr} hai. Expected ETA: ${rec.eta_range_banner}.`;
+          reply = rec.status_code === 'DELIVERED'
+            ? `Order #${oid} pehle hi deliver ho chuka hai, is liye ab confirmation ki zaroorat nahi.`
+            : `Bohat shukriya! Order #${oid} confirm ho gaya hai. ${disc > 0 ? `PKR 100 discount ke baad aap ko PKR ${rec.order_value_pkr} dene hon ge.` : `Delivery par PKR ${rec.order_value_pkr} cash dena hoga.`} ${etaPhrase(rec)}`.trim();
         } else {
           toolName = 'get_order_status_and_eta';
           toolOut = { found: true, ...rec };
           if (rec.status_code === 'DELIVERED') {
-            reply = `Order #${oid} (${rec.area_name}) rider ${rec.rider_id} ke zariye deliver ho chuka hai (Amount: PKR ${rec.order_value_pkr}).`;
+            reply = `Aap ka order #${oid} (${rec.area_name}) deliver ho chuka hai. RaftarExpress ka shukriya!`;
           } else {
-            reply = `Order #${oid} ka current status "${humanize(rec.status_code)}" hai (${hubName(rec.hub_id)} hub, rider ${rec.rider_id}). Calibrated delivery ETA ${rec.eta_range_banner} hai (P50: ${rec.eta_p50_mins} min, P90: ${rec.eta_p90_mins} min).`;
+            reply = rec.status_code === 'HELD_FOR_COD_CONFIRMATION'
+              ? `Aap ka order #${oid} (PKR ${rec.order_value_pkr}, cash on delivery) aap ki confirmation ka intezar kar raha hai. Confirm hote hi bhej diya jaye ga.`
+              : `Aap ka order #${oid}: ${STATUS_PLAIN_JS[rec.status_code] || ''}. ${etaPhrase(rec)}`;
           }
         }
         renderD4OrdersTable();
@@ -2442,27 +2470,29 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const d = DATA.d4_agents.copilot_hub_snapshots[hid];
       if (!d) return;
 
+      const moved = (a, b) => b > a ? 'barh kar' : (b < a ? 'kam ho kar' : 'barabar,');
       const reasons = [];
       if (d.rain_orders_today > 0) {
-        reasons.push(`1. Barish/Storm Impact (${d.rain_orders_today} rain orders): traffic multiplier ${d.avg_traffic_mult_baseline}x se barh kar ${d.avg_traffic_mult_today}x ho gaya aur active riders ${d.baseline_riders} se kam ho kar ${d.active_riders_today} reh gaye.`);
+        reasons.push(`Barish: ${d.rain_orders_today} orders barish mein gaye. Safar free traffic se ${d.avg_traffic_mult_today} guna lamba laga (aam din ${d.avg_traffic_mult_baseline} guna), aur shift par ${d.active_riders_today} riders the (aam din ${Math.round(d.baseline_riders)}).`);
       }
       if (d.order_volume_change_pct >= 10) {
-        reasons.push(`${reasons.length + 1}. Demand Surge (+${d.order_volume_change_pct}%): daily orders ${Math.round(d.baseline_daily_orders).toLocaleString()} (30-day average) se jump ho kar ${d.orders_today} par pohanch gaye.`);
+        reasons.push(`Zyada orders: ${d.orders_today.toLocaleString()} orders aaye, aam din ${Math.round(d.baseline_daily_orders).toLocaleString()} aate hain (+${d.order_volume_change_pct}%).`);
       }
       if (d.peak_capacity_overload_ratio > 1.0) {
-        reasons.push(`${reasons.length + 1}. Peak Queue Bottleneck (${d.peak_hour}): ${d.peak_hour_orders} orders/hr vs ${d.hub_capacity_orders_hr}/hr capacity (${d.peak_capacity_overload_ratio}x overload), jis se prep wait ${d.avg_prep_mins_baseline}m &rarr; ${d.avg_prep_mins_today}m ho gaya.`);
+        reasons.push(`Kitchen par bojh: ${d.peak_hour} wale ghante mein ${d.peak_hour_orders} orders aaye jab ke kitchen ghante mein ${d.hub_capacity_orders_hr} bana sakta hai. Kitchen ka intezar ${d.avg_prep_mins_baseline} minute se ${moved(d.avg_prep_mins_baseline, d.avg_prep_mins_today)} ${d.avg_prep_mins_today} minute ho gaya.`);
       }
-      reasons.push(`${reasons.length + 1}. Road Circuity &amp; Utilization: ${d.zone} mean road distance ${d.avg_road_km_today} km (${d.avg_circuity_today}x circuity vs ${d.avg_promised_mins_today}m straight-line promise) aur fleet utilization ${d.rider_util_pct_today}% rahi.`);
+      reasons.push(`Raste aur riders: aik delivery average ${d.avg_road_km_today} km ki thi, aur riders apna ${d.rider_util_pct_today}% waqt masroof rahe.`);
+      const dayLabel = new Date(d.target_date + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
       document.getElementById('d4CopilotAnswerCard').innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px;">
-          <span style="font-size:0.875rem; font-weight:600;">${d.zone} &middot; ${d.target_date}</span>
-          <span class="pill pill-info">from SQL</span>
+          <span style="font-size:0.875rem; font-weight:600;">${d.zone} &middot; ${dayLabel}</span>
+          <span class="pill pill-info">From hub data</span>
         </div>
         <div style="font-size:0.875rem; line-height:1.6;">
-          <strong>What happened:</strong> Late deliveries <strong>${d.late_pct_baseline}%</strong> baseline se <strong>${d.late_pct_today}%</strong> (${d.late_spike_pp >= 0 ? '+' : ''}${d.late_spike_pp} pp; mean ETA ${d.avg_delivery_mins_today}m vs ${d.avg_delivery_mins_baseline}m) rahin:<br>
-          <div style="margin-top:7px;">${reasons.join('<br>')}</div>
-          <div style="margin-top:9px; padding-top:7px; border-top:1px solid var(--border);"><strong>What to do:</strong> ${d.peak_hour} se 30 min pehle PPO pre-staging ke zariye 4&ndash;6 riders move karein aur COD refusal (${d.cod_refusal_pct_today}%) par OTP gate lagayein.</div>
+          <strong>What happened:</strong> late deliveries aam din <strong>${d.late_pct_baseline}%</strong> hoti hain, is din <strong>${d.late_pct_today}%</strong> rahin. Aik delivery average ${d.avg_delivery_mins_today} minute mein hui (aam din ${d.avg_delivery_mins_baseline} minute). ${d.late_pct_today > d.late_pct_baseline ? 'Wajoohaat:' : 'Din theek raha, phir bhi yeh cheezen dekhne wali hain:'}
+          <ol style="margin:7px 0 0 18px; padding:0;">${reasons.map(r => `<li>${r}</li>`).join('')}</ol>
+          <div style="margin-top:9px; padding-top:7px; border-top:1px solid var(--border);"><strong>What to do:</strong> ${d.peak_hour} se 30 minute pehle ${['Gulberg', 'Model Town', 'Johar Town'].filter(z => !d.zone.startsWith(z)).slice(0, 2).join('/')} se 4&ndash;6 khali riders yahan bhej dein, aur COD wapas hone wale orders (${d.cod_refusal_pct_today}%) kam karne ke liye risky orders par OTP confirmation lagayein.</div>
         </div>
       `;
 
@@ -2479,10 +2509,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <ul class="kv-list">
           <li><span class="k">Orders (today vs. usual)</span><span class="v">${d.orders_today.toLocaleString()} vs ${Math.round(d.baseline_daily_orders).toLocaleString()} (${d.order_volume_change_pct >= 0 ? '+' : ''}${d.order_volume_change_pct}%)</span></li>
           <li><span class="k">Late (today vs. usual)</span><span class="v">${d.late_pct_today}% vs ${d.late_pct_baseline}%</span></li>
-          <li><span class="k">Kitchen prep time</span><span class="v">${d.avg_prep_mins_today}m (Base ${d.avg_prep_mins_baseline}m)</span></li>
-          <li><span class="k">Traffic slowdown / rain orders</span><span class="v">${d.avg_traffic_mult_today}x / ${d.rain_orders_today}</span></li>
-          <li><span class="k">Riders / utilisation</span><span class="v">${d.active_riders_today} (Base ${d.baseline_riders}) / ${d.rider_util_pct_today}%</span></li>
-          <li><span class="k">Km per trip / detour / COD refused</span><span class="v">${d.avg_road_km_today} km / ${d.avg_circuity_today}x / ${d.cod_refusal_pct_today}%</span></li>
+          <li><span class="k">Kitchen prep time</span><span class="v">${d.avg_prep_mins_today} min (usually ${d.avg_prep_mins_baseline})</span></li>
+          <li><span class="k">Trip time vs free traffic / rain orders</span><span class="v">${d.avg_traffic_mult_today}&times; / ${d.rain_orders_today}</span></li>
+          <li><span class="k">Riders on shift / time busy</span><span class="v">${d.active_riders_today} (usually ${d.baseline_riders}) / ${d.rider_util_pct_today}%</span></li>
+          <li><span class="k">Km per trip / COD refused</span><span class="v">${d.avg_road_km_today} km / ${d.cod_refusal_pct_today}%</span></li>
         </ul>
       `;
     }
