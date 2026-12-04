@@ -17,12 +17,16 @@ else
 fi
 
 echo "== 2/3 real-time image (API, dispatcher, simulator)"
-# Builds inside a codespace's Docker often cannot reach PyPI on the default bridge network
-# (pip read timeouts), so build on the host network, and try a few times.
+# Containers inside a codespace cannot reach PyPI (read timeouts, SSL errors), but the codespace
+# itself can: download the Linux wheels here; the Dockerfile installs them offline.
+python -m pip download --quiet -r docker/requirements-realtime.txt -d docker/wheels \
+  --only-binary=:all: --python-version 3.12 --implementation cp --abi cp312 \
+  --platform manylinux_2_17_x86_64 --platform manylinux2014_x86_64 --platform manylinux_2_28_x86_64 \
+  --platform manylinux_2_27_x86_64 --platform manylinux_2_34_x86_64 --platform linux_x86_64 \
+  || echo "WARNING: wheel download failed"
 built=0
 for attempt in 1 2 3; do
-  if docker build --network host --build-arg PIP_DEFAULT_TIMEOUT=100 \
-       -f docker/realtime.Dockerfile -t raftar-realtime:latest .; then
+  if docker build -f docker/realtime.Dockerfile -t raftar-realtime:latest .; then
     built=1; break
   fi
   echo "build attempt $attempt failed, retrying"; sleep 10

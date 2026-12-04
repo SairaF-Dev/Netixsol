@@ -5,10 +5,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app/src
 RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 curl && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-COPY docker/requirements-realtime.txt /tmp/requirements.txt
-# slow networks (e.g. Docker inside a codespace): pass --build-arg PIP_DEFAULT_TIMEOUT=100
-ARG PIP_DEFAULT_TIMEOUT=15
-RUN pip install --no-cache-dir -r /tmp/requirements.txt
+# docker/wheels* matches nothing normally. In a codespace, containers cannot reach PyPI, so
+# deploy/codespaces/setup.sh downloads the wheels on the host first and they are installed offline.
+COPY docker/requirements-realtime.txt docker/wheels* /tmp/build/
+RUN if ls /tmp/build/*.whl >/dev/null 2>&1; \
+    then pip install --no-cache-dir --no-index --find-links /tmp/build -r /tmp/build/requirements-realtime.txt; \
+    else pip install --no-cache-dir -r /tmp/build/requirements-realtime.txt; fi
 
 # Only the code the live services import; models and lookups are mounted or copied below.
 COPY src/raftar/__init__.py src/raftar/config.py src/raftar/
