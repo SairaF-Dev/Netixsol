@@ -1,0 +1,34 @@
+// GitHub Codespace for the Week 15 RaftarExpress real-time platform (the free live link).
+// Pick "Week15 RaftarExpress" when creating the codespace. Steps: Week15/raftar-ai-logistics-platform/docs/deployment.md
+{
+  "name": "Week15 RaftarExpress",
+  // Python 3.11 base image with the expired-Yarn-key fix (see Dockerfile)
+  "build": { "dockerfile": "Dockerfile" },
+
+  // 4 cores / 16 GB: OSRM (Lahore graph), the API, the dispatcher and 800 simulated riders run side by side
+  "hostRequirements": { "cpus": 4, "memory": "16gb" },
+
+  "features": {
+    // the whole stack runs with Docker Compose inside the codespace
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    // lets `gh codespace ssh` check the app from a laptop
+    "ghcr.io/devcontainers/features/sshd:1": {}
+  },
+
+  // once, when the codespace is created: the Lahore road graph for OSRM and the real-time image
+  "onCreateCommand": "bash Week15/raftar-ai-logistics-platform/deploy/codespaces/setup.sh",
+
+  // on every start: the stack plus a simulated evening (800 riders) that repeats
+  "postStartCommand": "bash Week15/raftar-ai-logistics-platform/deploy/codespaces/start.sh",
+
+  "forwardPorts": [8015, 3001],
+  "portsAttributes": {
+    "8015": { "label": "RaftarExpress live (ops, rider, tracking, KPIs)", "onAutoForward": "notify" },
+    "3001": { "label": "Grafana", "onAutoForward": "silent" }
+  },
+
+  "customizations": {
+    "codespaces": { "openFiles": ["Week15/raftar-ai-logistics-platform/docs/deployment.md"] },
+    "vscode": { "extensions": ["ms-python.python"] }
+  }
+}
