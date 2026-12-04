@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RaftarExpress · Live platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/app.css">
+<style>
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 14px; }
+  .card { display: block; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .card:hover { border-color: var(--accent-bd); background: #fffaf1; }
+  .card h3 { margin: 0 0 6px; font-size: 16px; }
+  .card p { margin: 0; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">Raftar<span>Express</span></div>
+  <div class="clock" id="clock"></div>
+</div>
+<div class="page">
+  <h1 style="font-size:22px; margin:6px 0 4px;">Live platform</h1>
+  <p class="muted" style="margin:0">Riders send their GPS position every 10 seconds; orders are matched to riders within seconds; customers see their ETA update as the rider moves.</p>
+  <div class="cards">
+    <a class="card" href="/static/ops.html"><h3>Operations live map</h3><p>Every rider on the map, live events, risky COD orders held for confirmation.</p></a>
+    <a class="card" href="/static/rider.html"><h3>Rider view</h3><p>The rider's current job, next stop, route and cash to collect.</p></a>
+    <a class="card" href="/static/track.html"><h3>Customer tracking</h3><p>Live ETA, the rider on the map, and "Mera parcel kahan hai?" answered by the assistant.</p></a>
+    <a class="card" href="/static/kpis.html"><h3>Management KPIs</h3><p>On-time rate, ETA accuracy, dispatch speed, hub load and the savings estimate.</p></a>
+    <a class="card" href="/docs"><h3>API reference</h3><p>Every endpoint and socket, with request and response shapes.</p></a>
+  </div>
+</div>
+<script src="/static/common.js"></script>
+<script>getJSON('/health').then(h => setClock(h.sim_time)).catch(() => setClock(null, false));</script>
+</body>
+</html>

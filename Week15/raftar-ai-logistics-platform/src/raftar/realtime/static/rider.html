@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RaftarExpress · Rider view</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">Raftar<span>Express</span></div>
+  <nav class="nav">
+    <a href="/static/ops.html">Ops map</a><a class="on" href="/static/rider.html">Rider</a>
+    <a href="/static/track.html">Customer tracking</a><a href="/static/kpis.html">Management KPIs</a>
+  </nav>
+  <div class="clock" id="clock"></div>
+</div>
+<div class="layout narrow">
+  <div id="map"></div>
+  <aside class="side">
+    <div class="row" style="margin-bottom:12px;">
+      <select id="pick" style="flex:1"></select>
+      <button class="btn ghost" id="busy" title="Pick a rider who is on a job">Show a busy rider</button>
+    </div>
+    <div class="box">
+      <div class="box-hd"><span id="rid">Rider</span><span id="rstatus"></span></div>
+      <div class="box-bd" id="rbody"><div class="empty">Pick a rider.</div></div>
+    </div>
+    <div class="box">
+      <div class="box-hd"><span>Current job</span><span id="jstatus"></span></div>
+      <div class="box-bd" id="jbody"><div class="empty">No job. Waiting near the hub.</div></div>
+    </div>
+  </aside>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/static/common.js"></script>
+<script>
+const map = baseMap('map', [31.505, 74.33], 13);
+const layer = L.layerGroup().addTo(map);
+let current = new URLSearchParams(location.search).get('id');
+let fitted = null;
+
+async function loadRiderList() {
+  const snap = await getJSON('/api/riders-online');
+  const sel = document.getElementById('pick');
+  sel.innerHTML = snap.map(r => `<option value="${r[0]}" ${r[0] === current ? 'selected' : ''}>${r[0]} · ${(STATUS[r[1]] || STATUS.IDLE).label}</option>`).join('');
+  if (!current && snap.length) { current = (snap.find(r => r[1] === 'TO_CUSTOMER') || snap[0])[0]; sel.value = current; }
+  return snap;
+}
+document.getElementById('pick').onchange = e => { current = e.target.value; fitted = null; history.replaceState(null, '', `?id=${current}`); refresh(); };
+document.getElementById('busy').onclick = async () => {
+  const snap = await loadRiderList();
+  const b = snap.filter(r => r[1] === 'TO_CUSTOMER' || r[1] === 'TO_HUB');
+  if (b.length) { current = b[Math.floor(Math.random() * b.length)][0]; document.getElementById('pick').value = current; fitted = null; history.replaceState(null, '', `?id=${current}`); refresh(); }
+};
+
+async function refresh() {
+  if (!current) return;
+  let r;
+  try { r = await getJSON(`/api/riders/${encodeURIComponent(current)}`); } catch (e) { return; }
+  const st = STATUS[r.status] || STATUS.IDLE;
+  document.getElementById('rid').textContent = `Rider ${r.rider_id}`;
+  document.getElementById('rstatus').innerHTML = pill(st.label, st.pill);
+  const lastPing = r.last_ping ? Math.round(Date.now() / 1000 - Number(r.last_ping)) : null;
+  document.getElementById('rbody').innerHTML = `
+    <div class="tiles">
+      <div class="tile"><div class="k">Home hub</div><div class="v" style="font-size:15px">${esc(r.hub?.zone || r.hub_id)}</div></div>
+      <div class="tile"><div class="k">Last GPS ping</div><div class="v" style="font-size:15px">${lastPing === null ? '–' : lastPing + ' s ago'}</div></div>
+    </div>
+    <div class="s muted" style="margin-top:8px">${esc(r.vehicle_type.replace('_', ' '))}, ${esc(r.experience_tier)} rider. Position ${fmt(r.lat, 5)}, ${fmt(r.lon, 5)}.</div>`;
+
+  layer.clearLayers();
+  const me = [Number(r.lat), Number(r.lon)];
+  L.circleMarker(me, { radius: 8, color: '#fff', weight: 2, fillColor: st.color, fillOpacity: 1 }).addTo(layer).bindTooltip('You');
+  const o = r.order;
+  const j = document.getElementById('jbody');
+  if (o && o.order_id) {
+    const os = ORDER_STATUS[o.status] || [o.status, 'mute'];
+    document.getElementById('jstatus').innerHTML = pill(os[0], os[1]);
+    const drop = [Number(o.drop_lat), Number(o.drop_lon)];
+    const next = o.status === 'PICKED_UP' ? 'Customer' : 'Hub: collect the parcel';
+    const cod = o.payment_method === 'COD';
+    j.innerHTML = `
+      <div style="font-size:13px; margin-bottom:6px;">Order <b class="mono">#${o.order_id}</b> · next stop: <b>${next}</b></div>
+      <div class="tiles">
+        <div class="tile"><div class="k">${cod ? 'Collect cash' : 'Payment'}</div><div class="v" style="font-size:16px">${cod ? 'PKR ' + fmt(o.order_value_pkr) : 'Prepaid'}</div>
+          <div class="s">${cod && o.cod_tier && o.cod_tier !== 'LOW' ? 'Customer may refuse: call before arriving' : '&nbsp;'}</div></div>
+        <div class="tile"><div class="k">Customer expects</div><div class="v" style="font-size:16px">${esc(o.live_banner || o.eta_banner)}</div><div class="s">from now</div></div>
+      </div>
+      <div class="s muted" style="margin-top:8px">Road distance hub to customer ${fmt(o.road_km, 1)} km${o.address_confidence < 0.5 ? '. Address is unclear: check the pin and landmark.' : '.'}</div>`;
+    const path = o.path || [];
+    if (path.length) L.polyline(path, { color: '#9a520a', weight: 4, opacity: o.status === 'PICKED_UP' ? 0.9 : 0.4 }).addTo(layer);
+    L.circleMarker(drop, { radius: 7, color: '#fff', weight: 2, fillColor: '#1c1a16', fillOpacity: 1 }).addTo(layer).bindTooltip('Customer');
+    if (path.length) L.marker(path[0], { icon: hubIcon() }).addTo(layer).bindTooltip('Hub');
+    if (fitted !== o.order_id) { map.fitBounds(L.latLngBounds([me, drop, ...(path.length ? [path[0]] : [])]).pad(0.25)); fitted = o.order_id; }
+  } else {
+    document.getElementById('jstatus').innerHTML = '';
+    j.innerHTML = r.status === 'REPOSITIONING' ? `<div class="empty">Moving to ${esc(r.target_hub)} where more orders are expected.</div>` : '<div class="empty">No job. Waiting near the hub.</div>';
+    if (fitted !== 'idle:' + current) { map.setView(me, 14); fitted = 'idle:' + current; }
+  }
+}
+getJSON('/health').then(h => setClock(h.sim_time));
+loadRiderList().then(refresh);
+setInterval(() => { refresh(); getJSON('/health').then(h => setClock(h.sim_time)).catch(() => setClock(null, false)); }, 2000);
+setInterval(loadRiderList, 15000);
+</script>
+</body>
+</html>

@@ -32,6 +32,102 @@ services:
     networks:
       - raftar-net
 
+  redis:
+    image: redis:7-alpine
+    container_name: raftar_redis
+    restart: unless-stopped
+    command: redis-server --save "" --appendonly no --maxmemory 512mb --maxmemory-policy noeviction
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - raftar-net
+
+  # ---------------------------------------------------------------- Day 5 real-time services
+  api:
+    build:
+      context: .
+      dockerfile: docker/realtime.Dockerfile
+    image: raftar-realtime:latest
+    container_name: raftar_api
+    restart: unless-stopped
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      OSRM_URL: http://osrm:5000
+    ports:
+      - "8015:8015"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8015/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    networks:
+      - raftar-net
+
+  dispatcher:
+    image: raftar-realtime:latest
+    container_name: raftar_dispatcher
+    restart: unless-stopped
+    command: ["python", "-m", "raftar.realtime.dispatcher"]
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      METRICS_PORT: "9101"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - raftar-net
+
+  # Simulated fleet and customers. Start with: docker compose --profile sim up -d simulator
+  simulator:
+    image: raftar-realtime:latest
+    container_name: raftar_simulator
+    profiles: ["sim"]
+    command: ["python", "-m", "raftar.realtime.fleet_sim", "--api", "http://api:8015",
+              "--riders", "${SIM_RIDERS:-800}", "--speed", "${SIM_SPEED:-6}", "--minutes", "${SIM_MINUTES:-240}",
+              "--out", "/tmp/sim_report.json"]
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - raftar-net
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: raftar_prometheus
+    restart: unless-stopped
+    volumes:
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    networks:
+      - raftar-net
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: raftar_grafana
+    restart: unless-stopped
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/raftar_live.json
+    volumes:
+      - ./docker/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./docker/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3001:3000"
+    depends_on:
+      - prometheus
+    networks:
+      - raftar-net
+
 volumes:
   raftar_pgdata:
 

@@ -1,0 +1,9 @@
+global:
+  scrape_interval: 5s
+scrape_configs:
+  - job_name: raftar-api
+    static_configs:
+      - targets: ["api:8015"]
+  - job_name: raftar-dispatcher
+    static_configs:
+      - targets: ["dispatcher:9101"]

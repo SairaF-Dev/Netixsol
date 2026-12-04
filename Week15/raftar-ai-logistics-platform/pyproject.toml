@@ -47,6 +47,12 @@ dependencies = [
     "scipy>=1.14.0",
     "gymnasium>=1.0.0",
     "stable-baselines3>=2.4.0",
+    "fastapi>=0.165.1",
+    "uvicorn[standard]>=0.55.0",
+    "redis>=5",
+    "prometheus-client>=0.26.0",
+    "websockets>=17.4",
+    "psutil>=7.2.2",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -55,3 +61,8 @@ packages = ["src/raftar"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.6",
+]

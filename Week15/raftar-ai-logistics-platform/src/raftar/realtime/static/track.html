@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RaftarExpress · Track your order</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">Raftar<span>Express</span></div>
+  <nav class="nav">
+    <a href="/static/ops.html">Ops map</a><a href="/static/rider.html">Rider</a>
+    <a class="on" href="/static/track.html">Customer tracking</a><a href="/static/kpis.html">Management KPIs</a>
+  </nav>
+  <div class="clock" id="clock"></div>
+</div>
+<div class="layout narrow">
+  <div id="map"></div>
+  <aside class="side">
+    <div class="row" style="margin-bottom:12px;">
+      <select id="pick" style="flex:1"></select>
+    </div>
+    <div class="box">
+      <div class="box-hd"><span id="title">Your order</span><span id="sp"></span></div>
+      <div class="box-bd">
+        <div class="steps" id="steps"></div>
+        <div style="margin-top:12px;" class="muted">Arriving in</div>
+        <div class="eta-big" id="eta">–</div>
+        <div class="muted" id="etaNote" style="font-size:12.5px;"></div>
+        <div id="pay" style="margin-top:10px; font-size:13px;"></div>
+      </div>
+    </div>
+    <div class="box">
+      <div class="box-hd"><span>Need help?</span><span class="muted" id="chatMode" style="font-weight:400; font-size:12px;"></span></div>
+      <div class="box-bd">
+        <div class="chat" id="chat"></div>
+        <div class="row" style="margin-bottom:6px; flex-wrap:wrap;">
+          <button class="btn ghost" onclick="ask('Mera parcel kahan hai?')">Mera parcel kahan hai?</button>
+          <button class="btn ghost" onclick="ask('Kitni dair lagegi?')">Kitni dair lagegi?</button>
+        </div>
+        <form class="row" onsubmit="ask(document.getElementById('q').value); return false;">
+          <input id="q" placeholder="Apna sawal likhein…" autocomplete="off"><button class="btn">Send</button>
+        </form>
+      </div>
+    </div>
+  </aside>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/static/common.js"></script>
+<script>
+const map = baseMap('map', [31.505, 74.33], 13);
+const layer = L.layerGroup().addTo(map);
+let oid = new URLSearchParams(location.search).get('order');
+let order = null, riderMk = null, sock = null;
+const STEPS = [['ASSIGNED', 'Rider assigned'], ['PICKED_UP', 'On the way'], ['DELIVERED', 'Delivered']];
+const RANK = { HELD_COD: 0, PENDING: 0, ASSIGNED: 1, PICKED_UP: 2, DELIVERED: 3 };
+
+async function loadPicker() {
+  const list = await getJSON('/api/orders-recent?count=40');
+  const sel = document.getElementById('pick');
+  const lab = o => `#${o.order_id} · ${(ORDER_STATUS[o.status] || [o.status])[0]}${o.cod_tier === 'CRITICAL' ? ' · COD held' : ''}`;
+  sel.innerHTML = list.map(o => `<option value="${o.order_id}">${lab(o)}</option>`).join('');
+  if (!oid && list.length) oid = (list.find(o => o.status === 'PICKED_UP') || list[0]).order_id;
+  if (oid && !list.find(o => o.order_id === oid)) sel.insertAdjacentHTML('afterbegin', `<option value="${oid}">#${oid}</option>`);
+  sel.value = oid;
+}
+document.getElementById('pick').onchange = e => { oid = e.target.value; history.replaceState(null, '', `?order=${oid}`); start(); };
+
+function renderSteps(status) {
+  const r = RANK[status] ?? 0;
+  document.getElementById('steps').innerHTML = STEPS.map(([k, t], i) =>
+    `<div class="${r > i + 1 || (r === 3 && i === 2) ? 'done' : r === i + 1 ? 'now' : ''}">${t}</div>`).join('');
+  const os = ORDER_STATUS[status] || [status, 'mute'];
+  document.getElementById('sp').innerHTML = pill(os[0], os[1]);
+}
+function renderEta(banner, status, actual) {
+  const el = document.getElementById('eta'), note = document.getElementById('etaNote');
+  if (status === 'DELIVERED') { el.textContent = 'Delivered'; note.textContent = actual ? `Took ${actual} min from order to door.` : ''; return; }
+  if (status === 'HELD_COD') { el.textContent = 'On hold'; note.textContent = 'Please confirm your cash-on-delivery order to send it.'; return; }
+  el.textContent = banner || '–';
+  note.textContent = status === 'PICKED_UP' ? 'Updates every few seconds as your rider moves.' : 'Your order is being prepared at the hub.';
+}
+function renderOrder(o) {
+  order = o;
+  document.getElementById('title').textContent = `Order #${o.order_id}`;
+  renderSteps(o.status);
+  renderEta(o.live_banner || o.eta_banner, o.status, o.actual_mins);
+  const cod = (o.payment_method || '').toUpperCase() === 'COD';
+  document.getElementById('pay').innerHTML = cod ? `Pay <b class="mono">PKR ${fmt(o.order_value_pkr)}</b> in cash at the door.` : 'Paid online.';
+  layer.clearLayers(); riderMk = null;
+  const drop = [Number(o.drop_lat), Number(o.drop_lon)];
+  const path = o.path || [];
+  if (path.length) { L.polyline(path, { color: '#9a520a', weight: 4, opacity: 0.6 }).addTo(layer); L.marker(path[0], { icon: hubIcon() }).addTo(layer).bindTooltip('Hub'); }
+  L.circleMarker(drop, { radius: 8, color: '#fff', weight: 2, fillColor: '#1c1a16', fillOpacity: 1 }).addTo(layer).bindTooltip('You');
+  map.fitBounds(L.latLngBounds([drop, ...(path.length ? [path[0]] : [])]).pad(0.3));
+  if (o.rider && o.rider.lat) moveRider([Number(o.rider.lat), Number(o.rider.lon)]);
+}
+function moveRider(ll) {
+  if (!riderMk) riderMk = L.circleMarker(ll, { radius: 8, color: '#fff', weight: 2, fillColor: '#1f6b4f', fillOpacity: 1 }).addTo(layer).bindTooltip('Rider');
+  else riderMk.setLatLng(ll);
+}
+
+async function start() {
+  document.getElementById('chat').innerHTML = '';
+  if (sock) sock.close();
+  if (!oid) return;
+  try { renderOrder(await getJSON(`/api/orders/${oid}`)); } catch (e) { return; }
+  sock = openSocket(`/ws/track/${oid}`, m => {
+    if (m.type === 'eta') { renderEta(m.banner, m.status); moveRider(m.rider); if (m.status !== order.status) { order.status = m.status; renderSteps(m.status); } }
+    else if (m.type === 'assigned') { order.status = 'ASSIGNED'; renderSteps('ASSIGNED'); renderEta(m.banner, 'ASSIGNED'); }
+    else if (m.type === 'status') { order.status = m.status; renderSteps(m.status); renderEta(order.live_banner || order.eta_banner, m.status, m.actual_mins); }
+  });
+}
+
+function addMsg(text, who, meta) {
+  const c = document.getElementById('chat');
+  c.insertAdjacentHTML('beforeend', `<div class="msg ${who}">${esc(text)}${meta ? `<div class="muted" style="font-size:11px;margin-top:3px">${esc(meta)}</div>` : ''}</div>`);
+  c.scrollTop = c.scrollHeight;
+}
+async function ask(text) {
+  text = (text || '').trim();
+  if (!text || !oid) return;
+  document.getElementById('q').value = '';
+  addMsg(text, 'me');
+  try {
+    const r = await getJSON(`/api/orders/${oid}/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text }) });
+    addMsg(r.reply, 'bot', r.written_by === 'assistant' ? 'Assistant · checked against your order' : 'Standard reply');
+    document.getElementById('chatMode').textContent = '';
+  } catch (e) { addMsg('Maazrat, abhi jawab nahi de sakte. Thori dair baad koshish karein.', 'bot'); }
+}
+
+setInterval(() => getJSON('/health').then(h => setClock(h.sim_time)).catch(() => setClock(null, false)), 3000);
+getJSON('/health').then(h => setClock(h.sim_time));
+loadPicker().then(start);
+setInterval(loadPicker, 20000);
+</script>
+</body>
+</html>

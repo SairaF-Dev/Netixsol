@@ -14,6 +14,7 @@ from sqlalchemy import text
 from raftar.address.geocoder import HybridLahoreGeocoder
 from raftar.address.llm_parser import heuristic_parse_address
 from raftar.address.normalizer import normalize_address
+from raftar.agents.plain_status import STATUS_PLAIN
 from raftar.config import settings
 from raftar.db import get_psycopg_conn, get_sqlalchemy_engine
 from raftar.ml.eta_quantile import format_customer_eta_range
@@ -35,14 +36,6 @@ STATUS_FORBIDDEN_CLAIMS = {
     "NOT_FOUND": [r"\bmin(?:s|utes?)?\b"] + _SAYS_DELIVERED + _SAYS_EN_ROUTE + _SAYS_PREPARING + _SAYS_ARRIVING,
 }
 
-# How each status reads to a customer (Roman Urdu).
-STATUS_PLAIN = {
-    "PREPARING_AT_HUB": "order hub par tayyar ho raha hai",
-    "EN_ROUTE_WITH_RIDER": "rider order le kar aap ki taraf aa raha hai",
-    "HELD_FOR_COD_CONFIRMATION": "order aap ki COD confirmation ka intezar kar raha hai",
-    "DELIVERED": "order deliver ho chuka hai",
-    "NOT_FOUND": "yeh order system mein nahi mila",
-}
 
 # Internal fields a customer never needs to see; the LLM is not shown them.
 _INTERNAL_KEYS = {

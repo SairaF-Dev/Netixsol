@@ -1,0 +1,18 @@
+# Runtime dependencies of the real-time services (raftar.realtime): API, dispatch worker, fleet simulator.
+# The full research stack (osmnx, geopandas, xgboost, stable-baselines3, ...) is not needed here.
+fastapi==0.165.1
+uvicorn[standard]==0.55.0
+redis==8.2.0
+prometheus-client==0.26.0
+psutil==7.2.2
+httpx==0.29.0
+websockets==17.4
+numpy==2.5.5
+pandas==3.1.1
+scipy==1.18.1
+scikit-learn==1.9.1
+lightgbm==4.7.0
+joblib==1.6.0
+h3==4.5.1
+python-dotenv==1.2.4
+pydantic==2.14.4

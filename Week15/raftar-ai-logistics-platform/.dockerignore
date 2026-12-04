@@ -1,0 +1,12 @@
+.venv
+**/__pycache__
+.git
+.env
+live_portal
+osmnx_cache
+notebooks
+reports
+data/raw
+data/osrm
+data/processed/*.parquet
+data/processed/*.graphml

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RaftarExpress · Operations live map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">Raftar<span>Express</span></div>
+  <nav class="nav">
+    <a class="on" href="/static/ops.html">Ops map</a><a href="/static/rider.html">Rider</a>
+    <a href="/static/track.html">Customer tracking</a><a href="/static/kpis.html">Management KPIs</a>
+  </nav>
+  <div class="clock" id="clock"><span class="live-dot"></span>Connecting…</div>
+</div>
+<div class="layout">
+  <div id="map"></div>
+  <aside class="side">
+    <div class="tiles" id="tiles"></div>
+    <div class="box" style="margin-top:12px;">
+      <div class="box-hd"><span>Riders</span><span class="muted mono" id="riderCount"></span></div>
+      <div class="box-bd"><div class="legend" id="legend"></div></div>
+    </div>
+    <div class="box">
+      <div class="box-hd"><span>COD orders held for confirmation</span><span class="muted mono" id="heldCount"></span></div>
+      <div class="box-bd" id="held"><div class="empty">None right now.</div></div>
+    </div>
+    <div class="box">
+      <div class="box-hd"><span>Live events</span></div>
+      <div class="box-bd"><ul class="feed" id="feed"></ul></div>
+    </div>
+  </aside>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/static/common.js"></script>
+<script>
+const map = baseMap('map');
+const markers = {};
+let hubs = {};
+
+document.getElementById('legend').innerHTML = Object.entries(STATUS).filter(([k]) => k !== 'OFFLINE')
+  .map(([, s]) => `<span><i style="background:${s.color}"></i>${s.label}</span>`).join('');
+
+getJSON('/api/hubs').then(h => {
+  hubs = h;
+  for (const [id, x] of Object.entries(h)) {
+    L.marker([x.lat, x.lon], { icon: hubIcon() }).addTo(map).bindTooltip(`${esc(x.zone)} hub`, { direction: 'top' });
+  }
+});
+
+function renderTiles(k) {
+  const t = [
+    ['Orders', fmt(k.orders), `${fmt(k.pending)} waiting · ${fmt(k.active)} on the road`],
+    ['Delivered', fmt(k.delivered), k.on_time_pct === null ? 'on-time % after first deliveries' : `${fmt(k.on_time_pct, 1)}% within the quoted range`],
+    ['Order to rider', k.dispatch_ms_p95 === null ? '–' : `${fmt(k.dispatch_ms_p95 / 1000, 1)} s`, 'p95, order placed to rider assigned'],
+    ['ETA error', k.eta_mae_mins === null ? '–' : `${fmt(k.eta_mae_mins, 1)} min`, 'average gap, quoted vs actual'],
+    ['COD flagged', fmt(k.cod_flagged), `${fmt(k.held_cod)} held until confirmed`],
+    ['Riders moved', fmt(k.reposition_moves), 'by the repositioning policy'],
+  ];
+  document.getElementById('tiles').innerHTML = t.map(([a, b, c]) =>
+    `<div class="tile"><div class="k">${a}</div><div class="v">${b}</div><div class="s">${c}</div></div>`).join('');
+}
+
+function renderRiders(list) {
+  const seen = new Set();
+  const counts = {};
+  for (const [id, lat, lon, status] of list) {
+    seen.add(id);
+    counts[status] = (counts[status] || 0) + 1;
+    const c = (STATUS[status] || STATUS.IDLE).color;
+    let m = markers[id];
+    if (!m) {
+      m = markers[id] = L.circleMarker([lat, lon], { radius: 4, weight: 1, color: '#fff', fillColor: c, fillOpacity: 0.95 }).addTo(map);
+      m.on('click', () => { location.href = `/static/rider.html?id=${encodeURIComponent(id)}`; });
+      m.bindTooltip(id);
+    } else {
+      m.setLatLng([lat, lon]);
+      m.setStyle({ fillColor: c });
+    }
+  }
+  for (const id of Object.keys(markers)) if (!seen.has(id)) { map.removeLayer(markers[id]); delete markers[id]; }
+  document.getElementById('riderCount').textContent = `${list.length} online · ${counts.IDLE || 0} free`;
+}
+
+const KIND = {
+  order_created: e => `New order #${e.order_id} at ${hubName(e.hub_id)}${e.cod_tier && e.cod_tier !== '"LOW"' && e.cod_tier !== 'LOW' ? ` · COD risk ${unq(e.cod_tier)}` : ''}`,
+  assigned: e => `#${e.order_id} → ${e.rider_id} in ${(Number(e.dispatch_ms) / 1000).toFixed(1)} s, ETA ${unq(e.eta)}`,
+  picked_up: e => `#${e.order_id} picked up by ${e.rider_id}`,
+  delivered: e => `#${e.order_id} delivered in ${e.actual_mins} min${e.on_time === 'true' ? '' : ' (late)'}`,
+  reposition: e => e.action === 'move' ? `Moving ${JSON.parse(e.riders).length} riders ${hubName(unq(e.src))} → ${hubName(unq(e.dst))}`
+    : e.action === 'skipped' ? `Repositioning skipped: ${unq(e.reason)}` : 'Repositioning: hold, no move needed',
+  reposition_arrived: e => `${e.rider_id} arrived at ${hubName(e.hub_id)}`,
+  cod_confirmed: e => `#${e.order_id} COD confirmed (${unq(e.mode)})`,
+};
+function unq(s) { return String(s ?? '').replace(/^"|"$/g, ''); }
+function hubName(id) { return hubs[id] ? hubs[id].zone : id; }
+
+async function refreshSide() {
+  try {
+    const ev = await getJSON('/api/events?count=40');
+    document.getElementById('feed').innerHTML = ev.map(e => {
+      const f = KIND[e.kind];
+      return f ? `<li><span class="t">${new Date(Number(e.ts) * 1000).toLocaleTimeString('en-GB')}</span><span>${esc(f(e))}</span></li>` : '';
+    }).join('');
+    const held = await getJSON('/api/orders-held');
+    document.getElementById('heldCount').textContent = held.length || '';
+    document.getElementById('held').innerHTML = held.length ? `<table class="tbl"><tr><th>Order</th><th>Hub</th><th class="num">PKR</th><th>Risk</th><th></th></tr>` +
+      held.slice(0, 8).map(o => `<tr><td class="mono"><a href="/static/track.html?order=${o.order_id}">#${o.order_id}</a></td><td>${esc(hubName(o.hub_id))}</td>
+        <td class="num">${fmt(o.order_value_pkr)}</td><td>${pill(`${Math.round(o.cod_prob * 100)}%`, 'neg')}</td>
+        <td><button class="btn ghost" onclick="confirmCod('${o.order_id}')">Confirmed</button></td></tr>`).join('') + '</table>'
+      : '<div class="empty">None right now.</div>';
+  } catch (e) { /* the next refresh retries */ }
+}
+async function confirmCod(oid) {
+  await getJSON(`/api/orders/${oid}/confirm-cod`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"mode":"cash"}' });
+  refreshSide();
+}
+
+openSocket('/ws/ops', m => {
+  if (m.type !== 'snapshot') return;
+  setClock(m.sim_time, true);
+  renderRiders(m.riders);
+  renderTiles(m.kpis);
+}, ok => { if (!ok) setClock(null, false); });
+refreshSide();
+setInterval(refreshSide, 3000);
+</script>
+</body>
+</html>

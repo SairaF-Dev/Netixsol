@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RaftarExpress · Management KPIs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">Raftar<span>Express</span></div>
+  <nav class="nav">
+    <a href="/static/ops.html">Ops map</a><a href="/static/rider.html">Rider</a>
+    <a href="/static/track.html">Customer tracking</a><a class="on" href="/static/kpis.html">Management KPIs</a>
+  </nav>
+  <div class="clock" id="clock"></div>
+</div>
+<div class="page">
+  <h2 style="margin:4px 0 12px; font-size:18px;">Today so far</h2>
+  <div class="tiles wide" id="tiles"></div>
+
+  <div style="display:grid; grid-template-columns: 1.3fr 1fr; gap:12px; margin-top:12px;">
+    <div class="box">
+      <div class="box-hd"><span>Hub load, last hour</span><span class="muted" style="font-weight:400">orders vs kitchen capacity</span></div>
+      <div class="box-bd"><table class="tbl" id="hubs"></table></div>
+    </div>
+    <div class="box">
+      <div class="box-hd"><span>Orders per minute</span><span class="muted mono" id="opm"></span></div>
+      <div class="box-bd"><svg id="spark" viewBox="0 0 400 140" width="100%" height="140" role="img" aria-label="Orders per minute over the last 30 minutes"></svg>
+        <div class="muted" style="font-size:12px">Last 30 minutes of this page being open.</div></div>
+    </div>
+  </div>
+
+  <div class="box" id="impactBox" style="display:none">
+    <div class="box-hd"><span>Platform vs current operations (10 simulated days)</span><span class="muted" style="font-weight:400" id="impactNote"></span></div>
+    <div class="box-bd" id="impact"></div>
+  </div>
+</div>
+<script src="/static/common.js"></script>
+<script>
+const history_ = [];
+let lastOrders = null, lastT = null;
+
+function tiles(k) {
+  const t = [
+    ['Orders', fmt(k.orders), `${fmt(k.delivered)} delivered · ${fmt(k.active)} on the road`],
+    ['On time', k.on_time_pct === null ? '–' : `${fmt(k.on_time_pct, 1)}%`, 'delivered inside the range we quoted'],
+    ['On time vs old promise', k.legacy_promise_on_time_pct === null ? '–' : `${fmt(k.legacy_promise_on_time_pct, 1)}%`, 'same deliveries, old straight-line promise'],
+    ['ETA error', k.eta_mae_mins === null ? '–' : `${fmt(k.eta_mae_mins, 1)} min`, 'average, quoted vs actual'],
+    ['Order to rider', k.dispatch_ms_p95 === null ? '–' : `${fmt(k.dispatch_ms_p95 / 1000, 1)} s`, `p95 · median ${k.dispatch_ms_p50 === null ? '–' : fmt(k.dispatch_ms_p50 / 1000, 1) + ' s'}`],
+    ['Km per order', k.km_per_order === null ? '–' : fmt(k.km_per_order, 2), 'rider to hub plus hub to customer'],
+    ['Risky COD caught', fmt(k.cod_flagged), `${fmt(k.held_cod)} waiting for confirmation`],
+    ['Riders', `${fmt(k.riders_online)}`, `${fmt(k.riders_idle)} free · ${fmt(k.reposition_moves)} moved to busier hubs`],
+  ];
+  document.getElementById('tiles').innerHTML = t.map(([a, b, c]) =>
+    `<div class="tile"><div class="k">${a}</div><div class="v">${b}</div><div class="s">${c}</div></div>`).join('');
+}
+function spark() {
+  const svg = document.getElementById('spark');
+  if (history_.length < 2) { svg.innerHTML = ''; return; }
+  const max = Math.max(1, ...history_.map(p => p[1]));
+  const x = i => 30 + (i / Math.max(1, history_.length - 1)) * 360, y = v => 120 - (v / max) * 100;
+  const pts = history_.map((p, i) => `${x(i).toFixed(1)},${y(p[1]).toFixed(1)}`).join(' ');
+  svg.innerHTML = `<line x1="30" y1="120" x2="390" y2="120" stroke="#e4ddcf"/>
+    <text x="26" y="${y(max) + 4}" text-anchor="end" font-size="11" fill="#6b6356" font-family="IBM Plex Mono">${fmt(max, 1)}</text>
+    <text x="26" y="124" text-anchor="end" font-size="11" fill="#6b6356" font-family="IBM Plex Mono">0</text>
+    <polyline points="${pts}" fill="none" stroke="#e08a1e" stroke-width="2"/>`;
+}
+async function refresh() {
+  try {
+    const [k, h, hz] = await Promise.all([getJSON('/api/kpis'), getJSON('/api/hubs'), getJSON('/health')]);
+    setClock(hz.sim_time);
+    tiles(k);
+    const now = Date.now();
+    if (lastOrders !== null) {
+      const perMin = (k.orders - lastOrders) / ((now - lastT) / 60000);
+      history_.push([now, Math.max(0, perMin)]);
+      while (history_.length && now - history_[0][0] > 30 * 60000) history_.shift();
+      document.getElementById('opm').textContent = fmt(perMin, 1) + ' now';
+    }
+    lastOrders = k.orders; lastT = now;
+    spark();
+    const rows = Object.entries(h).sort((a, b) => b[1].orders_last_hour / b[1].capacity_orders_hr - a[1].orders_last_hour / a[1].capacity_orders_hr);
+    document.getElementById('hubs').innerHTML = '<tr><th>Hub</th><th class="num">Orders</th><th class="num">Capacity/h</th><th style="width:40%">Load</th></tr>' +
+      rows.map(([id, x]) => {
+        const r = x.orders_last_hour / x.capacity_orders_hr, w = Math.min(100, r * 100);
+        const c = r > 1 ? '#b3361f' : r > 0.8 ? '#e08a1e' : '#c4baa6';
+        return `<tr><td>${esc(x.zone)}</td><td class="num">${fmt(x.orders_last_hour)}</td><td class="num">${fmt(x.capacity_orders_hr)}</td>
+          <td><div style="background:#efe9dd;border-radius:3px;height:8px"><div style="width:${w}%;background:${c};height:8px;border-radius:3px"></div></div></td></tr>`;
+      }).join('');
+  } catch (e) { setClock(null, false); }
+}
+async function loadImpact() {
+  try {
+    const d = await getJSON('/static/impact_summary.json');
+    document.getElementById('impactBox').style.display = '';
+    document.getElementById('impactNote').textContent = d.note || '';
+    document.getElementById('impact').innerHTML = `<table class="tbl"><tr><th>Measure</th><th class="num">Current operations</th><th class="num">With the platform</th><th class="num">Change</th></tr>` +
+      d.rows.map(r => `<tr><td>${esc(r.label)}</td><td class="num">${esc(r.before)}</td><td class="num">${esc(r.after)}</td><td class="num">${esc(r.change)}</td></tr>`).join('') +
+      `</table>${d.savings ? `<p style="margin:10px 0 0">${esc(d.savings)}</p>` : ''}`;
+  } catch (e) { /* impact numbers not built yet */ }
+}
+refresh(); loadImpact();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>
