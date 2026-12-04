@@ -142,17 +142,19 @@ def test_paired_trip_two_orders_one_rider():
         client.post("/api/sim/start", json={"start_sim": "2026-04-14T13:00:00", "speed": 120, "reset": True})
         hub = client.get("/api/hubs").json()["HUB_GUL"]
         body = {"hub_id": "HUB_GUL", "order_value_pkr": 900, "payment_method": "PREPAID", "address_confidence": 0.9}
+        # Load the models before the orders: at 120x the 2-minute pairing window is only 1 real second.
+        d1, d2 = Dispatcher(), Dispatcher()  # one per asyncio.run (each binds its Redis client to that loop)
         with client.websocket_connect("/ws/rider/RDR_0001") as ws:
             ws.send_text(json.dumps({"lat": hub["lat"] + 0.002, "lon": hub["lon"], "seq": 1}))
             assert json.loads(ws.receive_text())["type"] == "ack"
 
             a = client.post("/api/orders", json={**body, "drop_lat": 31.52, "drop_lon": 74.36}).json()["order_id"]
-            assert asyncio.run(Dispatcher().cycle()) == 1
+            assert asyncio.run(d1.cycle()) == 1
             assert json.loads(ws.receive_text())["type"] == "job"
 
             # About 250 m from the first drop, same kitchen: joins the trip instead of waiting for a free rider.
             b = client.post("/api/orders", json={**body, "drop_lat": 31.522, "drop_lon": 74.361}).json()["order_id"]
-            assert asyncio.run(Dispatcher().cycle()) == 1
+            assert asyncio.run(d2.cycle()) == 1
             job2 = json.loads(ws.receive_text())
             assert job2["type"] == "job2" and job2["order_id"] == b
             ob = client.get(f"/api/orders/{b}").json()
@@ -180,3 +182,46 @@ def test_paired_trip_two_orders_one_rider():
             assert client.get("/api/riders/RDR_0001").json()["status"] == "IDLE"
         k = client.get("/api/kpis").json()
         assert k["delivered"] == 2 and k["paired"] == 1
+
+
+@pytest.mark.skipif(not _redis_up(), reason="needs Redis (docker compose up -d redis)")
+def test_phone_rider_asks_for_an_order_and_delivers_it():
+    """A phone rider (real GPS from the phone page) gets the order they asked for, even with a closer free rider,
+    and confirms pickup and delivery by hand."""
+    import time as _t
+
+    from fastapi.testclient import TestClient
+
+    from raftar.realtime.api import app
+    from raftar.realtime.dispatcher import Dispatcher
+
+    with TestClient(app) as client:
+        client.post("/api/sim/start", json={"start_sim": "2026-04-14T13:00:00", "speed": 120, "reset": True})
+        hub = client.get("/api/hubs").json()["HUB_GUL"]
+        assert client.post("/api/phone/RDR_0001/order").status_code == 403  # simulated riders cannot use it
+        assert client.post("/api/phone/PHONE_TEST/order").status_code == 409  # not online yet
+        with client.websocket_connect("/ws/rider/RDR_0001") as sim, client.websocket_connect("/ws/rider/PHONE_TEST") as ph:
+            sim.send_text(json.dumps({"lat": hub["lat"], "lon": hub["lon"], "seq": 1}))
+            assert json.loads(sim.receive_text())["type"] == "ack"
+            ph.send_text(json.dumps({"lat": hub["lat"] + 0.01, "lon": hub["lon"], "seq": 1}))  # about 1 km out
+            assert json.loads(ph.receive_text())["type"] == "ack"
+            assert client.get("/api/riders/PHONE_TEST").json()["hub_id"] == "HUB_GUL"  # nearest hub
+
+            r = client.post("/api/phone/PHONE_TEST/order")
+            assert r.status_code == 200
+            oid = r.json()["order_id"]
+            assert asyncio.run(Dispatcher().cycle()) == 1
+            job = json.loads(ph.receive_text())
+            assert job["type"] == "job" and job["order_id"] == oid
+            assert client.get("/api/riders/RDR_0001").json()["status"] == "IDLE"  # the closer rider was not used
+
+            o = client.get(f"/api/orders/{oid}").json()
+            if float(o["ready_ts"]) > _t.time() + 0.5:
+                assert client.post("/api/phone/PHONE_TEST/pickup").status_code == 409  # kitchen not done
+            _t.sleep(max(0.0, float(o["ready_ts"]) - _t.time()) + 0.3)
+            assert client.post("/api/phone/PHONE_TEST/pickup").status_code == 200
+            assert json.loads(ph.receive_text())["type"] == "pickup"
+            assert client.post("/api/phone/PHONE_TEST/deliver").status_code == 200
+            assert json.loads(ph.receive_text())["type"] == "delivered"
+            assert client.get(f"/api/orders/{oid}").json()["status"] == "DELIVERED"
+            assert client.get("/api/riders/PHONE_TEST").json()["status"] == "IDLE"

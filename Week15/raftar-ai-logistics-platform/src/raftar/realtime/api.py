@@ -12,7 +12,10 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import json
+import math
 import os
+import random
+import re
 import time
 from datetime import datetime
 from pathlib import Path
@@ -56,6 +59,7 @@ class OrderIn(BaseModel):
     payment_method: str = "COD"
     address_confidence: float = Field(0.8, ge=0, le=1)
     address_text: str = ""
+    for_rider: str = ""  # a phone rider who asked for this order: the dispatcher gives it to them
 
 
 class CodConfirm(BaseModel):
@@ -254,6 +258,7 @@ async def create_order(body: OrderIn) -> dict:
         "quoted_p50": eta.p50, "quoted_p90": eta.p90, "quoted_banner": eta.banner,
         "legacy_promise_mins": round(11.5 + straight * 3.15, 1),
         "cod_prob": "", "cod_tier": "", "cod_action": "", "status": "PENDING", "rider_id": "",
+        "for_rider": body.for_rider,
     }
     if body.payment_method.upper() == "COD":
         X = S.predictor.eta_rows([job], now_sim).iloc[0]
@@ -443,7 +448,9 @@ async def _ensure_rider(rid: str, lat: float, lon: float) -> dict:
     if h:
         return h
     meta = S.riders.get(rid, {})
-    h = {"rider_id": rid, "status": "IDLE", "lat": lat, "lon": lon, "hub_id": meta.get("home_hub_id", ""),
+    # A rider who is not in the fleet list (a phone rider) belongs to the nearest hub.
+    hub_id = meta.get("home_hub_id") or min(S.hubs, key=lambda k: haversine_km(lat, lon, S.hubs[k]["lat"], S.hubs[k]["lon"]))
+    h = {"rider_id": rid, "status": "IDLE", "lat": lat, "lon": lon, "hub_id": hub_id,
          "vehicle_type": meta.get("vehicle_type", "125cc_motorbike"),
          "experience_tier": meta.get("experience_tier", "standard"), "order_id": ""}
     await S.r.hset(f"rider:{rid}", mapping={k: str(v) for k, v in h.items()})
@@ -491,29 +498,7 @@ async def _geofence_order(rid: str, h: dict, lat: float, lon: float) -> None:
     if status in ("TO_HUB", "AT_HUB"):
         at_hub = haversine_km(lat, lon, hub["lat"], hub["lon"]) * 1000 <= store.PICKUP_RADIUS_M
         if at_hub and now >= _leave_ts(o):
-            oid2 = h.get("order_id2") or ""
-            o2 = await S.r.hgetall(f"order:{oid2}") if oid2 else {}
-            if o2 and now < _leave_ts(o2):
-                oid2 = ""  # cannot happen with the dispatcher's leave_ts, but never leave an order behind silently
-                o2 = {}
-            p = S.r.pipeline()
-            p.hset(f"order:{oid}", mapping={"status": "PICKED_UP", "picked_ts": f"{now:.3f}"})
-            if o2:
-                p.hset(f"order:{oid2}", mapping={"status": "PICKED_UP", "picked_ts": f"{now:.3f}"})
-            p.hset(f"rider:{rid}", "status", "TO_CUSTOMER")
-            p.srem(f"hub:{o['hub_id']}:open_trips", rid)  # the trip has left: no more pairing
-            await p.execute()
-            stops = [[_f(o, "drop_lat"), _f(o, "drop_lon")]]
-            GEOFENCE.labels("pickup").inc()
-            await store.emit(S.r, "picked_up", order_id=oid, rider_id=rid)
-            if o2:
-                stops.append([_f(o2, "drop_lat"), _f(o2, "drop_lon")])
-                GEOFENCE.labels("pickup").inc()
-                await store.emit(S.r, "picked_up", order_id=oid2, rider_id=rid)
-                await store.push(S.r, f"track:{oid2}", {"type": "status", "order_id": oid2, "status": "PICKED_UP"})
-            await store.push(S.r, f"rider:{rid}", {"type": "pickup", "order_id": oid, "path": json.loads(o["path"]),
-                                                   "stops": stops})
-            o["status"] = "PICKED_UP"
+            await _pickup(rid, h, o, now)
         elif at_hub and status == "TO_HUB":
             await S.r.hset(f"rider:{rid}", "status", "AT_HUB")
             GEOFENCE.labels("arrived_hub").inc()
@@ -538,6 +523,34 @@ async def _geofence_order(rid: str, h: dict, lat: float, lon: float) -> None:
             ETA_PUSHES.inc()
             await store.push(S.r, f"track:{oid2}", {"type": "eta", "order_id": oid2, "status": o2.get("status"),
                                                     "rider": [lat, lon], "p50": q50, "p90": q90, "banner": b2})
+
+
+async def _pickup(rid: str, h: dict, o: dict, now: float) -> None:
+    """The rider leaves the hub with the order (and the paired second order, if any)."""
+    oid = o["order_id"]
+    oid2 = h.get("order_id2") or ""
+    o2 = await S.r.hgetall(f"order:{oid2}") if oid2 else {}
+    if o2 and now < _leave_ts(o2):
+        oid2 = ""  # cannot happen with the dispatcher's leave_ts, but never leave an order behind silently
+        o2 = {}
+    p = S.r.pipeline()
+    p.hset(f"order:{oid}", mapping={"status": "PICKED_UP", "picked_ts": f"{now:.3f}"})
+    if o2:
+        p.hset(f"order:{oid2}", mapping={"status": "PICKED_UP", "picked_ts": f"{now:.3f}"})
+    p.hset(f"rider:{rid}", "status", "TO_CUSTOMER")
+    p.srem(f"hub:{o['hub_id']}:open_trips", rid)  # the trip has left: no more pairing
+    await p.execute()
+    stops = [[_f(o, "drop_lat"), _f(o, "drop_lon")]]
+    GEOFENCE.labels("pickup").inc()
+    await store.emit(S.r, "picked_up", order_id=oid, rider_id=rid)
+    if o2:
+        stops.append([_f(o2, "drop_lat"), _f(o2, "drop_lon")])
+        GEOFENCE.labels("pickup").inc()
+        await store.emit(S.r, "picked_up", order_id=oid2, rider_id=rid)
+        await store.push(S.r, f"track:{oid2}", {"type": "status", "order_id": oid2, "status": "PICKED_UP"})
+    await store.push(S.r, f"rider:{rid}", {"type": "pickup", "order_id": oid, "path": json.loads(o["path"]),
+                                           "stops": stops})
+    o["status"] = "PICKED_UP"
 
 
 async def _deliver(rid: str, o: dict, lat: float, lon: float, now: float, next_oid: str = "") -> None:
@@ -572,6 +585,65 @@ async def _deliver(rid: str, o: dict, lat: float, lon: float, now: float, next_o
     await store.push(S.r, f"track:{oid}", {"type": "status", "order_id": oid, "status": "DELIVERED",
                                            "actual_mins": round(actual, 1)})
     await store.push(S.r, f"rider:{rid}", {"type": "delivered", "order_id": oid, "next": next_oid or None})
+
+
+# ----------------------------------------------------------------------------- phone riders
+# A real person can ride with the phone page (/static/phone.html): it sends the phone's GPS over the same rider
+# WebSocket. These three calls add what a rider app has besides GPS: ask for a job, and confirm pickup or delivery
+# by hand (the geofences still work when the rider really is at the hub or the door).
+PHONE_RID = re.compile(r"^PHONE_[A-Z0-9]{4,8}$")
+
+
+async def _phone_rider(rid: str) -> dict:
+    if not PHONE_RID.match(rid):
+        raise HTTPException(403, "only phone riders (PHONE_xxxx) can do this")
+    h = await S.r.hgetall(f"rider:{rid}")
+    if not h or rid not in S.rider_sockets:
+        raise HTTPException(409, "start your shift first: the phone must be sending its position")
+    return h
+
+
+@app.post("/api/phone/{rid}/order")
+async def phone_order(rid: str) -> dict:
+    """A demo order from the rider's hub to a customer 1.5-3 km away; the dispatcher gives it to this rider."""
+    h = await _phone_rider(rid)
+    if h.get("status") != "IDLE":
+        raise HTTPException(409, "finish the current job first")
+    hub = S.hubs[h["hub_id"]]
+    km, bearing = random.uniform(1.5, 3.0), random.uniform(0, 2 * math.pi)
+    drop_lat = hub["lat"] + km * math.cos(bearing) / 111.0
+    drop_lon = hub["lon"] + km * math.sin(bearing) / (111.0 * math.cos(math.radians(hub["lat"])))
+    cod = random.random() < 0.6
+    order = await create_order(OrderIn(
+        hub_id=h["hub_id"], drop_lat=round(drop_lat, 6), drop_lon=round(drop_lon, 6),
+        order_value_pkr=random.randint(900, 3500), payment_method="COD" if cod else "PREPAID",
+        address_confidence=0.85, address_text="Phone rider demo order", for_rider=rid))
+    return {"order_id": order["order_id"], "status": order["status"], "eta_banner": order["eta_banner"]}
+
+
+@app.post("/api/phone/{rid}/pickup")
+async def phone_pickup(rid: str) -> dict:
+    h = await _phone_rider(rid)
+    if h.get("status") not in ("TO_HUB", "AT_HUB") or not h.get("order_id"):
+        raise HTTPException(409, "no parcel to collect")
+    o = await S.r.hgetall(f"order:{h['order_id']}")
+    now = time.time()
+    wait_s = _leave_ts(o) - now
+    if wait_s > 0:
+        mins = wait_s * S.clock.speed / 60
+        raise HTTPException(409, f"the parcel is not ready yet: about {max(1, round(mins))} min (simulated time)")
+    await _pickup(rid, h, o, now)
+    return {"order_id": o["order_id"], "status": "PICKED_UP"}
+
+
+@app.post("/api/phone/{rid}/deliver")
+async def phone_deliver(rid: str) -> dict:
+    h = await _phone_rider(rid)
+    if h.get("status") != "TO_CUSTOMER" or not h.get("order_id"):
+        raise HTTPException(409, "collect the parcel at the hub first")
+    o = await S.r.hgetall(f"order:{h['order_id']}")
+    await _deliver(rid, o, _f(h, "lat"), _f(h, "lon"), time.time(), next_oid=h.get("order_id2") or "")
+    return {"order_id": o["order_id"], "status": "DELIVERED", "next": h.get("order_id2") or None}
 
 
 # ----------------------------------------------------------------------------- sockets

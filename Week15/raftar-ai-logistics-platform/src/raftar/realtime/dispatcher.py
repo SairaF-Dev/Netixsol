@@ -109,6 +109,7 @@ class Dispatcher:
 
         now_real = time.time()
         now_sim = self.clock.now()
+        direct = await self._direct_pass(by_hub, now_real, now_sim)
         paired = await self._pair_pass(by_hub, now_real, now_sim)
         if paired:
             by_hub = {h: [o for o in hos if o["order_id"] not in paired] for h, hos in by_hub.items()}
@@ -139,10 +140,10 @@ class Dispatcher:
                                  "vehicle_type": m[1], "experience_tier": m[2]})
                     pairs.append((hid, oi, ri, float(dist)))
         if not jobs:
-            return len(paired)
+            return len(paired) + direct
 
         etas = self.pred.predict_eta(jobs, now_sim)
-        assigned = len(paired)
+        assigned = len(paired) + direct
         for hid, hos in by_hub.items():
             riders = hub_riders.get(hid)
             if not riders:
@@ -193,6 +194,37 @@ class Dispatcher:
                                                   "p50": round(p50, 1), "p90": round(p90, 1), "banner": banner})
         await store.emit(self.r, "assigned", order_id=oid, rider_id=rid, hub_id=hid, eta=banner,
                          dispatch_ms=round(lat_ms))
+
+    async def _direct_pass(self, by_hub: dict[str, list[dict]], now_real: float, now_sim) -> int:
+        """Orders a phone rider asked for go to that rider when they are free. They are kept out of the normal
+        matching, unless the phone has gone for a minute: then any rider may take the order."""
+        assigned = 0
+        for hid in list(by_hub):
+            keep = []
+            for o in by_hub[hid]:
+                rid = o.get("for_rider") or ""
+                if not rid:
+                    keep.append(o)
+                    continue
+                st, lat, lon, vt, tier = await self.r.hmget(f"rider:{rid}", "status", "lat", "lon",
+                                                            "vehicle_type", "experience_tier")
+                if st == "IDLE" and lat:
+                    hub = self.hubs[hid]
+                    dist = haversine_km(float(lat), float(lon), hub["lat"], hub["lon"])
+                    load = int(await self.r.zcount(f"hub:{hid}:recent", now_real - self.clock.real_seconds_for(60), "+inf"))
+                    job = {"hub_id": hid, "rider_id": rid, "drop_lat": float(o["drop_lat"]), "drop_lon": float(o["drop_lon"]),
+                           "address_confidence": float(o["address_confidence"]), "road_km": float(o["road_km"]),
+                           "road_mins": float(o["road_mins"]), "hub_orders_hour": load, "stops_before": 0,
+                           "vehicle_type": vt or "125cc_motorbike", "experience_tier": tier or "standard"}
+                    await self._assign(o, rid, self.pred.predict_eta([job], now_sim)[0], dist, now_real)
+                    assigned += 1
+                elif st in (None, "OFFLINE") and now_real - float(o["created_ts"]) > 60:
+                    keep.append(o)
+            if keep:
+                by_hub[hid] = keep
+            else:
+                del by_hub[hid]
+        return assigned
 
     # ------------------------------------------------------------------ pairing
     async def _pair_pass(self, by_hub: dict[str, list[dict]], now_real: float, now_sim) -> set[str]:
@@ -304,7 +336,8 @@ class Dispatcher:
             h = self.hubs[hid]
             found = await self.r.geosearch("riders:idle", longitude=h["lon"], latitude=h["lat"], radius=2.5, unit="km",
                                            sort="ASC", withdist=True)
-            idle_ids[hid] = [(rid, float(d)) for rid, d in found]
+            idle_ids[hid] = [(rid, float(d)) for rid, d in found
+                            if not rid.startswith("PHONE_")]  # a real person is never sent across town
             idle[i] = len(found)
         pend = await self.r.zrange("orders:pending", 0, -1)
         if pend:

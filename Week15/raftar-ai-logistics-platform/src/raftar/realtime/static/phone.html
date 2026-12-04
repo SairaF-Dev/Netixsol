@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RaftarExpress · Ride with your phone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="/static/app.css">
+<style>
+  .phone { max-width: 560px; margin: 0 auto; }
+  .phone #map { height: 44vh; min-height: 260px; border-bottom: 1px solid var(--border); }
+  .pad { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+  .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .acts .btn { padding: 12px; font-size: 15px; }
+  .acts .btn:disabled { opacity: 0.35; cursor: default; }
+  .acts .wide { grid-column: 1 / -1; }
+  .note { font-size: 13px; padding: 9px 11px; border-radius: 6px; background: var(--subtle); color: var(--ink); }
+  .note.neg { background: var(--neg-bg); color: var(--neg-ink); }
+  .note.pos { background: var(--pos-bg); color: var(--pos-ink); }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; }
+  .kv .k { color: var(--muted); }
+  .kv .v { font-family: var(--num); text-align: right; }
+  @media (max-width: 700px) { .topbar .nav { display: none; } }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">Raftar<span>Express</span></div>
+  <nav class="nav">
+    <a href="/static/ops.html">Ops map</a><a href="/static/rider.html">Rider</a>
+    <a href="/static/track.html">Customer tracking</a><a href="/static/kpis.html">Management KPIs</a>
+    <a class="on" href="/static/phone.html">Ride with your phone</a>
+  </nav>
+  <div class="clock" id="clock"></div>
+</div>
+<div class="phone">
+  <div id="map"></div>
+  <div class="pad">
+    <div class="box">
+      <div class="box-hd"><span>Ride with your phone</span><span id="shiftPill"></span></div>
+      <div class="box-bd">
+        <div id="intro" style="font-size:13px;">
+          Your phone becomes one of the riders. It sends its GPS position every 10 seconds, the dispatcher gives you
+          orders, and the ops map, the customer's tracking page and the KPIs follow you live.
+          Outside Lahore, your real movements are shifted onto the hub you pick: walk 50 m and you move 50 m in Lahore.
+          Keep this page open with the screen on.
+        </div>
+        <div id="hubRow" class="row" style="margin-top:10px;">
+          <select id="hubSel" style="flex:1; min-width:0; width:100%" aria-label="Hub to start from when you are outside Lahore"></select>
+        </div>
+        <div class="kv" id="stats" style="margin-top:10px; display:none;"></div>
+        <div class="acts">
+          <button class="btn wide" id="startBtn">Start my shift</button>
+          <button class="btn ghost wide" id="endBtn" style="display:none">End my shift</button>
+        </div>
+      </div>
+    </div>
+    <div class="box">
+      <div class="box-hd"><span>Current job</span><span id="jobPill"></span></div>
+      <div class="box-bd">
+        <div id="job"><div class="empty">Start your shift, then ask for an order.</div></div>
+        <div class="acts">
+          <button class="btn wide" id="askBtn" disabled>Ask for an order</button>
+          <button class="btn" id="pickBtn" disabled>Picked up</button>
+          <button class="btn" id="dropBtn" disabled>Delivered</button>
+        </div>
+      </div>
+    </div>
+    <div id="msg" class="note" style="display:none"></div>
+  </div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/static/common.js"></script>
+<script>
+const LAHORE = [31.52, 74.35];
+const PING_S = 10;
+const map = baseMap('map', [31.505, 74.33], 12);
+const layer = L.layerGroup().addTo(map);
+
+let rid = localStorage.getItem('raftarPhoneRid');
+if (!rid || !/^PHONE_[A-Z0-9]{4,8}$/.test(rid)) {
+  rid = 'PHONE_' + Array.from(crypto.getRandomValues(new Uint8Array(4)), b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
+  localStorage.setItem('raftarPhoneRid', rid);
+}
+
+let HUBS = {}, ws = null, watchId = null, timer = null, wakeLock = null;
+let on = false, fix = null, fix0 = null, mode = null, anchor = null, seq = 0, acked = 0, lastAck = null, fitted = null;
+
+function km(a, b) {
+  const R = 6371, r = Math.PI / 180;
+  const dl = (b[0] - a[0]) * r, dn = (b[1] - a[1]) * r;
+  const h = Math.sin(dl / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dn / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function say(text, kind = '') {
+  const m = document.getElementById('msg');
+  m.style.display = text ? '' : 'none'; m.className = 'note ' + kind; m.textContent = text || '';
+}
+
+// Where the phone is on the Lahore map: the real fix, or the real movement since the first fix, added to the hub.
+function position() {
+  if (!fix) return null;
+  if (mode === 'real') return [fix.lat, fix.lon];
+  const dLat = fix.lat - fix0.lat;
+  const dLon = (fix.lon - fix0.lon) * Math.cos(fix0.lat * Math.PI / 180) / Math.cos(anchor[0] * Math.PI / 180);
+  return [anchor[0] + dLat, anchor[1] + dLon];
+}
+
+function sendPing() {
+  const p = position();
+  if (!p || !ws || ws.readyState !== 1) return;
+  ws.send(JSON.stringify({ lat: +p[0].toFixed(6), lon: +p[1].toFixed(6), seq: ++seq }));
+}
+
+function connect() {
+  ws = new WebSocket(`${WS}/ws/rider/${encodeURIComponent(rid)}`);
+  ws.onopen = () => { sendPing(); renderStats(); };
+  ws.onmessage = ev => {
+    const m = JSON.parse(ev.data);
+    if (m.type === 'ack') { acked++; lastAck = Date.now(); renderStats(); return; }
+    if (m.type === 'job' || m.type === 'job2') say('New order assigned to you. Go to the hub to collect it.', 'pos');
+    if (m.type === 'pickup') say('Parcel collected. Ride to the customer.', 'pos');
+    if (m.type === 'delivered') say(m.next ? 'Delivered. Ride on to the second customer.' : 'Delivered. You are free for the next order.', 'pos');
+    refresh();
+  };
+  ws.onclose = () => { renderStats(); if (on) setTimeout(connect, 3000); };
+}
+
+async function startShift() {
+  if (!('geolocation' in navigator)) { say('This browser cannot share its location.', 'neg'); return; }
+  say('Waiting for your GPS position. Allow location when the browser asks.');
+  document.getElementById('startBtn').disabled = true;
+  watchId = navigator.geolocation.watchPosition(pos => {
+    fix = { lat: pos.coords.latitude, lon: pos.coords.longitude, acc: pos.coords.accuracy };
+    if (!fix0) {
+      fix0 = { ...fix };
+      const far = km(LAHORE, [fix.lat, fix.lon]) > 40;
+      mode = far ? 'shifted' : 'real';
+      const hid = document.getElementById('hubSel').value;
+      anchor = far ? [HUBS[hid].lat, HUBS[hid].lon] : null;
+      on = true;
+      say(far ? `You are ${Math.round(km(LAHORE, [fix.lat, fix.lon]))} km from Lahore, so your movements are shifted onto ${HUBS[hid].zone}.`
+              : 'You are in Lahore: the map uses your real position.', 'pos');
+      connect();
+      timer = setInterval(sendPing, PING_S * 1000);
+      if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { wakeLock = l; }).catch(() => {});
+      document.getElementById('startBtn').style.display = 'none';
+      document.getElementById('endBtn').style.display = '';
+      document.getElementById('hubRow').style.display = 'none';
+      document.getElementById('intro').style.display = 'none';
+      document.getElementById('stats').style.display = '';
+    }
+    renderStats();
+  }, err => {
+    document.getElementById('startBtn').disabled = false;
+    say(err.code === 1 ? 'Location was not allowed. Allow it in the browser settings and try again.' : 'No GPS position yet: ' + err.message, 'neg');
+  }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
+}
+
+function endShift() {
+  on = false;
+  if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+  clearInterval(timer);
+  if (ws) ws.close();
+  if (wakeLock) wakeLock.release().catch(() => {});
+  watchId = null; fix = fix0 = null; mode = null; seq = acked = 0;
+  document.getElementById('startBtn').style.display = ''; document.getElementById('startBtn').disabled = false;
+  document.getElementById('endBtn').style.display = 'none';
+  document.getElementById('hubRow').style.display = ''; document.getElementById('intro').style.display = '';
+  document.getElementById('stats').style.display = 'none';
+  document.getElementById('shiftPill').innerHTML = '';
+  setButtons(null);
+  say('Shift ended. You are offline.');
+}
+
+function renderStats() {
+  const live = ws && ws.readyState === 1;
+  document.getElementById('shiftPill').innerHTML = on ? pill(live ? 'Online' : 'Reconnecting', live ? 'pos' : 'warn') : '';
+  if (!on) return;
+  const p = position();
+  document.getElementById('stats').innerHTML = `
+    <div class="k">Rider</div><div class="v">${esc(rid)}</div>
+    <div class="k">Position</div><div class="v">${p ? fmt(p[0], 5) + ', ' + fmt(p[1], 5) : '–'}</div>
+    <div class="k">GPS accuracy</div><div class="v">${fix ? '± ' + fmt(fix.acc) + ' m' : '–'}</div>
+    <div class="k">Map</div><div class="v">${mode === 'real' ? 'real position' : 'movements shifted to Lahore'}</div>
+    <div class="k">Pings answered</div><div class="v">${fmt(acked)} of ${fmt(seq)}${lastAck ? ` · last ${Math.round((Date.now() - lastAck) / 1000)} s ago` : ''}</div>`;
+}
+
+function setButtons(status) {
+  document.getElementById('askBtn').disabled = status !== 'IDLE';
+  document.getElementById('pickBtn').disabled = !(status === 'TO_HUB' || status === 'AT_HUB');
+  document.getElementById('dropBtn').disabled = status !== 'TO_CUSTOMER';
+}
+
+async function refresh() {
+  const me = position();
+  layer.clearLayers();
+  if (me) L.circleMarker(me, { radius: 9, color: '#fff', weight: 3, fillColor: '#2f5d8a', fillOpacity: 1 }).addTo(layer).bindTooltip('You');
+  if (!on) { setButtons(null); return; }
+  let r;
+  try { r = await getJSON(`/api/riders/${encodeURIComponent(rid)}`); } catch (e) { setButtons(null); return; }
+  setButtons(r.status);
+  const j = document.getElementById('job');
+  const o = r.order;
+  if (o && o.order_id) {
+    const os = ORDER_STATUS[o.status] || [o.status, 'mute'];
+    document.getElementById('jobPill').innerHTML = pill(os[0], os[1]);
+    const cod = o.payment_method === 'COD';
+    const next = o.status === 'PICKED_UP' ? 'the customer' : 'the hub: collect the parcel';
+    j.innerHTML = `
+      <div style="font-size:13px; margin-bottom:6px;">Order <b class="mono">#${esc(o.order_id)}</b> · go to <b>${next}</b></div>
+      <div class="kv">
+        <div class="k">${cod ? 'Collect cash' : 'Payment'}</div><div class="v">${cod ? 'PKR ' + fmt(o.order_value_pkr) : 'Prepaid'}</div>
+        <div class="k">Customer was told</div><div class="v">${esc(o.live_banner || o.eta_banner)}</div>
+        <div class="k">Hub to customer</div><div class="v">${fmt(o.road_km, 1)} km by road</div>
+      </div>
+      <div style="margin-top:8px; font-size:13px;"><a href="/static/track.html?order=${encodeURIComponent(o.order_id)}" target="_blank" rel="noopener">Open the customer's tracking page</a> to watch yourself from their side.</div>
+      ${r.order2 && r.order2.order_id ? `<div style="margin-top:6px; font-size:13px;">Then: order <b class="mono">#${esc(r.order2.order_id)}</b>, same direction.</div>` : ''}`;
+    const path = o.path || [];
+    const drop = [Number(o.drop_lat), Number(o.drop_lon)];
+    if (path.length) L.polyline(path, { color: '#9a520a', weight: 4, opacity: o.status === 'PICKED_UP' ? 0.9 : 0.45 }).addTo(layer);
+    if (path.length) L.marker(path[0], { icon: hubIcon() }).addTo(layer).bindTooltip('Hub');
+    L.circleMarker(drop, { radius: 7, color: '#fff', weight: 2, fillColor: '#1c1a16', fillOpacity: 1 }).addTo(layer).bindTooltip('Customer');
+    if (fitted !== o.order_id && me) { map.fitBounds(L.latLngBounds([me, drop, ...(path.length ? [path[0]] : [])]).pad(0.2)); fitted = o.order_id; }
+  } else {
+    document.getElementById('jobPill').innerHTML = '';
+    j.innerHTML = `<div class="empty">No job. You are free at ${esc(r.hub?.zone || r.hub_id)}. Ask for an order, or wait: the dispatcher may give you one from the city.</div>`;
+    if (fitted !== 'idle' && me) { map.setView(me, 15); fitted = 'idle'; }
+  }
+}
+
+async function act(path, okText) {
+  try {
+    const r = await fetch(`/api/phone/${encodeURIComponent(rid)}/${path}`, { method: 'POST' });
+    const body = await r.json();
+    if (!r.ok) { say(body.detail || 'Could not do that.', 'neg'); return; }
+    say(okText(body), 'pos');
+  } catch (e) { say('No connection to the server.', 'neg'); }
+  refresh();
+}
+document.getElementById('startBtn').onclick = startShift;
+document.getElementById('endBtn').onclick = endShift;
+document.getElementById('askBtn').onclick = () => act('order', b => b.status === 'HELD_COD'
+  ? `Order #${b.order_id} is a risky cash order: it is held until the customer confirms (ops page).`
+  : `Order #${b.order_id} placed. The dispatcher will give it to you within a few seconds.`);
+document.getElementById('pickBtn').onclick = () => act('pickup', b => `Order #${b.order_id} collected. Ride to the customer.`);
+document.getElementById('dropBtn').onclick = () => act('deliver', b => b.next ? `Delivered. Next: order #${b.next}.` : 'Delivered. You are free.');
+document.addEventListener('visibilitychange', () => {
+  if (on && document.visibilityState === 'visible') {
+    if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { wakeLock = l; }).catch(() => {});
+    sendPing(); refresh();
+  }
+});
+
+getJSON('/api/hubs').then(h => {
+  HUBS = h;
+  document.getElementById('hubSel').innerHTML = Object.entries(h)
+    .map(([id, x]) => `<option value="${id}">Start from ${esc(x.zone)} (if you are outside Lahore)</option>`).join('');
+});
+getJSON('/health').then(h => setClock(h.sim_time)).catch(() => setClock(null, false));
+setInterval(() => { refresh(); renderStats(); getJSON('/health').then(h => setClock(h.sim_time)).catch(() => setClock(null, false)); }, 3000);
+</script>
+</body>
+</html>

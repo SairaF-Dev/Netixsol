@@ -16,6 +16,7 @@ A simulated evening runs in a loop, so the map is busy whenever someone opens th
 | Rider view | `/static/rider.html` |
 | Customer tracking | `/static/track.html?order=<id>` (links from the ops page) |
 | Management KPIs, tomorrow's demand, savings | `/static/kpis.html` |
+| Ride with your phone (real GPS, open it on a phone) | `/static/phone.html` |
 | Health | `/health` |
 
 Grafana is on port 3001 (anonymous viewer).

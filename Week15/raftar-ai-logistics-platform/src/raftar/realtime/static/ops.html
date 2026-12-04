@@ -16,6 +16,7 @@
   <nav class="nav">
     <a class="on" href="/static/ops.html">Ops map</a><a href="/static/rider.html">Rider</a>
     <a href="/static/track.html">Customer tracking</a><a href="/static/kpis.html">Management KPIs</a>
+    <a href="/static/phone.html">Ride with your phone</a>
   </nav>
   <div class="clock" id="clock"><span class="live-dot"></span>Connecting…</div>
 </div>
@@ -76,9 +77,13 @@ function renderRiders(list) {
     const c = (STATUS[status] || STATUS.IDLE).color;
     let m = markers[id];
     if (!m) {
-      m = markers[id] = L.circleMarker([lat, lon], { radius: 4, weight: 1, color: '#fff', fillColor: c, fillOpacity: 0.95 }).addTo(map);
+      const phone = id.startsWith('PHONE_');  // a real person riding with the phone page: make them easy to find
+      m = markers[id] = L.circleMarker([lat, lon], phone
+        ? { radius: 10, weight: 3, color: '#2f5d8a', fillColor: c, fillOpacity: 1 }
+        : { radius: 4, weight: 1, color: '#fff', fillColor: c, fillOpacity: 0.95 }).addTo(map);
       m.on('click', () => { location.href = `/static/rider.html?id=${encodeURIComponent(id)}`; });
-      m.bindTooltip(id);
+      if (phone) { m.bindTooltip(`${id} · phone rider`, { permanent: true, direction: 'top', offset: [0, -10] }); m.bringToFront(); }
+      else m.bindTooltip(id);
     } else {
       m.setLatLng([lat, lon]);
       m.setStyle({ fillColor: c });
