@@ -38,6 +38,7 @@ In production this is the rider's phone app; here you can pick any simulated rid
 - **Today so far:** orders and deliveries, on time (inside the quoted range), on time against the old straight-line promise for the same deliveries, ETA error, order-to-rider time, km per order, risky COD orders caught, riders online and moved.
 - **Hub load, last hour:** orders against kitchen capacity for each hub. Hubs over capacity are where riders wait and orders run late.
 - **Orders per minute:** the live order rate.
+- **Tomorrow's demand by area:** the Day 2 forecast for every hexagon (about 0.7 km²) for the next day, as a heatmap. Pick an hour to see where orders will come from at, say, iftar or dinner; the chart shows the city total per hour, with what actually happened as a line. Use it to plan rider shifts per hub. Single hexagons are noisy (often under one order an hour), so plan on areas, not on one cell.
 - **Platform vs current operations:** results from the 10 simulated days: cost per order, km, on time, delivery time, failed COD, riders needed, ETA error, and the estimated monthly saving. Details and assumptions are in `day5_impact_report.md`.
 
 **How to read the live numbers:** in the demo, "on time within the quoted range" is close to 100% because simulated riders behave the way the model expects. Use the 10-day comparison for decisions, and the A/B test (`day5_ab_test_design.md`) before a full rollout.

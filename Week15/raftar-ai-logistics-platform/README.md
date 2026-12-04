@@ -29,7 +29,7 @@ Production-grade monorepo for **RaftarExpress** (Lahore, ~25,000 orders/day, 800
 - **Load test at the brief's scale** (800 riders pinging every 10 s, 25,000 orders/day, 10 real minutes): 49,761 pings, 0 errors; ping round trip p50 29 ms / p95 79 ms / p99 139 ms; order to rider assigned p50 1.1 s / p95 2.1 s; a dispatch cycle averages 38 ms; Redis used 8 MB. (`data/processed/day5_load_test_realtime_800.json`)
 - **Impact** (same 10 simulated days, current operations = the validated historical replay): cost per delivered order PKR 275.9 → 266.9 (−3.3%), km per order 7.19 → 6.96, on time 89.3% → 89.6%, failed COD 450 → 402, about 25 of 800 riders freed. **About PKR 6.8 million a month** at 25,000 orders a day (range 5.3–8.5 million). ETA error 3.7 → 1.7 min (Day 2 test set). An earlier version compared against Day 4's Greedy rule, which is far worse than today's dispatchers; that comparison is not used. (`docs/day5_impact_report.md`)
 - **A/B test design:** switchback by hub × 2-hour slot for 21 days; primary metric cost per delivered order; powered for the km and cost saving, with a non-inferiority check on delivery time. (`docs/day5_ab_test_design.md`)
-- **Dashboards** (`/static/`): ops live map, rider view, customer tracking with chat, management KPIs with the savings summary; Grafana for system health.
+- **Dashboards** (`/static/`): ops live map, rider view, customer tracking with chat, management KPIs with tomorrow's demand heatmap and the savings summary; Grafana for system health.
 - **Deployment:** `docker compose up -d` runs PostGIS, OSRM, Redis, API, dispatcher, Prometheus and Grafana; `--profile sim` adds the simulated fleet. CI (`.github/workflows/week15-raftar-ci.yml` at the repo root): lint, real-time tests against Redis, Docker build and smoke test.
 
 ---
@@ -210,6 +210,9 @@ $env:PYTHONPATH = "src"; $env:GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 # Load test at real speed (800 riders, 25,000 orders/day, 10 minutes)
 .\.venv\Scripts\python.exe -m raftar.realtime.fleet_sim --riders 800 --orders-per-day 25000 --speed 1 --minutes 10 --out data\processed\day5_load_test_realtime_800.json
+
+# Tomorrow's demand heatmap for the KPI page (reads the Day 2 forecasts from PostGIS)
+.\.venv\Scripts\python.exe -m raftar.realtime.demand_export
 
 # Impact evaluation (10 simulated days, about 10 minutes)
 .\.venv\Scripts\python.exe -m raftar.impact.evaluate

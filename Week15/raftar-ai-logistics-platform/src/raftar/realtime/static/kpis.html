@@ -6,6 +6,7 @@
 <title>RaftarExpress · Management KPIs</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
@@ -33,11 +34,29 @@
     </div>
   </div>
 
+  <div class="box" id="demandBox" style="display:none">
+    <div class="box-hd"><span>Tomorrow's demand by area</span><span class="muted" style="font-weight:400" id="demandNote"></span></div>
+    <div class="box-bd" style="display:grid; grid-template-columns: 1.5fr 1fr; gap:14px;">
+      <div id="demandMap" style="height:420px; border-radius:8px;"></div>
+      <div>
+        <div class="row" style="gap:8px; align-items:center; margin-bottom:8px;">
+          <label for="hourSel" class="muted" style="font-size:12.5px">Show</label>
+          <select id="hourSel" style="flex:1"></select>
+        </div>
+        <div class="muted" style="font-size:12px; margin-bottom:4px;">Orders per hour, whole city: <span style="color:#c25e0c">■</span> forecast, <span style="color:#6b6356">—</span> what happened</div>
+        <svg id="cityBars" viewBox="0 0 400 130" width="100%" height="130" role="img" aria-label="Citywide orders per hour, forecast vs actual"></svg>
+        <div id="demandLegend" style="margin:6px 0 10px; font-size:12px;"></div>
+        <table class="tbl" id="topCells"></table>
+      </div>
+    </div>
+  </div>
+
   <div class="box" id="impactBox" style="display:none">
     <div class="box-hd"><span>Platform vs current operations (10 simulated days)</span><span class="muted" style="font-weight:400" id="impactNote"></span></div>
     <div class="box-bd" id="impact"></div>
   </div>
 </div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="/static/common.js"></script>
 <script>
 const history_ = [];
@@ -102,7 +121,59 @@ async function loadImpact() {
       `</table>${d.savings ? `<p style="margin:10px 0 0">${esc(d.savings)}</p>` : ''}`;
   } catch (e) { /* impact numbers not built yet */ }
 }
-refresh(); loadImpact();
+// ---- tomorrow's demand heatmap (Day 2 forecast, H3 res-8 hexagons)
+const RAMP = ['#fbefdc', '#f6d3a1', '#eeac5c', '#d97f1f', '#a9520b', '#6e3005'];
+let demand = null, hexLayer = null, dmap = null, hubsById = {};
+function hourLabel(h) { return `${String(h).padStart(2, '0')}:00–${String((h + 1) % 24).padStart(2, '0')}:00`; }
+function renderDemand() {
+  const sel = document.getElementById('hourSel').value;
+  const val = c => sel === 'all' ? c.total : c.hourly[Number(sel)];
+  const vals = demand.cells.map(val).filter(v => v > 0).sort((a, b) => a - b);
+  const q = f => vals[Math.min(vals.length - 1, Math.floor(f * vals.length))] || 0;
+  const breaks = [q(0.3), q(0.55), q(0.75), q(0.9), q(0.97)];
+  const colour = v => RAMP[breaks.filter(b => v > b).length];
+  if (hexLayer) hexLayer.remove();
+  hexLayer = L.layerGroup(demand.cells.map(c => {
+    const v = val(c);
+    return L.polygon(c.boundary, { weight: 0.4, color: '#ffffff', fillColor: colour(v), fillOpacity: v > 0.05 ? 0.78 : 0.15 })
+      .bindTooltip(`${fmt(v, 1)} orders ${sel === 'all' ? 'tomorrow' : hourLabel(Number(sel))}<br>busiest hour ${hourLabel(c.peak_hour)}`);
+  })).addTo(dmap);
+  const unit = sel === 'all' ? 'orders in the day' : 'orders in the hour';
+  document.getElementById('demandLegend').innerHTML = `<div style="display:flex;gap:0;margin-bottom:3px">${RAMP.map(c => `<span style="flex:1;height:9px;background:${c}"></span>`).join('')}</div>
+    <div style="display:flex;justify-content:space-between" class="muted mono"><span>0</span><span>${fmt(breaks[2], 1)}</span><span>${fmt(breaks[4], 1)}+ ${unit}</span></div>`;
+  const top = [...demand.cells].sort((a, b) => val(b) - val(a)).slice(0, 6);
+  const near = c => { const [la, lo] = c.boundary[0]; let best = null, bd = 1e9;
+    for (const h of Object.values(hubsById)) { const d = (h.lat - la) ** 2 + (h.lon - lo) ** 2; if (d < bd) { bd = d; best = h; } } return best ? best.zone : ''; };
+  document.getElementById('topCells').innerHTML = `<tr><th>Busiest areas</th><th>Nearest hub</th><th class="num">Orders</th></tr>` +
+    top.map((c, i) => `<tr style="cursor:pointer" onclick="dmap.fitBounds(L.polygon(demand.cells.find(x=>x.h3==='${c.h3}').boundary).getBounds().pad(2))"><td class="mono">#${i + 1} ${c.h3.slice(0, 9)}…</td><td>${esc(near(c))}</td><td class="num">${fmt(val(c), 1)}</td></tr>`).join('');
+  cityBars(sel);
+}
+function cityBars(sel) {
+  const p = demand.city_hourly_pred, a = demand.city_hourly_actual, max = Math.max(...p, ...a);
+  const bw = 360 / 24, y = v => 112 - (v / max) * 100;
+  const bars = p.map((v, i) => `<rect x="${32 + i * bw + 1}" y="${y(v)}" width="${bw - 2}" height="${112 - y(v)}" fill="${sel === 'all' || Number(sel) === i ? '#e08a1e' : '#f3d6ad'}"><title>${hourLabel(i)}: forecast ${fmt(v)}, actual ${fmt(a[i])}</title></rect>`).join('');
+  const line = a.map((v, i) => `${(32 + i * bw + bw / 2).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  document.getElementById('cityBars').innerHTML = `${bars}<polyline points="${line}" fill="none" stroke="#6b6356" stroke-width="1.5"/>
+    <line x1="32" y1="112" x2="392" y2="112" stroke="#e4ddcf"/>
+    <text x="28" y="${y(max) + 4}" text-anchor="end" font-size="10" fill="#6b6356" font-family="IBM Plex Mono">${fmt(max)}</text>
+    ${[0, 6, 12, 18].map(h => `<text x="${32 + h * bw + bw / 2}" y="125" text-anchor="middle" font-size="10" fill="#6b6356" font-family="IBM Plex Mono">${String(h).padStart(2, '0')}</text>`).join('')}`;
+}
+async function loadDemand() {
+  try {
+    [demand, hubsById] = await Promise.all([getJSON('/static/demand_tomorrow.json'), getJSON('/api/hubs')]);
+    document.getElementById('demandBox').style.display = '';
+    document.getElementById('demandNote').textContent =
+      `${demand.day} · forecast ${fmt(demand.total_pred)} orders (actual ${fmt(demand.total_actual)}), hourly city total off by ${demand.citywide_hourly_error_pct}%`;
+    const sel = document.getElementById('hourSel');
+    sel.innerHTML = '<option value="all">Whole day</option>' + demand.city_hourly_pred.map((v, h) => `<option value="${h}">${hourLabel(h)} · ${fmt(v)} orders</option>`).join('');
+    sel.onchange = renderDemand;
+    dmap = baseMap('demandMap', [31.5, 74.33], 11);
+    for (const h of Object.values(hubsById)) L.marker([h.lat, h.lon], { icon: hubIcon() }).addTo(dmap).bindTooltip(`${esc(h.zone)} hub`);
+    renderDemand();
+  } catch (e) { /* forecast file not built: python -m raftar.realtime.demand_export */ }
+}
+
+refresh(); loadImpact(); loadDemand();
 setInterval(refresh, 5000);
 </script>
 </body>
