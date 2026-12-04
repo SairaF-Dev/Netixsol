@@ -28,14 +28,13 @@ function pill(text, kind) { return `<span class="pill ${kind}">${esc(text)}</spa
 
 function baseMap(el, center = [31.505, 74.33], zoom = 12) {
   const m = L.map(el, { zoomControl: true, preferCanvas: true }).setView(center, zoom);
-  // CARTO's light OpenStreetMap map: calm, so riders stand out. (tile.openstreetmap.org blocks requests
-  // without a Referer, which browsers drop behind the GitHub Codespaces proxy.)
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-    subdomains: 'abcd', maxZoom: 19,
-    referrerPolicy: 'strict-origin-when-cross-origin',
+  // Esri street map: needs no key and no Referer. (tile.openstreetmap.org and CARTO refuse tiles without a
+  // Referer, which browsers may drop behind the GitHub Codespaces proxy.)
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles &copy; <a href="https://www.esri.com">Esri</a>, HERE, Garmin, &copy; OpenStreetMap contributors',
+    maxZoom: 19,
   }).addTo(m);
-  m.getPane('tilePane').style.filter = 'saturate(0.6) brightness(1.02)';
+  m.getPane('tilePane').style.filter = 'saturate(0.35) brightness(1.04)';  // calm the base map so riders stand out
   return m;
 }
 function hubIcon() {
