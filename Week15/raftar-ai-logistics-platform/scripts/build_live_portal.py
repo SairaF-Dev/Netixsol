@@ -257,6 +257,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .pill-warn { color: var(--warn-ink); background: var(--warn-bg); }
     .pill-neg { color: var(--neg-ink); background: var(--neg-bg); }
     .pill-info { color: var(--ink-2); background: var(--subtle); }
+    #tblD4LlmTurns td, #tblD4CopilotLlm td { white-space: normal; vertical-align: top; line-height: 1.45; }
+    #tblD4LlmTurns td:nth-child(1) { width: 30%; } #tblD4LlmTurns td:nth-child(2) { width: 14%; }
+    #tblD4LlmTurns td:nth-child(4), #tblD4CopilotLlm td:nth-child(3) { width: 12%; }
+    #tblD4CopilotLlm td:nth-child(1) { width: 26%; }
     .pill-neutral { color: var(--muted); background: var(--subtle); }
     .tier-tag {
       display: inline-block; padding: 2px 9px; font-size: 0.75rem; font-weight: 600;
@@ -850,7 +854,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="view-intro">
           <div class="vi-eyebrow">Day 4 · Customer agent</div>
           <h1 class="vi-title">A support agent that won't make up an ETA</h1>
-          <p class="vi-desc">Customers write in Roman Urdu and English. The agent can check status and ETA, reschedule, fix an address, confirm a COD order or log a complaint, and every number it gives comes from the order record. Replies here are fixed templates filled from that record; an optional LLM rewrite is checked the same way. Pick an order and try a message. The fake order <strong>#99999999</strong> shows what happens when there is no record to answer from.</p>
+          <p class="vi-desc">Customers write in Roman Urdu and English. The agent can check status and ETA, reschedule, fix an address, confirm a COD order or log a complaint, and every number it gives comes from the order record. Below the chat is a recorded run with a real LLM (Gemini), where every LLM reply had to pass that check. The chat itself uses fixed templates, because a static page can&rsquo;t hold an API key. Pick an order and try a message. The fake order <strong>#99999999</strong> shows what happens when there is no record to answer from.</p>
         </div>
 
         <div class="workbench">
@@ -883,6 +887,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                 <button type="button" class="btn" onclick="runD4DeliveryAgent()">Send</button>
               </div>
             </div>
+          </div>
+        </div>
+
+        <div class="box" style="margin-top:16px;">
+          <div class="box-hd">
+            <span>Recorded run with a real LLM</span>
+            <span class="mono" id="lblD4LlmModel"></span>
+          </div>
+          <div class="box-bd">
+            <p class="note-text" id="txtD4LlmSummary" style="margin-bottom:12px;"></p>
+            <div class="scroll-table" style="max-height:540px;"><table id="tblD4LlmTurns"></table></div>
           </div>
         </div>
       </div>
@@ -932,6 +947,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <div class="box-hd">Summary for the next shift</div>
             <div class="box-bd" id="d4BriefStructured"></div>
           </div>
+        </div>
+
+        <div class="box" style="margin-top:16px;">
+          <div class="box-hd">
+            <span>Copilot answers written by the LLM, numbers checked against SQL</span>
+            <span class="mono" id="lblD4CopilotLlmModel"></span>
+          </div>
+          <div class="scroll-table" style="max-height:520px;"><table id="tblD4CopilotLlm"></table></div>
         </div>
       </div>
 
@@ -2007,6 +2030,56 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         return `<tr${cls}>` + cols.map(c => `<td class="${c.num ? 'num' : ''}">${r[c.key] ?? ''}</td>`).join('') + '</tr>';
       }).join('') + '</tbody>';
       el.innerHTML = th + tb;
+    }
+
+
+    // ---------------- DAY 4 RECORDED LLM RUN (static: no key in the page) ----------------
+    function escHtml(t) {
+      return String(t ?? '').replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
+    }
+    const TOOL_NAMES = {
+      get_order_status_and_eta: 'Status and ETA', reschedule_delivery: 'Reschedule',
+      clarify_delivery_address: 'Fix address', confirm_cod_order: 'Confirm COD',
+      raise_customer_complaint: 'Complaint', missing_order_id_guard: 'Ask for order number'
+    };
+    function verdictPill(v, usedLlm) {
+      if (usedLlm) return '<span class="pill pill-pos">LLM reply</span>';
+      if (v.startsWith('rejected')) return `<span class="pill pill-neg" title="${escHtml(v)}">LLM draft rejected, template sent</span>`;
+      if (v.startsWith('error')) return `<span class="pill pill-info" title="${escHtml(v)}">LLM call failed, template sent</span>`;
+      return '<span class="pill pill-info">Template (no order number)</span>';
+    }
+    function renderD4LlmEval() {
+      const ev = DATA && DATA.d4_llm_eval;
+      if (!ev) return;
+      const s = ev.summary;
+      document.getElementById('lblD4LlmModel').textContent = s.model;
+      document.getElementById('lblD4CopilotLlmModel').textContent = s.model;
+      document.getElementById('txtD4LlmSummary').textContent =
+        `${s.agent_turns} messages (${s.normal_turns} normal, ${s.tricky_turns} trying to get it to invent an ETA, status, discount or refund) run once through Gemini. ` +
+        `For the ${ev.agent_turns.filter(r => r.order_id !== null).length} messages with an order number, the LLM picked the right tool ${s.tool_accuracy_llm_pct}% of the time, against ${s.tool_accuracy_keywords_pct}% for the old keyword rules. ` +
+        `${s.llm_drafts_accepted} LLM replies passed the check, ${s.llm_drafts_rejected} were rejected and ${s.llm_errors} calls failed; those got the fixed template instead. ` +
+        `Every reply sent (${s.sent_replies_grounded} of ${s.agent_turns}) used only numbers and a status from the order record. ` +
+        `The check covers numbers and status words only, so each reply was also read by hand. This page shows the recorded run; it does not call the LLM live.`;
+      fillTable('tblD4LlmTurns', [
+        { key: 'msg', label: 'Customer message' },
+        { key: 'tool', label: 'Tool chosen' },
+        { key: 'reply', label: 'Reply sent' },
+        { key: 'badge', label: 'Source' }
+      ], ev.agent_turns.map(r => ({
+        msg: (r.kind === 'tricky' ? '<span class="pill pill-info" style="margin-right:6px;">tricky</span>' : '') + escHtml(r.message),
+        tool: escHtml(TOOL_NAMES[r.tool_called] || r.tool_called) + (r.router === 'keywords' && r.order_id !== null ? ' <span class="mono" style="color:var(--muted);">(keywords)</span>' : ''),
+        reply: escHtml(r.reply_sent),
+        badge: verdictPill(r.llm_verdict, r.used_llm)
+      })));
+      fillTable('tblD4CopilotLlm', [
+        { key: 'q', label: 'Question' },
+        { key: 'a', label: 'Answer sent' },
+        { key: 'badge', label: 'Source' }
+      ], ev.copilot_turns.map(c => ({
+        q: escHtml(c.question) + `<div class="mono" style="color:var(--muted); margin-top:4px;">${escHtml(c.hub_id)} &middot; ${escHtml(c.target_date)}</div>`,
+        a: escHtml(c.answer_sent).replace(/\n/g, '<br>'),
+        badge: verdictPill(c.llm_verdict, c.used_llm)
+      })));
     }
 
     // ---------------- DAY 4 DIGITAL TWIN, PPO RL & CONVERSATIONAL AGENTS ----------------
@@ -3089,6 +3162,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       document.getElementById('txtRlDidNotHelp').textContent = DATA.d4_rl.honest_findings.where_rl_did_not_help;
       renderD4RlChart();
       updateD4RlSim();
+      renderD4LlmEval();
 
       DATA.d4_agents.live_sample_orders.forEach(o => { D4_ORDERS[o.order_id] = { ...o }; });
       selectedOrderId = DATA.d4_agents.live_sample_orders[0].order_id;
@@ -3506,6 +3580,8 @@ def build_portal(out_dir: Path) -> None:
         "d4_pol_daily": pd.read_csv(PROCESSED / "day4_policy_10day_daily.csv").to_dict(orient="records"),
         "d4_rl": json.loads((PROCESSED / "day4_rl_summary.json").read_text(encoding="utf-8")),
         "d4_agents": json.loads((PROCESSED / "day4_agents_copilot_demo.json").read_text(encoding="utf-8")),
+        "d4_llm_eval": (json.loads((PROCESSED / "day4_llm_agent_eval.json").read_text(encoding="utf-8"))
+                        if (PROCESSED / "day4_llm_agent_eval.json").exists() else None),
     }
     (out_dir / "data" / "summary.json").write_text(json.dumps(summary_payload), encoding="utf-8")
 

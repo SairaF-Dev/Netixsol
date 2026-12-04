@@ -39,6 +39,8 @@ class CopilotAnswer:
     answer_text: str
     used_llm: bool
     numbers_verified: bool
+    llm_candidate: str | None = None  # the LLM's draft, kept even when rejected
+    llm_verdict: str = "not_run"  # accepted | rejected: <reason> | error: <type> | not_run
 
 
 class OperationsCopilot:
@@ -56,7 +58,7 @@ class OperationsCopilot:
         self._client = (
             genai.Client(
                 api_key=self.api_key,
-                http_options=types.HttpOptions(timeout=18_000, retry_options=types.HttpRetryOptions(attempts=1)),
+                http_options=types.HttpOptions(timeout=18_000, retry_options=types.HttpRetryOptions(attempts=3)),
             )
             if self.enable_llm
             else None
@@ -275,24 +277,31 @@ class OperationsCopilot:
 
         ans_text = det_answer
         used_llm = False
+        cand: str | None = None
+        verdict = "not_run"
         if self._client is not None:
             try:
                 sys_inst = (
-                    "You are RaftarExpress's Operations Copilot answering in crisp UrduLish (Roman Urdu + English technical metrics). "
-                    "Use ONLY the exact numbers inside DIAGNOSTICS_JSON — NEVER invent any number. "
-                    "Cite late %, orders count, prep wait, traffic multiplier, peak overload ratio, and give 1 concrete recommendation."
+                    "You are RaftarExpress's Operations Copilot. Answer hub managers in Roman Urdu mixed with English "
+                    "metric names. Use ONLY numbers that appear in DIAGNOSTICS_JSON; never compute, round differently or "
+                    "invent a number. Explain the main causes (late %, order volume, prep wait, traffic, rider turnout, "
+                    "peak overload) and end with one concrete recommendation. Say each measure in plain words "
+                    "(e.g. 'late deliveries', 'riders on shift'), never the JSON field names. Latin letters only. "
+                    "At most 6 short lines."
                 )
                 resp = self._client.models.generate_content(
                     model=settings.gemini_model,
-                    contents=f"QUESTION: {question}\nDIAGNOSTICS_JSON: {json.dumps(diag)}",
+                    contents=f"QUESTION: {question}\nDIAGNOSTICS_JSON: {json.dumps(diag, ensure_ascii=False)}",
                     config=types.GenerateContentConfig(system_instruction=sys_inst, temperature=0.0),
                 )
                 cand = (resp.text or "").strip()
-                if cand and self._verify_numbers_subset(cand, diag):
-                    ans_text = cand
-                    used_llm = True
-            except Exception:
-                pass
+                problem = self._number_problem(cand, diag) if cand else "empty reply"
+                if problem is None:
+                    ans_text, used_llm, verdict = cand, True, "accepted"
+                else:
+                    verdict = f"rejected: {problem}"
+            except Exception as exc:  # network, quota, safety block: the SQL template answers instead
+                verdict = f"error: {type(exc).__name__}"
 
         return CopilotAnswer(
             question=question,
@@ -301,20 +310,27 @@ class OperationsCopilot:
             diagnostics=diag,
             answer_text=ans_text,
             used_llm=used_llm,
-            numbers_verified=True,
+            numbers_verified=self._verify_numbers_subset(ans_text, diag),
+            llm_candidate=cand,
+            llm_verdict=verdict,
         )
 
     @staticmethod
     def _verify_numbers_subset(text_out: str, diag: dict[str, Any]) -> bool:
-        allowed = {"1", "2", "3", "4", "6", "30", "100"}
-        for m in re.findall(r"\d+(?:\.\d+)?", json.dumps(diag)):
+        return OperationsCopilot._number_problem(text_out, diag) is None
+
+    @staticmethod
+    def _number_problem(text_out: str, diag: dict[str, Any]) -> str | None:
+        """The first number in `text_out` that is not in the diagnostics, or None."""
+        allowed = {"1", "2", "3", "4", "6", "30", "100"}  # list numbering and the fixed "4-6 riders, 30 min" advice
+        for m in re.findall(r"\d+(?:\.\d+)?", json.dumps(diag, ensure_ascii=False)):
             allowed.add(m)
             allowed.add(str(int(round(float(m)))))
         cleaned = re.sub(r"(\d),(\d{3})", r"\1\2", text_out)
         for tok in re.findall(r"\d+(?:\.\d+)?", cleaned):
             if tok not in allowed:
-                return False
-        return True
+                return f"number {tok} is not in the diagnostics"
+        return None
 
     def generate_automatic_daily_summary(self, summary_date: str = "2026-04-14") -> dict[str, Any]:
         """

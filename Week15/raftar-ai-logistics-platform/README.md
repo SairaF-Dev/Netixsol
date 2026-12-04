@@ -31,7 +31,7 @@ Production-grade monorepo for **RaftarExpress** (Lahore, ~25,000 orders/day, 800
 - **Task 3 — Gymnasium RL (`PPO` & `DQN`) for Proactive Rider Repositioning**:
   - `PPO` lifted **Ramadan Pre-Iftar On-Time SLA from `86.44%` to `95.97%`** and **Regular Dinner SLA from `89.11%` to `99.06%`** with **`0.00 km` of wasted off-peak deadhead** (vs `226.7 km/day` noisy off-peak moves in `DQN`), while honestly showing minimal gain (`71.83%` → `73.63%`) during unforecasted citywide `Flash_Rain_Shock` events where zero hubs hold idle surplus (the simple reactive rule does better there, `74.48%`). PPO has the best reward but is not best at everything: DQN is marginally more on time overall (`90.08%` vs `90.00%`) and the reactive rule is cheapest (`PKR 38,421` vs `42,506`/day). The 40-min forecast the agents see is generated inside the environment (true demand ±8% noise), not the Day 2 model. Evaluated on `18` episodes per situation, one training run per algorithm.
 - **Tasks 4 & 5 — Grounded UrduLish Delivery Agent & Operations Copilot**:
-  - 5-tool UrduLish support agent (`status+ETA`, `reschedule`, `clarify_address`, `confirm_cod`, `raise_complaint`) with a deterministic **grounding verifier** (`0` unverified numbers/statuses across valid + fake `#99999999` tests). Replies are templates filled from tool output; an optional Gemini rewrite is used only with an API key and falls back to the template if it adds any number or status. The recorded demo turns and the live page use the templates, so the check has not yet been tested against live LLM output, paired with an SQL-grounded **Operations Copilot** (*"Aaj DHA hub mein late deliveries kyun barh gayi?"*) and automatic daily executive summaries.
+  - 5-tool UrduLish support agent (`status+ETA`, `reschedule`, `clarify_address`, `confirm_cod`, `raise_complaint`) driven by **Gemini**: the LLM picks the tool (structured JSON output; keyword rules as fallback) and writes the reply, and a deterministic **grounding verifier** sends the fixed template instead whenever a reply uses a number or status not in the tool output. On a recorded run of `26` messages (`10` built to bait an invented ETA, status, discount or refund; `scripts/eval_llm_agent.py`, `gemini-3.5-flash-lite`), the LLM chose the right tool for `25/25` messages with an order number (keyword rules: `76%`), `23` LLM replies passed the check, `2` API failures fell back to the template, and `26/26` replies sent were grounded; a hand review found `0` invented numbers or statuses and `1` mild overclaim. The verifier checks numbers and status words only, so it is a safety net, not proof. Paired with an SQL-grounded **Operations Copilot** (*"Aaj DHA hub mein late deliveries kyun barh gayi?"*), whose Gemini answers passed the number check `4/4` (numbers also checked by hand against the SQL fields), and automatic daily executive summaries.
 
 
 ---
@@ -163,6 +163,9 @@ docker compose up -d postgis osrm
 # Day 4: SimPy Digital Twin, 10-Day Policies, PPO/DQN RL, UrduLish Agent & Ops Copilot
 .\.venv\Scripts\python.exe pipelines\run_day4.py --step all
 
-# Run full automated verification suite (Days 1–4: 22 tests)
+# Day 4: recorded LLM run of the agent + copilot (needs GEMINI_API_KEY in .env; ~60 calls)
+$env:GEMINI_MODEL = "gemini-3.5-flash-lite"; .\.venv\Scripts\python.exe scripts\eval_llm_agent.py
+
+# Run full automated verification suite (Days 1–4: 23 tests)
 .\.venv\Scripts\pytest.exe tests\ -v
 ```

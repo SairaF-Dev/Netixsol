@@ -187,3 +187,21 @@ def test_live_portal_ui_ux_structure_and_zero_emojis(tmp_path):
     found_emojis = emoji_pat.findall(html)
     assert not found_emojis, f"Found forbidden emoji characters in index.html: {found_emojis}"
 
+
+
+def test_grounding_verifier_eta_range_negation_and_roman_urdu():
+    """Regression: en-dash ETA ranges, denials and Roman-Urdu status claims (no LLM or DB needed)."""
+    verify = UrduLishDeliveryAgent.verify_grounded_reply
+    en_route = {"status_code": "EN_ROUTE_WITH_RIDER", "order_id": 2435229, "eta_range_banner": "9–16 min"}
+    # json.dumps used to escape the dash as \u2013, so "16" was read as "201316" and rejected.
+    assert verify("Aap ka order 9–16 min mein pohanch jaye ga.", en_route)
+    assert not verify("Aap ka order 5 min mein pohanch jaye ga.", en_route)
+    # Denying a status is fine; claiming it is not, in English or Roman Urdu.
+    assert verify("Order abhi delivered nahi hua, rider raste mein hai.", en_route)
+    assert verify("It has not been delivered yet.", en_route)
+    assert not verify("Aap ka order deliver ho chuka hai.", en_route)
+    delivered = {"status_code": "DELIVERED", "order_id": 2435233}
+    assert not verify("Order abhi raste mein hai.", delivered)
+    missing = {"status_code": "NOT_FOUND", "order_id": 99999999, "found": False}
+    assert not verify("Aap ka order pohanch raha hai.", missing)
+    assert verify("Yeh order system mein nahi mila, number check kar lein.", missing)

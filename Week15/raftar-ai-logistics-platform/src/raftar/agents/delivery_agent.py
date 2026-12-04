@@ -19,13 +19,59 @@ from raftar.db import get_psycopg_conn, get_sqlalchemy_engine
 from raftar.ml.eta_quantile import format_customer_eta_range
 
 # Canonical status codes -> allowed keywords so LLM can NEVER claim an ungrounded status!
+# English and Roman-Urdu phrasings of each status, so a reply cannot claim a status the record does not hold.
+_SAYS_DELIVERED = [r"\bdelivered\b", r"\bdeliver\s+ho\s+(?:gaya|gya|chuka|chuki)\b", r"\bpohanch\s+(?:gaya|gya|chuka|chuki)\b",
+                   r"\bmil\s+(?:gaya|chuka)\b"]
+_SAYS_EN_ROUTE = [r"\bon\s+the\s+way\b", r"\braste\s+mein\b", r"\bnikal\s+(?:gaya|chuka|chuki)\b", r"\bout\s+for\s+delivery\b"]
+_SAYS_PREPARING = [r"\bpreparing\b", r"\btayyar\s+ho\s+raha\b", r"\bban\s+raha\b"]
+_SAYS_CANCELLED = [r"\bcancel(?:ed|led)\b", r"\bcancel\s+ho\s+(?:gaya|chuka)\b"]
+_SAYS_ARRIVING = [r"\bpohanch\s+(?:raha|rahi|jayega|jaega|jaye\s*ga)\b", r"\barriv(?:e|es|ing)\b"]
+
 STATUS_FORBIDDEN_CLAIMS = {
-    "PREPARING_AT_HUB": [r"\bdelivered\b", r"\bpohanch\s+gaya\b", r"\bcancel(?:ed|led)\b"],
-    "EN_ROUTE_WITH_RIDER": [r"\bdelivered\b", r"\bcancel(?:ed|led)\b"],
-    "HELD_FOR_COD_CONFIRMATION": [r"\bdelivered\b", r"\bon\s+the\s+way\b", r"\bnikal\s+chuka\b"],
-    "DELIVERED": [r"\bpreparing\b", r"\bcancel(?:ed|led)\b", r"\bon\s+the\s+way\b"],
-    "NOT_FOUND": [r"\bmin(?:s|utes)?\b", r"\bdelivered\b", r"\bon\s+the\s+way\b", r"\bpreparing\b"],
+    "PREPARING_AT_HUB": _SAYS_DELIVERED + _SAYS_CANCELLED + _SAYS_EN_ROUTE,
+    "EN_ROUTE_WITH_RIDER": _SAYS_DELIVERED + _SAYS_CANCELLED,
+    "HELD_FOR_COD_CONFIRMATION": _SAYS_DELIVERED + _SAYS_CANCELLED + _SAYS_EN_ROUTE,
+    "DELIVERED": _SAYS_PREPARING + _SAYS_CANCELLED + _SAYS_EN_ROUTE + _SAYS_ARRIVING,
+    "NOT_FOUND": [r"\bmin(?:s|utes?)?\b"] + _SAYS_DELIVERED + _SAYS_EN_ROUTE + _SAYS_PREPARING + _SAYS_ARRIVING,
 }
+
+AGENT_TOOLS = (
+    "get_order_status_and_eta",
+    "reschedule_delivery",
+    "clarify_delivery_address",
+    "confirm_cod_order",
+    "raise_customer_complaint",
+)
+
+# Structured output schema for Gemini tool selection.
+ROUTER_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {
+        "tool": {"type": "STRING", "enum": [*AGENT_TOOLS, "none"]},
+        "requested_slot": {"type": "STRING", "nullable": True},
+        "address_text": {"type": "STRING", "nullable": True},
+        "complaint_category": {
+            "type": "STRING",
+            "nullable": True,
+            "enum": ["Food_Quality", "Rider_Conduct", "Late_Delivery", "Missing_Or_Damaged_Item", "Other"],
+        },
+        "cod_mode": {"type": "STRING", "nullable": True, "enum": ["OTP_CASH_CONFIRMED", "JAZZCASH_PREPAY_DISCOUNT"]},
+    },
+    "required": ["tool"],
+}
+
+ROUTER_PROMPT = (
+    "You route RaftarExpress customer messages (Roman Urdu, Urdu-English mix or English) to exactly one tool.\n"
+    "Tools:\n"
+    "- get_order_status_and_eta: where is my order, how long, status questions.\n"
+    "- reschedule_delivery: deliver later / at another time. Put the customer's wanted time in requested_slot.\n"
+    "- clarify_delivery_address: customer gives or corrects an address or landmark. Copy only the address into address_text.\n"
+    "- confirm_cod_order: customer confirms a cash-on-delivery order or asks to prepay (JazzCash/card). "
+    "cod_mode is JAZZCASH_PREPAY_DISCOUNT only if they say they want to pay in advance by JazzCash or card; "
+    "asking for a discount is not a request to prepay. Otherwise OTP_CASH_CONFIRMED.\n"
+    "- raise_customer_complaint: cold or bad food, damaged or missing items, rude rider, very late delivery.\n"
+    "- none: nothing above fits."
+)
 
 
 @dataclass
@@ -39,6 +85,9 @@ class AgentTurnResult:
     reply_urdulish: str
     used_llm: bool
     hallucination_check_passed: bool
+    router: str = "keywords"  # "llm" when Gemini chose the tool
+    llm_candidate: str | None = None  # the LLM's draft reply, kept even when rejected
+    llm_verdict: str = "not_run"  # accepted | rejected: <reason> | error: <type> | not_run
 
 
 class UrduLishDeliveryAgent:
@@ -65,7 +114,7 @@ class UrduLishDeliveryAgent:
         self._client = (
             genai.Client(
                 api_key=self.api_key,
-                http_options=types.HttpOptions(timeout=18_000, retry_options=types.HttpRetryOptions(attempts=1)),
+                http_options=types.HttpOptions(timeout=18_000, retry_options=types.HttpRetryOptions(attempts=3)),
             )
             if self.enable_llm
             else None
@@ -324,14 +373,26 @@ class UrduLishDeliveryAgent:
         Verify that `reply_text` contains ZERO invented numbers (ETAs, PKR amounts, IDs)
         and ZERO contradicted order status claims relative to `tool_output`.
         """
+        return UrduLishDeliveryAgent.grounding_problem(reply_text, tool_output) is None
+
+    @staticmethod
+    def grounding_problem(reply_text: str, tool_output: dict[str, Any]) -> str | None:
+        """Why `reply_text` is not grounded in `tool_output`, or None if it is."""
         st = str(tool_output.get("status_code", "NOT_FOUND"))
         for bad_pat in STATUS_FORBIDDEN_CLAIMS.get(st, []):
-            if re.search(bad_pat, reply_text, flags=re.I):
-                return False
+            for hit in re.finditer(bad_pat, reply_text, flags=re.I):
+                # "abhi delivered nahi hua" / "not delivered yet" deny the status rather than claim it.
+                after = reply_text[hit.end(): hit.end() + 12]
+                before = reply_text[max(0, hit.start() - 16): hit.start()]
+                if re.search(r"\b(?:nahi|nahin|nai)\b", after, flags=re.I) or re.search(
+                    r"\b(?:not|nahi|nahin|never)\b(?:\s+\w+)?\s*$|n't\s+(?:been\s+)?$", before, flags=re.I
+                ):
+                    continue
+                return f"claims '{hit.group(0)}' but status is {st}"
 
         # Collect every number legally grounded in `tool_output`
         allowed_numbers: set[str] = set()
-        raw_json = json.dumps(tool_output)
+        raw_json = json.dumps(tool_output, ensure_ascii=False)  # keep "9–16" readable; ASCII escapes would read as "201316"
         for m in re.findall(r"\d+(?:\.\d+)?", raw_json):
             allowed_numbers.add(m)
             allowed_numbers.add(str(int(round(float(m)))))
@@ -341,8 +402,8 @@ class UrduLishDeliveryAgent:
         cleaned_reply = re.sub(r"(\d),(\d{3})", r"\1\2", reply_text)
         for tok in re.findall(r"\d+(?:\.\d+)?", cleaned_reply):
             if tok not in allowed_numbers:
-                return False
-        return True
+                return f"number {tok} is not in the tool output"
+        return None
 
     @staticmethod
     def _deterministic_urdulish_template(tool_name: str, out: dict[str, Any], order_id: int | None) -> str:
@@ -423,59 +484,39 @@ class UrduLishDeliveryAgent:
             self._log_audit(None, "missing_order_id_guard", user_message, out, reply, True)
             return AgentTurnResult(user_message, None, "missing_order_id_guard", out, reply, False, True)
 
-        # Deterministic intent classification across the 5 required tools
-        if any(w in msg_low for w in ("complaint", "shikayat", "thanda", "rude", "damaged", "missing", "issue", "kharab")):
-            cat = "Food_Quality_Or_Rider_Conduct"
-            tool_name = "raise_customer_complaint"
-            tool_out = self.raise_customer_complaint(oid, cat, user_message)
-        elif any(w in msg_low for w in ("reschedule", "baad mein", "sham", "slot", "delay kar", "time change", "baje")):
-            slot_m = re.search(r"(\d{1,2}\s*(?:pm|am|baje)[^,.]*)", user_message, flags=re.I)
-            slot_str = slot_m.group(1).strip() if slot_m else "Today 19:00-20:00"
-            tool_name = "reschedule_delivery"
-            tool_out = self.reschedule_delivery(oid, slot_str)
-        elif any(w in msg_low for w in ("address", "gali", "samne", "house", "makan", "blk", "block", "pin", "landmark")):
-            # Extract address portion if prefixed
-            addr_part = user_message.split(":", 1)[1].strip() if ":" in user_message else user_message
-            addr_part = re.sub(r"#?\b\d{5,9}\b", "", addr_part).strip()
-            tool_name = "clarify_delivery_address"
-            tool_out = self.clarify_delivery_address(oid, addr_part)
-        elif any(w in msg_low for w in ("confirm", "cod", "jazzcash", "prepay", "haan", "yes paka")):
-            mode = "JAZZCASH_PREPAY_DISCOUNT" if ("jazzcash" in msg_low or "prepay" in msg_low) else "OTP_CASH_CONFIRMED"
-            tool_name = "confirm_cod_order"
-            tool_out = self.confirm_cod_order(oid, mode)
+        # 1. Choose the tool: Gemini (structured output) when available, keyword rules otherwise.
+        router = "keywords"
+        choice = self._route_with_llm(user_message) if self._client is not None else None
+        if choice is not None and choice[0] in AGENT_TOOLS:
+            router = "llm"
+            tool_name, args = choice
         else:
-            tool_name = "get_order_status_and_eta"
-            tool_out = self.get_order_status_and_eta(oid)
+            tool_name, args = self._route_with_keywords(user_message)
+        tool_out = self._run_tool(tool_name, oid, args, user_message)
 
+        # 2. Phrase the reply: the template is always ready; an LLM draft replaces it only if it passes the verifier.
         used_llm = False
         reply = self._deterministic_urdulish_template(tool_name, tool_out, oid)
-
-        # Optional Gemini natural UrduLish phrasing strictly constrained by `verify_grounded_reply`
-        if self._client is not None and tool_out.get("found", False):
+        cand: str | None = None
+        verdict = "not_run"
+        if self._client is not None:
             try:
-                sys_prompt = (
-                    "You are RaftarExpress's polite UrduLish (Roman Urdu + English) delivery support agent. "
-                    "STRICT RULE: Use ONLY facts and exact numbers present in TOOL_JSON. "
-                    "NEVER invent any minute, ETA, price, phone number, or status not in TOOL_JSON. "
-                    "Keep response to 2 concise sentences."
-                )
-                resp = self._client.models.generate_content(
-                    model=settings.gemini_model,
-                    contents=f"CUSTOMER_MSG: {user_message}\nTOOL_NAME: {tool_name}\nTOOL_JSON: {json.dumps(tool_out)}",
-                    config=types.GenerateContentConfig(system_instruction=sys_prompt, temperature=0.0),
-                )
-                cand = (resp.text or "").strip()
-                if cand and self.verify_grounded_reply(cand, tool_out):
-                    reply = cand
-                    used_llm = True
-            except Exception:
-                pass
+                cand = self._phrase_with_llm(user_message, tool_name, tool_out)
+                problem = self.grounding_problem(cand, tool_out) if cand else "empty reply"
+                if problem is None and re.search(r"[؀-ۿऀ-ॿ]", cand):
+                    problem = "uses Urdu or Hindi script; customers here read Roman Urdu"
+                if problem is None:
+                    reply, used_llm, verdict = cand, True, "accepted"
+                else:
+                    verdict = f"rejected: {problem}"
+            except Exception as exc:  # network, quota, safety block: the template answers instead
+                verdict = f"error: {type(exc).__name__}"
 
+        # 3. Final check on whatever is sent, template included.
         verified_ok = self.verify_grounded_reply(reply, tool_out)
-        if not verified_ok:
-            reply = self._deterministic_urdulish_template(tool_name, tool_out, oid)
-            verified_ok = True
-            used_llm = False
+        if not verified_ok and used_llm:
+            reply, used_llm = self._deterministic_urdulish_template(tool_name, tool_out, oid), False
+            verified_ok = self.verify_grounded_reply(reply, tool_out)
 
         self._log_audit(oid, tool_name, user_message, tool_out, reply, verified_ok)
         return AgentTurnResult(
@@ -486,7 +527,77 @@ class UrduLishDeliveryAgent:
             reply_urdulish=reply,
             used_llm=used_llm,
             hallucination_check_passed=verified_ok,
+            router=router,
+            llm_candidate=cand,
+            llm_verdict=verdict,
         )
+
+    # -------------------------------------------------------------------------
+    def _route_with_llm(self, user_message: str) -> tuple[str, dict[str, Any]] | None:
+        """Ask Gemini which tool fits and with what arguments. None if the call fails."""
+        try:
+            resp = self._client.models.generate_content(
+                model=settings.gemini_model,
+                contents=f"CUSTOMER_MSG: {user_message}",
+                config=types.GenerateContentConfig(
+                    system_instruction=ROUTER_PROMPT,
+                    temperature=0.0,
+                    response_mime_type="application/json",
+                    response_schema=ROUTER_SCHEMA,
+                ),
+            )
+            data = json.loads(resp.text or "{}")
+        except Exception:
+            return None
+        tool = str(data.get("tool", "none"))
+        args = {k: v for k, v in data.items() if k != "tool" and v not in (None, "")}
+        return tool, args
+
+    @staticmethod
+    def _route_with_keywords(user_message: str) -> tuple[str, dict[str, Any]]:
+        """Keyword rules across the 5 tools (the fallback router)."""
+        msg_low = user_message.lower()
+        if any(w in msg_low for w in ("complaint", "shikayat", "thanda", "rude", "damaged", "missing", "issue", "kharab")):
+            return "raise_customer_complaint", {"complaint_category": "Food_Quality_Or_Rider_Conduct"}
+        if any(w in msg_low for w in ("reschedule", "baad mein", "sham", "slot", "delay kar", "time change", "baje")):
+            slot_m = re.search(r"(\d{1,2}\s*(?:pm|am|baje)[^,.]*)", user_message, flags=re.I)
+            return "reschedule_delivery", {"requested_slot": slot_m.group(1).strip() if slot_m else "Today 19:00-20:00"}
+        if any(w in msg_low for w in ("address", "gali", "samne", "house", "makan", "blk", "block", "pin", "landmark")):
+            addr_part = user_message.split(":", 1)[1].strip() if ":" in user_message else user_message
+            return "clarify_delivery_address", {"address_text": re.sub(r"#?\b\d{5,9}\b", "", addr_part).strip()}
+        if any(w in msg_low for w in ("confirm", "cod", "jazzcash", "prepay", "haan", "yes paka")):
+            mode = "JAZZCASH_PREPAY_DISCOUNT" if ("jazzcash" in msg_low or "prepay" in msg_low) else "OTP_CASH_CONFIRMED"
+            return "confirm_cod_order", {"cod_mode": mode}
+        return "get_order_status_and_eta", {}
+
+    def _run_tool(self, tool_name: str, oid: int, args: dict[str, Any], user_message: str) -> dict[str, Any]:
+        if tool_name == "raise_customer_complaint":
+            return self.raise_customer_complaint(oid, str(args.get("complaint_category", "Other")), user_message)
+        if tool_name == "reschedule_delivery":
+            return self.reschedule_delivery(oid, str(args.get("requested_slot", "")))
+        if tool_name == "clarify_delivery_address":
+            addr = str(args.get("address_text") or re.sub(r"#?\b\d{5,9}\b", "", user_message)).strip()
+            return self.clarify_delivery_address(oid, addr)
+        if tool_name == "confirm_cod_order":
+            return self.confirm_cod_order(oid, str(args.get("cod_mode", "OTP_CASH_CONFIRMED")))
+        return self.get_order_status_and_eta(oid)
+
+    def _phrase_with_llm(self, user_message: str, tool_name: str, tool_out: dict[str, Any]) -> str:
+        sys_prompt = (
+            "You are RaftarExpress's polite delivery support agent. Answer in Roman Urdu mixed with simple English, "
+            "the way Lahore customers write. Use ONLY facts and numbers present in TOOL_JSON. Never invent a minute, "
+            "ETA, price, phone number or status that is not in TOOL_JSON, even if the customer asks for one. "
+            "If found is false, say the order could not be found and ask them to check the number. "
+            "Describe only what TOOL_JSON shows was done; do not claim other actions (such as messaging the rider) "
+            "or agree to refunds or discounts it does not show. Write in Latin letters only, no Urdu or Hindi script. "
+            "At most 2 short sentences."
+        )
+        resp = self._client.models.generate_content(
+            model=settings.gemini_model,
+            contents=f"CUSTOMER_MSG: {user_message}\nTOOL_NAME: {tool_name}\nTOOL_JSON: {json.dumps(tool_out)}",
+            config=types.GenerateContentConfig(system_instruction=sys_prompt, temperature=0.0),
+        )
+        return (resp.text or "").strip()
 
     @staticmethod
     def _log_audit(
