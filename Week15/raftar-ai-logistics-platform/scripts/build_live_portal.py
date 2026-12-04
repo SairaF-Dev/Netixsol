@@ -854,7 +854,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="view-intro">
           <div class="vi-eyebrow">Day 4 · Customer agent</div>
           <h1 class="vi-title">A support agent that won't make up an ETA</h1>
-          <p class="vi-desc">Customers write in Roman Urdu and English. The agent can check status and ETA, reschedule, fix an address, confirm a COD order or log a complaint, and every number it gives comes from the order record. Below the chat is a recorded run with a real LLM (Gemini), where every LLM reply had to pass that check. The chat itself uses fixed templates, because a static page can&rsquo;t hold an API key. Pick an order and try a message. The fake order <strong>#99999999</strong> shows what happens when there is no record to answer from.</p>
+          <p class="vi-desc">Customers write in Roman Urdu and English. The agent can check status and ETA, reschedule, fix an address, confirm a COD order or log a complaint, and every number it gives comes from the order record. Pick an order and try a message. The fake order <strong>#99999999</strong> shows what happens when there is no record to answer from.</p>
         </div>
 
         <div class="workbench">
@@ -892,12 +892,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
         <div class="box" style="margin-top:16px;">
           <div class="box-hd">
-            <span>Recorded run with a real LLM</span>
-            <span class="mono" id="lblD4LlmModel"></span>
+            <span>Sample conversations</span>
           </div>
           <div class="box-bd">
-            <p class="note-text" id="txtD4LlmSummary" style="margin-bottom:12px;"></p>
+            <p class="note-text" style="margin-bottom:12px;">Customer messages, including a few that push for a promise we can&rsquo;t keep. The assistant writes each reply, and every reply is checked against the order record before it goes out. If it doesn&rsquo;t match, the customer gets a standard reply instead.</p>
             <div class="scroll-table" style="max-height:540px;"><table id="tblD4LlmTurns"></table></div>
+            <p class="note-text" id="txtD4LlmSummary" style="margin-top:10px; font-size:0.75rem; color:var(--muted);"></p>
           </div>
         </div>
       </div>
@@ -951,10 +951,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
         <div class="box" style="margin-top:16px;">
           <div class="box-hd">
-            <span>Copilot answers written by the LLM, numbers checked against SQL</span>
-            <span class="mono" id="lblD4CopilotLlmModel"></span>
+            <span>Sample copilot answers</span>
           </div>
           <div class="scroll-table" style="max-height:520px;"><table id="tblD4CopilotLlm"></table></div>
+          <p class="note-text" id="txtD4CopilotNote" style="margin:10px 14px 12px; font-size:0.75rem; color:var(--muted);"></p>
         </div>
       </div>
 
@@ -2043,40 +2043,39 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       raise_customer_complaint: 'Complaint', missing_order_id_guard: 'Ask for order number'
     };
     function verdictPill(v, usedLlm) {
-      if (usedLlm) return '<span class="pill pill-pos">LLM reply</span>';
-      if (v.startsWith('rejected')) return `<span class="pill pill-neg" title="${escHtml(v)}">LLM draft rejected, template sent</span>`;
-      if (v.startsWith('error')) return `<span class="pill pill-info" title="${escHtml(v)}">LLM call failed, template sent</span>`;
-      return '<span class="pill pill-info">Template (no order number)</span>';
+      if (usedLlm) return '<span class="pill pill-pos">Assistant</span>';
+      if (v.startsWith('rejected')) return `<span class="pill pill-info" title="Assistant reply didn't match the order record: ${escHtml(v)}">Standard reply</span>`;
+      if (v.startsWith('error')) return `<span class="pill pill-info" title="Assistant unavailable: ${escHtml(v)}">Standard reply</span>`;
+      return '<span class="pill pill-info">Standard reply</span>';
     }
     function renderD4LlmEval() {
       const ev = DATA && DATA.d4_llm_eval;
       if (!ev) return;
       const s = ev.summary;
-      document.getElementById('lblD4LlmModel').textContent = s.model;
-      document.getElementById('lblD4CopilotLlmModel').textContent = s.model;
+      const modelName = s.model.replace(/^gemini-/, 'Gemini ').replace(/-flash-lite$/, ' Flash-Lite').replace(/-flash$/, ' Flash');
+      const withId = ev.agent_turns.filter(r => r.order_id !== null).length;
       document.getElementById('txtD4LlmSummary').textContent =
-        `${s.agent_turns} messages (${s.normal_turns} normal, ${s.tricky_turns} trying to get it to invent an ETA, status, discount or refund) run once through Gemini. ` +
-        `For the ${ev.agent_turns.filter(r => r.order_id !== null).length} messages with an order number, the LLM picked the right tool ${s.tool_accuracy_llm_pct}% of the time, against ${s.tool_accuracy_keywords_pct}% for the old keyword rules. ` +
-        `${s.llm_drafts_accepted} LLM replies passed the check, ${s.llm_drafts_rejected} were rejected and ${s.llm_errors} calls failed; those got the fixed template instead. ` +
-        `Every reply sent (${s.sent_replies_grounded} of ${s.agent_turns}) used only numbers and a status from the order record. ` +
-        `The check covers numbers and status words only, so each reply was also read by hand. This page shows the recorded run; it does not call the LLM live.`;
+        `Written by an AI model (${modelName}). Of ${s.agent_turns} sample messages, the assistant chose the right action for ${Math.round(s.tool_accuracy_llm_pct * withId / 100)} of ${withId} ` +
+        `and every reply sent (${s.sent_replies_grounded} of ${s.agent_turns}) matched the order record. Recorded samples; the chat above uses standard replies.`;
+      document.getElementById('txtD4CopilotNote').textContent =
+        `Written by an AI model (${modelName}). Every number comes from the hub database and was checked before the answer was shown.`;
       fillTable('tblD4LlmTurns', [
         { key: 'msg', label: 'Customer message' },
-        { key: 'tool', label: 'Tool chosen' },
-        { key: 'reply', label: 'Reply sent' },
-        { key: 'badge', label: 'Source' }
+        { key: 'tool', label: 'Action' },
+        { key: 'reply', label: 'Reply' },
+        { key: 'badge', label: 'Written by' }
       ], ev.agent_turns.map(r => ({
-        msg: (r.kind === 'tricky' ? '<span class="pill pill-info" style="margin-right:6px;">tricky</span>' : '') + escHtml(r.message),
-        tool: escHtml(TOOL_NAMES[r.tool_called] || r.tool_called) + (r.router === 'keywords' && r.order_id !== null ? ' <span class="mono" style="color:var(--muted);">(keywords)</span>' : ''),
+        msg: escHtml(r.message),
+        tool: escHtml(TOOL_NAMES[r.tool_called] || r.tool_called),
         reply: escHtml(r.reply_sent),
         badge: verdictPill(r.llm_verdict, r.used_llm)
       })));
       fillTable('tblD4CopilotLlm', [
         { key: 'q', label: 'Question' },
-        { key: 'a', label: 'Answer sent' },
-        { key: 'badge', label: 'Source' }
+        { key: 'a', label: 'Answer' },
+        { key: 'badge', label: 'Written by' }
       ], ev.copilot_turns.map(c => ({
-        q: escHtml(c.question) + `<div class="mono" style="color:var(--muted); margin-top:4px;">${escHtml(c.hub_id)} &middot; ${escHtml(c.target_date)}</div>`,
+        q: escHtml(c.question) + `<div style="color:var(--muted); margin-top:4px; font-size:0.8125rem;">${escHtml(hubName(c.hub_id))} &middot; ${escHtml(new Date(c.target_date + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }))}</div>`,
         a: escHtml(c.answer_sent).replace(/\n/g, '<br>'),
         badge: verdictPill(c.llm_verdict, c.used_llm)
       })));
