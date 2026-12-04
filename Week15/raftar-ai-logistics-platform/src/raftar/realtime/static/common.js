@@ -30,6 +30,8 @@ function baseMap(el, center = [31.505, 74.33], zoom = 12) {
   const m = L.map(el, { zoomControl: true, preferCanvas: true }).setView(center, zoom);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom: 19,
+    // OSM blocks tiles requested without a Referer; GitHub Codespaces' proxy sends 'Referrer-Policy: same-origin'
+    referrerPolicy: 'strict-origin-when-cross-origin',
   }).addTo(m);
   m.getPane('tilePane').style.filter = 'saturate(0.35) brightness(1.04)';  // calm the base map so riders stand out
   return m;
