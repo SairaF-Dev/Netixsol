@@ -26,6 +26,7 @@ Full MILP specification (`x_{ijk}`, `t_{ik}`, `q_{ik}`), `CVRP`/`VRPTW`/`PDPTW`/
 | **`ORTools_GuidedLocalSearch`** | **72.34 km** | **52.61%** | **175.1 min** | **100.00%** | **100.00%** | **22.79 kg** |
 
 > **Key OR Insight:** Pure distance heuristics (`Nearest_Neighbour` and `2-Opt`) achieve `64.11 km` only by **violating 1 of the 3 hard pre-1:00 PM Express deadlines** (`66.67%` Express SLA). OR-Tools `GUIDED_LOCAL_SEARCH` routes `72.34 km` (**-52.61% vs. Rider-Chosen**) to satisfy **100% of hard pre-1:00 PM windows** within the `25.0 kg` bike limit.
+> Two OR-Tools runs not in this table, `CheapestArc_Greedy` and `SimulatedAnnealing`, report a shorter `59.52 km`, but only by leaving `1` of `18` parcels undelivered (`17` stops served); their `100%` on-time is over those `17`. They are excluded as invalid.
 
 ### Scenario B — Multi-Hub Fleet Wave (`16` Riders, `4` Lahore Hubs, `128` Deliveries + `8` Pickup–Delivery `PDPTW` Pairs)
 

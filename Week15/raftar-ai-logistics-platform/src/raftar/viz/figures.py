@@ -28,6 +28,7 @@ from raftar.viz.theme import (
     MARK,
     MARK_SOFT,
     MUTED,
+    NEGATIVE,
     SURFACE,
     apply_mpl_theme,
     fit_below_headline,
@@ -626,10 +627,20 @@ def _method_bars(ax, df: pd.DataFrame, chosen: str, title: str) -> None:
     bars = ax.barh(y, d["total_road_km"], color=cols, height=0.62)
     ax.set_xlim(0, base * 1.28)
     ax.set_ylim(-0.6, len(d) - 0.05)
+    n_all = int(d["stops_served"].max())
     for i, (b, m, pct) in enumerate(zip(bars, d["method"], d["km_saved_vs_baseline_pct"])):
+        r = d.iloc[i]
         txt = f"{b.get_width():.0f} km" + ("" if m == "Rider_Chosen_Order" else f"  −{pct:.0f}%")
+        flag = ""  # a short bar is only a win if it delivers everything on time
+        if m != "Rider_Chosen_Order" and int(r["stops_served"]) < n_all:
+            flag = f"  drops {n_all - int(r['stops_served'])} of {n_all} stops"
+        elif m != "Rider_Chosen_Order" and float(r["express_on_time_pct"]) < 99.9:
+            flag = "  misses a 1 pm drop"
         ax.text(b.get_width() + base * 0.015, b.get_y() + b.get_height() / 2, txt, va="center", fontsize=9,
                 color=ACCENT if m == chosen else INK_2, fontweight="semibold" if m == chosen else "normal")
+        if flag:
+            ax.annotate(flag, (b.get_width() + base * 0.015, b.get_y() + b.get_height() / 2), xytext=(len(txt) * 5.2, 0),
+                        textcoords="offset points", va="center", fontsize=9, color=NEGATIVE)
     ax.set_yticks(y)
     ax.set_yticklabels([METHOD_LABELS.get(m, m) for m in d["method"]], fontsize=9.5)
     for lbl, m in zip(ax.get_yticklabels(), d["method"]):
@@ -654,7 +665,8 @@ def vrp_benchmarks(df_18: pd.DataFrame, df_fleet: pd.DataFrame, out: Path | None
     others = others[others["method"] != "Rider_Chosen_Order"]
     target_note = ("Every planner clears the 15% target. " if others["km_saved_vs_baseline_pct"].min() >= 15 else "")
     headline(fig, f"Planned routes cut fleet distance by {(1 - fo / fb) * 100:.0f}%, from {fb:.0f} to {fo:.0f} km",
-             f"Same parcels, riders, deadlines and weight limits. {target_note}Amber is the solver the maps and simulator use.")
+             f"Same parcels, riders, deadlines and weight limits. {target_note}Amber is the solver the maps and simulator use; "
+             "red notes mark shorter routes that drop a stop or miss a 1 pm drop.")
     _top_space(fig)
     return _save(fig, out)
 

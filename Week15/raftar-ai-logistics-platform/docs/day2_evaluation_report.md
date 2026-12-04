@@ -82,7 +82,9 @@ Trained on imbalanced COD checkouts (`6.29%` test refusal rate, `scale_pos_weigh
 | **MEDIUM** | `6%–11%` | Automated WhatsApp OTP Confirmation + Live GPS Pin Check | 14,697 | 7.74% | **7.72%** | 38.64% | PKR 703,259 |
 | **LOW** | `P < 6%` | Standard Frictionless COD Dispatch | 26,778 | 3.77% | **3.96%** | 36.12% | PKR 0 |
 
-*(At 100% citywide volume of ~25,000 orders/day, these tiered interventions protect **~PKR 5.3M/week** in refused GMV while keeping `57.4%` of COD checkouts completely frictionless.)*
+*(Scaled from the test week (PKR `1.85M`) to 100% citywide volume (÷ the `35%` training sample), these tiered interventions are estimated to avoid **~PKR 5.3M/week** of refused order value while keeping `57.4%` of COD checkouts completely frictionless.)*
+
+**Limits of this estimate**: the per-tier prevention rates (`65%` Critical, `42%` High, `22%` Medium) are assumptions, not measured outcomes. Refused order value is not money lost, since the parcel returns to stock; the real loss is the wasted trip, return handling and margin. Intervention costs are not netted out: the PKR `100` prepayment discount alone could cost up to ~PKR `1.1M/week` if every High-tier customer took it, and extra confirmation steps may lose some sales. Treat PKR 5.3M as an upper bound to be checked with an A/B test.
 
 ---
 

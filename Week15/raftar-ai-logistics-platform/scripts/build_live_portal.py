@@ -1028,6 +1028,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
               <div class="box">
                 <div class="box-hd" id="d3BenchTableTitle">Every method compared</div>
                 <div class="scroll-table" style="max-height:350px;"><table id="tblD3Benchmark"></table></div>
+                <p class="note-text" id="d3BenchNote" style="margin:10px 14px 12px; font-size:0.8125rem; color:var(--muted);"></p>
               </div>
               <div class="box">
                 <div class="box-hd">Distance and 1 pm deliveries by method</div>
@@ -1487,9 +1488,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                 <div class="ss">2.3&times; better than picking at random</div>
               </div>
               <div class="stat-tile highlight">
-                <div class="sk">Order value protected</div>
-                <div class="sv">PKR 5.3M a week</div>
-                <div class="ss">57% of COD orders need no extra step</div>
+                <div class="sk">Refused order value avoided, est.</div>
+                <div class="sv">~PKR 5.3M a week</div>
+                <div class="ss">upper bound: assumes each step stops 22&ndash;65% of refusals, before discount costs</div>
               </div>
             </div>
 
@@ -2436,6 +2437,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         document.getElementById('d3MapRaw').href = 'maps_d3/01_single_rider_18p_routes.html';
         document.getElementById('d3RouteIframe').src = 'maps_d3/01_single_rider_18p_routes.html';
         document.getElementById('d3BenchTableTitle').textContent = 'Every method, one rider with 18 parcels';
+        document.getElementById('d3BenchNote').textContent = 'The two shortest runs (59.5 km) leave 1 of 18 parcels undelivered, see Stops; their on-time figure counts only the 17 they deliver.';
         document.getElementById('d3ScenarioFinding').textContent =
           'Shorter isn’t always better. Nearest neighbour (67.1 km) and 2-opt (64.1 km) beat OR-Tools on distance, but both miss one of the three 1 pm deliveries because they ignore deadlines. OR-Tools takes 72.3 km and is on time for all 18 stops.';
         fillD3BenchTable(rows);
@@ -2453,6 +2455,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         document.getElementById('d3MapRaw').href = 'maps_d3/02_fleet_multi_hub_routes.html';
         document.getElementById('d3RouteIframe').src = 'maps_d3/02_fleet_multi_hub_routes.html';
         document.getElementById('d3BenchTableTitle').textContent = 'Every method, 16 riders across 4 hubs';
+        document.getElementById('d3BenchNote').textContent = 'Every method here delivers all 144 stops.';
         document.getElementById('d3ScenarioFinding').textContent =
           `Four hubs dispatched together: Gulberg, Johar Town, DHA and Model Town. 128 deliveries plus 8 pickup-and-drop jobs, 144 stops in all. OR-Tools cuts fleet distance from 935 km to 346 km (tabu search: 340 km) with every stop on time. Part of that comes from reassigning stops: the baseline keeps each rider\u2019s own list across 16 riders, OR-Tools re-splits them over ${gls.vehicles_used} bikes. Keeping the same lists, 2-opt reaches 573 km.`;
         fillD3BenchTable(rows);
@@ -2471,6 +2474,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       ], rows.map(r => ({
         ...r,
         m_clean: humanize(r.method),
+        stops_served: r.stops_served < Math.max(...rows.map(x => x.stops_served))
+          ? `<span class="pill pill-neg">${r.stops_served}</span>` : r.stops_served,
         total_road_km: Number(r.total_road_km).toFixed(2),
         saved_pill: r.km_saved_vs_baseline_pct > 0 ? `<span class="pill pill-pos">-${Number(r.km_saved_vs_baseline_pct).toFixed(1)}%</span>` : '0.0%',
         on_time_pct: Number(r.on_time_pct).toFixed(1) + '%',
