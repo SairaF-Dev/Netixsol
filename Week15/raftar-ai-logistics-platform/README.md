@@ -18,7 +18,19 @@ Production-grade monorepo for **RaftarExpress** (Lahore, ~25,000 orders/day, 800
 | **Day 2** | ETA Prediction, Quantile ETA, 24h H3 Demand Forecasting, COD Risk & Prep-Time JIT | `pipelines/run_day2.py` | [`notebooks/day2_ml_predictions.ipynb`](notebooks/day2_ml_predictions.ipynb) · [`docs/day2_evaluation_report.md`](docs/day2_evaluation_report.md) | Completed |
 | **Day 3** | Operations Research VRP (`MD-PDPTW`), 5-Min Rolling-Horizon Dispatch, Fairness, Prayer Breaks & COD Gate | `pipelines/run_day3.py` | [`notebooks/day3_vrp_optimization.ipynb`](notebooks/day3_vrp_optimization.ipynb) · [`docs/day3_vrp_formulation.md`](docs/day3_vrp_formulation.md) · [`docs/day3_evaluation_report.md`](docs/day3_evaluation_report.md) | Completed |
 | **Day 4** | SimPy City Digital Twin, 10-Day Policy Benchmark, Gymnasium PPO/DQN RL, UrduLish Delivery Agent & Ops Copilot | `pipelines/run_day4.py` | [`notebooks/day4_simulation_rl_agents.ipynb`](notebooks/day4_simulation_rl_agents.ipynb) · [`docs/day4_rl_and_simulation_report.md`](docs/day4_rl_and_simulation_report.md) · [`reports/day4/daily_ops_summary_2026-04-14.md`](reports/day4/daily_ops_summary_2026-04-14.md) | Completed |
+| **Day 5** | Real-time tracking & dispatch (WebSockets + Redis), load test, dashboards, impact evaluation & A/B design, Docker Compose, monitoring & CI | `python -m raftar.realtime.api` · `python -m raftar.realtime.dispatcher` · `python -m raftar.impact.evaluate` | [`docs/architecture.md`](docs/architecture.md) · [`docs/day5_impact_report.md`](docs/day5_impact_report.md) · [`docs/day5_ab_test_design.md`](docs/day5_ab_test_design.md) · [`docs/model_cards.md`](docs/model_cards.md) · [`docs/api.md`](docs/api.md) · [`docs/user_guides.md`](docs/user_guides.md) · [`docs/future_enhancements.md`](docs/future_enhancements.md) | Completed |
 
+
+---
+
+## Day 5 Key Results Snapshot
+
+- **Real-time system** (`src/raftar/realtime/`): FastAPI + WebSockets for riders, customers and the ops map; Redis for live state (GEO sets, hashes, streams, pub/sub); a dispatcher that matches waiting orders to free riders every 2 s (Hungarian method, cost = Day 2 P50 ETA + time to reach the hub); geofenced pickup (100 m) and delivery (80 m); live ETA ranges pushed to the customer; COD risk scored at checkout (CRITICAL orders held until confirmed); the Day 4 PPO policy repositions riders every 20 simulated minutes; the Day 4 delivery agent answers "Mera parcel kahan hai?" from the live order. Redis was chosen over Kafka: at this fleet size it does the job in one process (reasons in `docs/architecture.md`).
+- **Load test at the brief's scale** (800 riders pinging every 10 s, 25,000 orders/day, 10 real minutes): 49,761 pings, 0 errors; ping round trip p50 29 ms / p95 79 ms / p99 139 ms; order to rider assigned p50 1.1 s / p95 2.1 s; a dispatch cycle averages 38 ms; Redis used 8 MB. (`data/processed/day5_load_test_realtime_800.json`)
+- **Impact** (same 10 simulated days, current operations = the validated historical replay): cost per delivered order PKR 275.9 → 266.9 (−3.3%), km per order 7.19 → 6.96, on time 89.3% → 89.6%, failed COD 450 → 402, about 25 of 800 riders freed. **About PKR 6.8 million a month** at 25,000 orders a day (range 5.3–8.5 million). ETA error 3.7 → 1.7 min (Day 2 test set). An earlier version compared against Day 4's Greedy rule, which is far worse than today's dispatchers; that comparison is not used. (`docs/day5_impact_report.md`)
+- **A/B test design:** switchback by hub × 2-hour slot for 21 days; primary metric cost per delivered order; powered for the km and cost saving, with a non-inferiority check on delivery time. (`docs/day5_ab_test_design.md`)
+- **Dashboards** (`/static/`): ops live map, rider view, customer tracking with chat, management KPIs with the savings summary; Grafana for system health.
+- **Deployment:** `docker compose up -d` runs PostGIS, OSRM, Redis, API, dispatcher, Prometheus and Grafana; `--profile sim` adds the simulated fleet. CI (`.github/workflows/week15-raftar-ci.yml` at the repo root): lint, real-time tests against Redis, Docker build and smoke test.
 
 ---
 
@@ -89,7 +101,8 @@ Production-grade monorepo for **RaftarExpress** (Lahore, ~25,000 orders/day, 800
 
 ```text
 raftar-ai-logistics-platform/
-├── docker-compose.yml                  # Shared PostGIS 16 + OSRM routing containers
+├── docker-compose.yml                  # PostGIS, OSRM, Redis, real-time API + dispatcher, Prometheus, Grafana (+ simulator profile)
+├── docker/                             # Real-time Dockerfile, pinned requirements, Prometheus & Grafana provisioning
 ├── pyproject.toml                      # Editable `raftar` package (Python 3.12 via uv)
 ├── .env.example                        # Environment template (GEMINI_API_KEY, DB, OSRM)
 ├── sql/
@@ -106,7 +119,10 @@ raftar-ai-logistics-platform/
 │   ├── simulation/                     # 15 hubs, 800 riders & 60-day 1.5M order generator
 │   ├── eda/                            # PostGIS SQL analytics & interactive Folium maps
 │   ├── ml/                             # Day 2 Point/Quantile ETA, H3 Demand, COD Risk & Prep JIT
-│   └── dispatch/                       # Day 3 Baselines, OR-Tools VRP, Rolling Horizon & Fairness
+│   ├── dispatch/                       # Day 3 Baselines, OR-Tools VRP, Rolling Horizon & Fairness
+│   ├── twin/ rl/ agents/               # Day 4 SimPy twin, PPO/DQN repositioning, delivery agent & ops copilot
+│   ├── realtime/                       # Day 5 API, dispatcher, fleet simulator, live predictor, dashboards (static/)
+│   └── impact/                         # Day 5 platform vs current operations evaluation
 ├── pipelines/
 │   ├── run_day1.py                     # Day 1 CLI runner
 │   ├── run_day2.py                     # Day 2 CLI runner
@@ -124,7 +140,15 @@ raftar-ai-logistics-platform/
 │   ├── day1_submission_summary.md      # Day 1 executive summary & grading checklist
 │   ├── day2_evaluation_report.md       # Day 2 ML evaluation & calibration report
 │   ├── day3_vrp_formulation.md         # Day 3 MILP VRP formulation & NP-hardness proof
-│   └── day3_evaluation_report.md       # Day 3 OR-Tools benchmark & Pareto trade-off report
+│   ├── day3_evaluation_report.md       # Day 3 OR-Tools benchmark & Pareto trade-off report
+│   ├── day4_rl_and_simulation_report.md # Day 4 twin validation, policies, RL, agent & copilot
+│   ├── architecture.md                 # Day 5 system architecture, services, design choices
+│   ├── day5_impact_report.md           # Platform vs current operations, savings, assumptions
+│   ├── day5_ab_test_design.md          # Switchback A/B test design and power
+│   ├── model_cards.md                  # One card per model: data, results, limits
+│   ├── api.md                          # REST, WebSocket and metrics reference
+│   ├── user_guides.md                  # Ops, rider, customer and management screens
+│   └── future_enhancements.md          # What to build next, in order
 └── tests/
     ├── test_day1_foundation.py         # Day 1 automated pytest suite
     ├── test_day2_models.py             # Day 2 automated pytest suite (+ live GBDT parity)
@@ -166,6 +190,27 @@ docker compose up -d postgis osrm
 # Day 4: recorded LLM run of the agent + copilot (needs GEMINI_API_KEY in .env; ~60 calls)
 $env:GEMINI_MODEL = "gemini-3.5-flash-lite"; .\.venv\Scripts\python.exe scripts\eval_llm_agent.py
 
-# Run full automated verification suite (Days 1–4: 23 tests)
+# Run full automated verification suite (Days 1–5: 30 tests; needs PostGIS, OSRM and Redis running)
 .\.venv\Scripts\pytest.exe tests\ -v
+```
+
+### 4. Day 5: live platform
+```powershell
+# Everything in containers (API on :8015, Grafana on :3001, Prometheus on :9090)
+docker compose up -d redis osrm api dispatcher prometheus grafana
+# Simulated fleet: 800 riders, 6x speed, 4 simulated hours
+docker compose --profile sim up -d simulator
+# Open http://localhost:8015/ for the ops map, rider view, customer tracking and KPIs
+
+# Or from the venv (chat then uses the full Day 4 agent with Gemini)
+$env:PYTHONPATH = "src"; $env:GEMINI_MODEL = "gemini-3.5-flash-lite"
+.\.venv\Scripts\python.exe -m uvicorn raftar.realtime.api:app --port 8015
+.\.venv\Scripts\python.exe -m raftar.realtime.dispatcher
+.\.venv\Scripts\python.exe -m raftar.realtime.fleet_sim --riders 800 --orders-per-day 25000 --speed 6 --minutes 30
+
+# Load test at real speed (800 riders, 25,000 orders/day, 10 minutes)
+.\.venv\Scripts\python.exe -m raftar.realtime.fleet_sim --riders 800 --orders-per-day 25000 --speed 1 --minutes 10 --out data\processed\day5_load_test_realtime_800.json
+
+# Impact evaluation (10 simulated days, about 10 minutes)
+.\.venv\Scripts\python.exe -m raftar.impact.evaluate
 ```
