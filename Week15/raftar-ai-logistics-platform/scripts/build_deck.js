@@ -386,7 +386,7 @@ pres.addSection({ title: "Next" });
 // ================================================================ 15. Close
 {
   const s = pres.addSlide({ masterName: "Dark title", sectionTitle: "Next" });
-  s.addText("Shukriya", { placeholder: "title" });
+  s.addText("Thank you", { placeholder: "title" });
   s.addText([
     { text: "Results portal: sairafatima193-raftar-ai-logistics-platform.static.hf.space", options: { breakLine: true, fontSize: 14 } },
     { text: "Code: github.com/SairaF-Dev/Netixsol, folder Week15", options: { breakLine: true, fontSize: 14 } },
