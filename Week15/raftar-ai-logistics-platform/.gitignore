@@ -24,6 +24,11 @@ osmnx_cache/
 cache/
 live_portal/
 models/**/*.joblib
+# ...except the four models the live service loads (about 10 MB), so CI and a fresh clone can run it
+!models/day2/eta_quantile_p10.joblib
+!models/day2/eta_quantile_p50.joblib
+!models/day2/eta_quantile_p90.joblib
+!models/day2/cod_risk_lgbm_calibrated.joblib
 models/**/*.pkl
 
 # OS / IDE
