@@ -1,4 +1,4 @@
-"""Build unified Week 15 (Days 1-4) Logistics Workbench for Hugging Face Spaces."""
+"""Build unified Week 15 (Days 1-5) Logistics Workbench for Hugging Face Spaces."""
 
 from __future__ import annotations
 
@@ -20,6 +20,8 @@ FIGS_D2 = PROJECT_ROOT / "reports" / "day2" / "figures"
 MAPS_D3 = PROJECT_ROOT / "reports" / "day3" / "maps"
 FIGS_D3 = PROJECT_ROOT / "reports" / "day3" / "figures"
 FIGS_D4 = PROJECT_ROOT / "reports" / "day4" / "figures"
+SHOTS_D5 = PROJECT_ROOT / "reports" / "day5" / "screenshots"
+STATIC_D5 = PROJECT_ROOT / "src" / "raftar" / "realtime" / "static"
 
 
 HTML_TEMPLATE = r"""<!DOCTYPE html>
@@ -268,6 +270,21 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     /* ---------------- overview stage cards ---------------- */
+    .d5-arch { display: grid; grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1.1fr) 22px minmax(0, 1.1fr) minmax(0, 1fr); gap: 10px; align-items: center; }
+    .d5-col { display: flex; flex-direction: column; gap: 8px; }
+    .d5-arrow { color: var(--muted); font-size: 18px; text-align: center; }
+    .d5-node { border-radius: 7px; padding: 9px 11px; font-size: 0.8125rem; line-height: 1.35; border: 1px solid var(--border); }
+    .d5-node b { display: block; font-size: 0.875rem; margin-bottom: 2px; }
+    .d5-node span { display: block; }
+    .d5-node.soft { background: var(--surface); color: var(--ink-2); }
+    .d5-node.amber { background: #c76a12; border-color: #c76a12; color: #fff; }
+    .d5-node.ink { background: var(--ink); border-color: var(--ink); color: #f3eee6; }
+    .d5-node.green { background: var(--pos-ink); border-color: var(--pos-ink); color: #fff; }
+    .d5-note { font-size: 0.8125rem; color: var(--muted); margin: 10px 0 0; }
+    .d5-tabs { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+    .d5-tabs .chip-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .d5-code { background: #f6f2ea; border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; line-height: 1.6; white-space: pre-wrap; margin: 0; }
+    @media (max-width: 960px) { .d5-arch { grid-template-columns: minmax(0, 1fr); } .d5-arrow { transform: rotate(90deg); } }
     .stage-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
     @media (max-width: 1180px) { .stage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 680px) { .stage-grid { grid-template-columns: minmax(0, 1fr); } }
@@ -508,6 +525,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <button type="button" class="side-btn" data-view="d4-agent" onclick="openView('d4-agent')"><span>Customer agent</span></button>
           <button type="button" class="side-btn" data-view="d4-copilot" onclick="openView('d4-copilot')"><span>Ops copilot</span></button>
         </div>
+        <div class="nav-group">
+          <div class="nav-group-label"><span>Live platform</span><span class="nav-group-tag">Day 5</span></div>
+          <button type="button" class="side-btn" data-view="d5-live" onclick="openView('d5-live')"><span>Live dispatch system</span></button>
+          <button type="button" class="side-btn" data-view="d5-demand" onclick="openView('d5-demand')"><span>Tomorrow&rsquo;s demand</span></button>
+          <button type="button" class="side-btn" data-view="d5-impact" onclick="openView('d5-impact')"><span>Impact &amp; A/B test</span></button>
+        </div>
       </nav>
 
       <div class="side-footer" id="sidebarFooterMeta">
@@ -548,7 +571,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="view-intro">
           <div class="vi-eyebrow">Week 15 capstone · Lahore</div>
           <h1 class="vi-title">Getting 25,000 orders a day to the right door, on time</h1>
-          <p class="vi-desc">RaftarExpress runs 800 riders out of 15 hubs in Lahore. This platform covers each step of a delivery: finding the address, predicting how long it will take, planning the route, and testing new dispatch rules in a simulated city before trying them on customers. The interactive tools run the trained models in your browser. All data is synthetic, built on OpenStreetMap.</p>
+          <p class="vi-desc">RaftarExpress runs 800 riders out of 15 hubs in Lahore. This platform covers each step of a delivery: finding the address, predicting how long it will take, planning the route, testing new dispatch rules in a simulated city, and running it all live, with an honest estimate of what it saves. The interactive tools run the trained models in your browser. All data is synthetic, built on OpenStreetMap.</p>
         </div>
 
         <div class="split-4" style="margin-bottom:16px;">
@@ -634,6 +657,21 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
               <button class="chip-btn" onclick="openView('d4-rl')">Moving riders early</button>
             </div>
           </div>
+
+          <div class="stage-card s-accent" style="grid-column: 1 / -1;">
+            <div>
+              <div class="stage-step">Day 5 &middot; Live platform</div>
+              <div class="stage-title">Run it live, and measure what it is worth</div>
+              <p class="stage-story">
+                A real-time service for 800 riders: positions every 10 seconds, a rider for every order within about 2 seconds, same-direction orders paired, live ETA ranges, risky cash orders held, riders moved before the rush. Against today&rsquo;s operations it saves about 3% per order, roughly PKR 6.8 million a month, and a 21-day A/B test is designed to prove it on real orders.
+              </p>
+            </div>
+            <div class="stage-links">
+              <button class="chip-btn" onclick="openView('d5-live')">Live dispatch system</button>
+              <button class="chip-btn" onclick="openView('d5-demand')">Tomorrow&rsquo;s demand</button>
+              <button class="chip-btn" onclick="openView('d5-impact')">Impact &amp; A/B test</button>
+            </div>
+          </div>
         </div>
 
         <div class="split-2" style="margin-top:0;">
@@ -650,9 +688,238 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                 <li><span class="k">Routing engine</span><span class="v">OSRM, Lahore road graph</span></li>
                 <li><span class="k">Browser models vs. Python</span><span class="v">match within 0.0001</span></li>
                 <li><span class="k">Numbers the agent made up in tests</span><span class="v">0</span></li>
-                <li><span class="k">Automated tests</span><span class="v">22 of 22 passing</span></li>
+                <li><span class="k">Automated tests</span><span class="v">31 of 31 passing, CI on every push</span></li>
               </ul>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- DAY 5 VIEWS                                                       -->
+      <!-- ================================================================= -->
+
+      <!-- D5 VIEW 1: LIVE DISPATCH SYSTEM -->
+      <div id="view-d5-live" class="view">
+        <div class="view-intro">
+          <div class="vi-eyebrow">Day 5 · Live platform</div>
+          <h1 class="vi-title">From trained models to a live dispatch system</h1>
+          <p class="vi-desc">Day 5 puts the Day 2 models and the Day 4 policy behind a real-time service. Every rider sends a position every 10 seconds over a WebSocket and Redis holds the live state. Every 2 seconds the dispatcher first adds orders going the same way to riders still at the hub, then matches the rest to free riders. Pickup and delivery are detected from the rider&rsquo;s position, the customer&rsquo;s ETA range updates as the rider moves, risky cash orders wait for confirmation, and the PPO policy moves idle riders before the rush. This page is static, so the live screens below are screenshots from a simulated evening with 800 riders.</p>
+        </div>
+
+        <div class="split-4" style="margin-bottom:16px;">
+          <div class="stat-tile">
+            <div class="sk">Rider pings handled</div>
+            <div class="sv" id="kpiD5Pings">&ndash;</div>
+            <div class="ss" id="kpiD5PingsSub">800 riders, 10 minutes, real speed</div>
+          </div>
+          <div class="stat-tile">
+            <div class="sk">Ping round trip</div>
+            <div class="sv" id="kpiD5Rtt">&ndash;</div>
+            <div class="ss">95% of pings answered within this</div>
+          </div>
+          <div class="stat-tile highlight">
+            <div class="sk">Order to rider</div>
+            <div class="sv" id="kpiD5Disp">&ndash;</div>
+            <div class="ss" id="kpiD5DispSub">95% of orders had a rider within this</div>
+          </div>
+          <div class="stat-tile">
+            <div class="sk">Errors</div>
+            <div class="sv" id="kpiD5Err">&ndash;</div>
+            <div class="ss">at 25,000 orders a day; Redis used 8 MB</div>
+          </div>
+        </div>
+
+        <div class="box" style="margin-bottom:16px;">
+          <div class="box-hd">How it fits together</div>
+          <div class="box-bd">
+            <div class="d5-arch">
+              <div class="d5-col">
+                <div class="d5-node soft"><b>Rider app</b><span>position every 10 s</span></div>
+                <div class="d5-node soft"><b>Customer page</b><span>live ETA and chat</span></div>
+                <div class="d5-node soft"><b>Ops map</b><span>riders, holds, events</span></div>
+                <div class="d5-node soft"><b>Management</b><span>today, tomorrow, savings</span></div>
+              </div>
+              <div class="d5-arrow" aria-hidden="true">&rarr;</div>
+              <div class="d5-col mid">
+                <div class="d5-node amber"><b>Real-time API</b><span>FastAPI and WebSockets: new orders, ETA range, COD risk, geofenced pickup and drop, chat with the Day 4 agent</span></div>
+              </div>
+              <div class="d5-arrow" aria-hidden="true">&rarr;</div>
+              <div class="d5-col mid">
+                <div class="d5-node ink"><b>Redis</b><span>rider positions, order state, event stream, pub/sub</span></div>
+                <div class="d5-node green"><b>Dispatcher</b><span>every 2 s: pair same-direction orders, then Hungarian match; PPO moves riders every 20 min</span></div>
+              </div>
+              <div class="d5-col">
+                <div class="d5-node soft"><b>Models</b><span>ETA P10&ndash;P90, COD risk, PPO policy</span></div>
+                <div class="d5-node soft"><b>OSRM</b><span>Lahore road routes</span></div>
+                <div class="d5-node soft"><b>Prometheus, Grafana</b><span>pings, dispatch time, moves</span></div>
+              </div>
+            </div>
+            <p class="d5-note">Redis instead of Kafka: at 800 riders one Redis process does positions, state, the event log and fan-out. If the fleet grows about tenfold, the event stream is the part to move to Kafka.</p>
+          </div>
+        </div>
+
+        <div class="box" style="margin-bottom:16px;">
+          <div class="box-hd">
+            <span>The live screens</span>
+            <span class="d5-tabs" role="tablist" aria-label="Live screens">
+              <button type="button" class="chip-btn active" data-shot="ops" onclick="showD5Shot('ops')">Ops map</button>
+              <button type="button" class="chip-btn" data-shot="rider" onclick="showD5Shot('rider')">Rider</button>
+              <button type="button" class="chip-btn" data-shot="track" onclick="showD5Shot('track')">Customer tracking</button>
+              <button type="button" class="chip-btn" data-shot="kpis" onclick="showD5Shot('kpis')">Management</button>
+            </span>
+          </div>
+          <div class="box-bd">
+            <div class="fig-wrap">
+              <button type="button" class="fig-trigger" onclick="openLightbox(this)" aria-label="Enlarge live screen">
+                <img class="fig" id="d5ShotImg" src="figures_d5/ops.jpg" alt="Ops live map" />
+              </button>
+            </div>
+            <p class="d5-note" id="d5ShotCap"></p>
+          </div>
+        </div>
+
+        <div class="split-2" style="margin-top:0;">
+          <div class="box">
+            <div class="box-hd">Run it yourself</div>
+            <div class="box-bd">
+              <pre class="d5-code">docker compose up -d redis osrm api dispatcher prometheus grafana
+docker compose --profile sim up -d simulator   # 800 simulated riders
+# http://localhost:8015  live screens
+# http://localhost:3001  Grafana
+python scripts/demo_orders.py                  # a normal and a risky COD order</pre>
+            </div>
+          </div>
+          <div class="box">
+            <div class="box-hd">Checked on every change</div>
+            <div class="box-bd">
+              <ul class="kv-list">
+                <li><span class="k">Continuous integration</span><span class="v">lint, real-time tests on Redis, Docker build and smoke test</span></li>
+                <li><span class="k">End-to-end tests</span><span class="v">order &rarr; dispatch &rarr; pickup &rarr; delivery, and a full paired trip</span></li>
+                <li><span class="k">Live features match training</span><span class="v">column order read from the saved model, checked by a test</span></li>
+                <li><span class="k">Six times real speed</span><span class="v" id="kpiD5X6">&ndash;</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- D5 VIEW 2: TOMORROW'S DEMAND -->
+      <div id="view-d5-demand" class="view">
+        <div class="view-intro">
+          <div class="vi-eyebrow">Day 5 · Planning</div>
+          <h1 class="vi-title">Tomorrow&rsquo;s demand, area by area</h1>
+          <p class="vi-desc">The Day 2 forecaster predicts orders for every H3 hexagon (about 0.7 km&sup2;) for each hour of the next day. This is the forecast made at midnight for 15 April, next to what then happened. Pick an hour to see where orders will come from at lunch, before Iftar or at dinner. Single hexagons are noisy (often under one order an hour), so hubs plan shifts on areas, not on one cell.</p>
+        </div>
+
+        <div class="split-3" style="margin-bottom:16px;">
+          <div class="stat-tile">
+            <div class="sk">Orders forecast for the day</div>
+            <div class="sv" id="kpiD5DemPred">&ndash;</div>
+            <div class="ss" id="kpiD5DemAct">&nbsp;</div>
+          </div>
+          <div class="stat-tile highlight">
+            <div class="sk">Citywide hourly error</div>
+            <div class="sv" id="kpiD5DemErr">&ndash;</div>
+            <div class="ss">sum over hours of |forecast &minus; actual| &divide; actual</div>
+          </div>
+          <div class="stat-tile">
+            <div class="sk">Areas covered</div>
+            <div class="sv" id="kpiD5DemCells">&ndash;</div>
+            <div class="ss">H3 resolution-8 hexagons with orders</div>
+          </div>
+        </div>
+
+        <div class="split-2" style="margin-top:0; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);">
+          <div class="box">
+            <div class="box-hd">Forecast orders per hexagon</div>
+            <div class="box-bd" style="padding:0;"><div id="d5DemandMap" style="height:560px;" role="region" aria-label="Tomorrow's demand heatmap"></div></div>
+          </div>
+          <div class="box">
+            <div class="box-hd">
+              <label for="d5HourSel" style="margin:0;">Show</label>
+              <select id="d5HourSel" aria-label="Hour" onchange="renderD5Demand()" style="width:230px; min-height:34px; padding:4px 10px; font-size:0.8125rem;"></select>
+            </div>
+            <div class="box-bd">
+              <div class="d5-note" style="margin:0 0 6px;">Whole city, orders per hour: bars are the forecast, the line is what happened.</div>
+              <canvas id="d5CityChart" height="150" aria-label="Citywide orders per hour, forecast and actual"></canvas>
+              <div id="d5DemLegend" style="margin:12px 0 10px;"></div>
+              <div class="scroll-table"><table id="tblD5TopCells"></table></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- D5 VIEW 3: IMPACT AND A/B TEST -->
+      <div id="view-d5-impact" class="view">
+        <div class="view-intro">
+          <div class="vi-eyebrow">Day 5 · Impact</div>
+          <h1 class="vi-title">What the platform is worth, measured against today</h1>
+          <p class="vi-desc">Both sides run in the validated simulated city on the same 10 days (normal, Ramadan, rain and sale days) with the same orders and riders. <strong>Today</strong> replays how the current dispatchers really assigned each order. <strong>The platform</strong> adds two things to that: pairing same-direction orders while the rider is still at the hub, and holding the riskiest cash orders for confirmation. Today&rsquo;s dispatchers are good, so the gain is modest. An early version compared against Day 4&rsquo;s greedy rule and looked 40% cheaper; that rule is far worse than today, so the number is not used.</p>
+        </div>
+
+        <div class="split-4" style="margin-bottom:16px;">
+          <div class="stat-tile highlight">
+            <div class="sk">Saving per month</div>
+            <div class="sv" id="kpiD5Save">&ndash;</div>
+            <div class="ss" id="kpiD5SaveRange">&nbsp;</div>
+          </div>
+          <div class="stat-tile">
+            <div class="sk">Cost per delivered order</div>
+            <div class="sv" id="kpiD5Cost">&ndash;</div>
+            <div class="ss" id="kpiD5CostSub">&nbsp;</div>
+          </div>
+          <div class="stat-tile">
+            <div class="sk">Failed cash deliveries</div>
+            <div class="sv" id="kpiD5Cod">&ndash;</div>
+            <div class="ss" id="kpiD5CodSub">&nbsp;</div>
+          </div>
+          <div class="stat-tile">
+            <div class="sk">Riders for today&rsquo;s on-time rate</div>
+            <div class="sv" id="kpiD5Riders">&ndash;</div>
+            <div class="ss">freed riders are not counted in the money</div>
+          </div>
+        </div>
+
+        <div class="split-2" style="margin-top:0; margin-bottom:16px;">
+          <div class="box">
+            <div class="box-hd">Today vs. the platform, same 10 days</div>
+            <div class="scroll-table"><table id="tblD5Impact"></table></div>
+          </div>
+          <div class="box">
+            <div class="box-hd">Where the money comes from (per month, 25,000 orders a day)</div>
+            <div class="scroll-table"><table id="tblD5Savings"></table></div>
+            <p class="d5-note" style="padding:0 14px 12px;">Low and high move the uncertain inputs together: cost per km, rider pay per minute, COD handling cost, and the share of flagged refusals stopped (30&ndash;70%, not yet measured).</p>
+          </div>
+        </div>
+
+        <div class="box" style="margin-bottom:16px;">
+          <div class="box-hd">Pairing is a dial: wider rules save more but make the first customer wait</div>
+          <div class="box-bd">
+            <canvas id="d5PairChart" height="78" aria-label="Cost per order and on-time rate by pairing rule"></canvas>
+            <p class="d5-note">The headline uses drops at most 1 km apart and at most 2 extra minutes for the first customer: the widest rule that does not lower on-time delivery. The live dispatcher uses the same rule.</p>
+          </div>
+        </div>
+
+        <div class="split-2" style="margin-top:0;">
+          <div class="box">
+            <div class="box-hd">Proving it on real orders: 21-day A/B test</div>
+            <div class="box-bd">
+              <ul class="kv-list">
+                <li><span class="k">Design</span><span class="v">switchback: each hub &times; 2-hour slot runs one system, at random</span></li>
+                <li><span class="k">Why not split customers</span><span class="v">riders are shared; the two systems would steal each other&rsquo;s riders</span></li>
+                <li><span class="k">Primary measure</span><span class="v">cost per delivered order</span></li>
+                <li><span class="k">Size</span><span class="v">21 days, 15 hubs, about 2,560 hub-slots</span></li>
+                <li><span class="k">Can detect</span><span class="v">about 0.04 km per order; the simulator predicts 0.23</span></li>
+                <li><span class="k">Delivery time</span><span class="v">must not get worse by more than 1 minute</span></li>
+                <li><span class="k">Stopping</span><span class="v">early only for harm, never early for success</span></li>
+              </ul>
+            </div>
+          </div>
+          <div class="box">
+            <div class="box-hd">Pairing running live: 5-minute check, 800 riders</div>
+            <div class="scroll-table"><table id="tblD5PairLive"></table></div>
+            <p class="d5-note" style="padding:0 14px 12px;">A short run counts only the earliest deliveries and the orders differ between runs, so this shows pairing works live; the 10-day comparison above is the estimate.</p>
           </div>
         </div>
       </div>
@@ -1841,6 +2108,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     let pinMap = null, pinMarker = null;
     let chartD4Policy = null, chartD4Rl = null, chartOverview = null, chartHourly = null;
     let lastLightboxTrigger = null;
+    let chartD5Pair = null, chartD5City = null, d5Map = null, d5HexLayer = null, D5_DEMAND = null;
 
     const VIEW_META = {
       'overview':   ['RaftarExpress', 'Overview'],
@@ -1860,7 +2128,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       'd4-twin':    ['Day 4 · Simulation & agents', 'Simulated city'],
       'd4-rl':      ['Day 4 · Simulation & agents', 'Moving riders early'],
       'd4-agent':   ['Day 4 · Simulation & agents', 'Customer agent'],
-      'd4-copilot': ['Day 4 · Simulation & agents', 'Ops copilot']
+      'd4-copilot': ['Day 4 · Simulation & agents', 'Ops copilot'],
+      'd5-live':    ['Day 5 · Live platform', 'Live dispatch system'],
+      'd5-demand':  ['Day 5 · Live platform', "Tomorrow's demand"],
+      'd5-impact':  ['Day 5 · Live platform', 'Impact & A/B test']
     };
 
     const HUMAN_LABELS = {
@@ -1999,7 +2270,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         chartD4Policy?.resize();
         chartD4Rl?.resize();
         chartHourly?.resize();
+        chartD5Pair?.resize();
+        chartD5City?.resize();
       }, 40);
+
+      if (name === 'd5-demand') setTimeout(initD5Demand, 80);
 
       if (name === 'd1-geocoder') {
         setTimeout(() => {
@@ -2032,6 +2307,168 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       el.innerHTML = th + tb;
     }
 
+
+    // ---------------- DAY 5: LIVE SYSTEM, TOMORROW'S DEMAND, IMPACT ----------------
+    const D5_SHOTS = {
+      ops: ['figures_d5/ops.jpg', 'Ops live map: every rider coloured by status, live tiles, cash orders held for confirmation, and the event feed with assignments, paired orders and repositioning moves.'],
+      rider: ['figures_d5/rider.jpg', 'Rider view: the current job, cash to collect and the customer\'s ETA. On a paired trip it also shows the second, same-direction stop.'],
+      track: ['figures_d5/track.jpg', 'Customer tracking: an ETA range that updates every few seconds as the rider moves, and chat that answers from the live order ("Mera parcel kahan hai?").'],
+      kpis: ['figures_d5/kpis.jpg', 'Management: today\'s numbers, hub load against kitchen capacity, tomorrow\'s demand by area and the savings summary. On time is near 100% here only because simulated riders move the way the model expects; use the 10-day comparison for decisions.']
+    };
+    function showD5Shot(key) {
+      const [src, cap] = D5_SHOTS[key];
+      const img = document.getElementById('d5ShotImg');
+      img.src = src; img.alt = cap;
+      document.getElementById('d5ShotCap').textContent = cap;
+      document.querySelectorAll('.d5-tabs .chip-btn').forEach(b => b.classList.toggle('active', b.dataset.shot === key));
+    }
+    const fmtN = (v, d = 0) => Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const pkrM = v => 'PKR ' + (v / 1e6).toFixed(1) + 'M';
+
+    function renderD5Live() {
+      const t = DATA.d5_load, x6 = DATA.d5_load_x6;
+      if (!t) return;
+      document.getElementById('kpiD5Pings').textContent = fmtN(t.load.pings_acked);
+      document.getElementById('kpiD5PingsSub').textContent = `${fmtN(t.load.pings_per_s, 0)} a second from 800 riders, 10 minutes`;
+      document.getElementById('kpiD5Rtt').textContent = fmtN(t.load.ping_rtt_ms_p95) + ' ms';
+      document.getElementById('kpiD5Disp').textContent = (t.server_kpis.dispatch_ms_p95 / 1000).toFixed(1) + ' s';
+      document.getElementById('kpiD5DispSub').textContent = `95% of orders; median ${(t.server_kpis.dispatch_ms_p50 / 1000).toFixed(1)} s`;
+      document.getElementById('kpiD5Err').textContent = fmtN(t.load.client_errors);
+      if (x6) document.getElementById('kpiD5X6').textContent =
+        `${fmtN(x6.server_kpis.orders)} orders in 10 minutes, ${fmtN(x6.load.client_errors)} errors`;
+      showD5Shot('ops');
+    }
+
+    function renderD5Impact() {
+      const s = DATA.d5_impact;
+      if (!s) return;
+      const c = s.current, p = s.platform, m = s.monthly_savings_pkr, f = s.fleet;
+      const pct = (a, b) => ((b - a) / a * 100).toFixed(1) + '%';
+      document.getElementById('kpiD5Save').textContent = pkrM(m.base.total_pkr);
+      document.getElementById('kpiD5SaveRange').textContent = `range ${pkrM(m.low.total_pkr)} to ${pkrM(m.high.total_pkr)}`;
+      document.getElementById('kpiD5Cost').textContent = pct(c.cost_per_order_pkr, p.cost_per_order_pkr);
+      document.getElementById('kpiD5CostSub').textContent = `PKR ${c.cost_per_order_pkr.toFixed(1)} → ${p.cost_per_order_pkr.toFixed(1)}`;
+      document.getElementById('kpiD5Cod').textContent = pct(c.failed_cod, p.failed_cod);
+      document.getElementById('kpiD5CodSub').textContent = `${c.failed_cod} → ${p.failed_cod} over 10 days`;
+      document.getElementById('kpiD5Riders').textContent = `${f.riders_needed_current} → ${f.riders_needed_platform}`;
+      const eta = {};
+      (s.eta_accuracy?.comparison || []).forEach(r => { eta[r.model] = r; });
+      const rows = [
+        ['Cost per delivered order (PKR)', c.cost_per_order_pkr.toFixed(1), p.cost_per_order_pkr.toFixed(1), pct(c.cost_per_order_pkr, p.cost_per_order_pkr)],
+        ['Rider km per order', c.km_per_order.toFixed(2), p.km_per_order.toFixed(2), pct(c.km_per_order, p.km_per_order)],
+        ['Empty km per order (to the hub)', c.deadhead_km_per_order.toFixed(2), p.deadhead_km_per_order.toFixed(2), pct(c.deadhead_km_per_order, p.deadhead_km_per_order)],
+        ['Delivered on time (35 min)', c.on_time_pct.toFixed(1) + '%', p.on_time_pct.toFixed(1) + '%', '+' + (p.on_time_pct - c.on_time_pct).toFixed(1) + ' pts'],
+        ['Mean delivery time (min)', c.mean_delivery_mins.toFixed(1), p.mean_delivery_mins.toFixed(1), (p.mean_delivery_mins - c.mean_delivery_mins).toFixed(1) + ' min'],
+        ['Failed COD deliveries', fmtN(c.failed_cod), fmtN(p.failed_cod), pct(c.failed_cod, p.failed_cod)],
+        ['Orders paired', '0', fmtN(p.paired_orders), ''],
+      ];
+      if (eta.Legacy_StraightLine && eta.LightGBM) rows.push(['ETA error, Day 2 test set (min)', eta.Legacy_StraightLine.mae_mins.toFixed(2), eta.LightGBM.mae_mins.toFixed(2), pct(eta.Legacy_StraightLine.mae_mins, eta.LightGBM.mae_mins)]);
+      fillTable('tblD5Impact', [{ key: 'a', label: 'Measure' }, { key: 'b', label: 'Today', num: true }, { key: 'c', label: 'Platform', num: true }, { key: 'd', label: 'Change', num: true }],
+        rows.map(([a, b, cc, d]) => ({ a, b, c: cc, d: d ? `<b style="color:var(--pos-ink)">${d}</b>` : '' })));
+      const sv = [
+        ['Km saved', 'km_saved', v => fmtN(v)], ['Petrol saved (litres)', 'litres_saved', v => fmtN(v)],
+        ['Fuel and maintenance', 'fuel_and_maintenance_pkr', pkrM], ['Rider hours saved', 'rider_hours_saved', v => fmtN(v)],
+        ['Rider time', 'rider_time_pkr', pkrM], ['Failed COD avoided', 'failed_cod_avoided', v => fmtN(v)],
+        ['COD handling', 'failed_cod_handling_pkr', pkrM], ['Total', 'total_pkr', v => `<b>${pkrM(v)}</b>`],
+      ];
+      fillTable('tblD5Savings', [{ key: 'a', label: '' }, { key: 'l', label: 'Low', num: true }, { key: 'b', label: 'Base', num: true }, { key: 'h', label: 'High', num: true }],
+        sv.map(([a, k, f2]) => ({ a, l: f2(m.low[k]), b: f2(m.base[k]), h: f2(m.high[k]) })));
+
+      const grid = s.pairing_tradeoff_without_cod_check || [];
+      const labels = grid.map(g => `${g.pair_km} km · ${g.pair_delay_min} min`);
+      const head = s.pairing_setting || { pair_km: 1.0, pair_delay_min: 2.0 };
+      const ctx = document.getElementById('d5PairChart').getContext('2d');
+      if (chartD5Pair) chartD5Pair.destroy();
+      chartD5Pair = new Chart(ctx, {
+        data: {
+          labels,
+          datasets: [
+            { type: 'bar', label: 'Cost per order (PKR)', yAxisID: 'y', data: grid.map(g => g.cost_per_order_pkr),
+              backgroundColor: grid.map(g => g.pair_km === head.pair_km && g.pair_delay_min === head.pair_delay_min ? '#e08a1e' : '#cfc6b5'), borderRadius: 4, maxBarThickness: 46 },
+            { type: 'line', label: 'On time (%)', yAxisID: 'y2', data: grid.map(g => g.on_time_pct), borderColor: '#1f6b4f', backgroundColor: '#1f6b4f', borderWidth: 2, pointRadius: 4, tension: 0.2 }
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: { tooltip: { callbacks: { afterBody: items => { const g = grid[items[0].dataIndex]; return `${fmtN(g.paired_orders)} orders paired · ${g.km_per_order} km per order`; } } } },
+          scales: {
+            x: { ticks: { font: { family: 'IBM Plex Mono', size: 11 } }, grid: { display: false } },
+            y: { position: 'left', min: 256, title: { display: true, text: 'PKR per order (today 275.9)' }, ticks: { font: { family: 'IBM Plex Mono', size: 11 } }, grid: { color: '#ece6da' } },
+            y2: { position: 'right', min: 88, max: 90, title: { display: true, text: 'On time %' }, ticks: { font: { family: 'IBM Plex Mono', size: 11 } }, grid: { display: false } }
+          }
+        }
+      });
+
+      const lv = DATA.d5_pair_live;
+      if (lv) {
+        const r = (lab, k, f2) => ({ a: lab, on: f2(lv.on.server_kpis[k]), off: f2(lv.off.server_kpis[k]) });
+        fillTable('tblD5PairLive', [{ key: 'a', label: '' }, { key: 'on', label: 'Pairing on', num: true }, { key: 'off', label: 'Pairing off', num: true }], [
+          r('Orders', 'orders', v => fmtN(v)), r('Orders paired', 'paired', v => fmtN(v || 0)),
+          r('Km per delivered order', 'km_per_order', v => Number(v).toFixed(2)),
+          r('Order to rider, 95%', 'dispatch_ms_p95', v => (v / 1000).toFixed(1) + ' s'),
+          { a: 'Errors', on: fmtN(lv.on.load.client_errors), off: fmtN(lv.off.load.client_errors) },
+        ]);
+      }
+    }
+
+    const D5_RAMP = ['#fbefdc', '#f6d3a1', '#eeac5c', '#d97f1f', '#a9520b', '#6e3005'];
+    const hourLab = h => `${String(h).padStart(2, '0')}:00–${String((h + 1) % 24).padStart(2, '0')}:00`;
+    async function initD5Demand() {
+      if (d5Map) { d5Map.invalidateSize(); return; }
+      try { D5_DEMAND = await (await fetch('data/demand_tomorrow.json')).json(); } catch (e) { return; }
+      const d = D5_DEMAND;
+      document.getElementById('kpiD5DemPred').textContent = fmtN(d.total_pred);
+      document.getElementById('kpiD5DemAct').textContent = `${d.day}; actually ${fmtN(d.total_actual)}`;
+      document.getElementById('kpiD5DemErr').textContent = d.citywide_hourly_error_pct + '%';
+      document.getElementById('kpiD5DemCells').textContent = fmtN(d.cells.length);
+      document.getElementById('d5HourSel').innerHTML = '<option value="all">Whole day</option>' +
+        d.city_hourly_pred.map((v, h) => `<option value="${h}">${hourLab(h)} · ${fmtN(v)} orders</option>`).join('');
+      d5Map = L.map('d5DemandMap').setView([31.5, 74.33], 11);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors' }).addTo(d5Map);
+      (DATA.d5_hubs || []).forEach(h => L.circleMarker([h.lat, h.lon], { radius: 6, color: '#fff', weight: 2, fillColor: '#1c1a16', fillOpacity: 1 })
+        .addTo(d5Map).bindTooltip(`${escHtml(h.zone)} hub`));
+      renderD5Demand();
+    }
+    function renderD5Demand() {
+      const d = D5_DEMAND;
+      if (!d || !d5Map) return;
+      const sel = document.getElementById('d5HourSel').value;
+      const val = c => sel === 'all' ? c.total : c.hourly[Number(sel)];
+      const vals = d.cells.map(val).filter(v => v > 0).sort((a, b) => a - b);
+      const q = f => vals[Math.min(vals.length - 1, Math.floor(f * vals.length))] || 0;
+      const br = [q(0.3), q(0.55), q(0.75), q(0.9), q(0.97)];
+      const col = v => D5_RAMP[br.filter(b => v > b).length];
+      if (d5HexLayer) d5HexLayer.remove();
+      d5HexLayer = L.layerGroup(d.cells.map(c => {
+        const v = val(c);
+        return L.polygon(c.boundary, { weight: 0.4, color: '#ffffff', fillColor: col(v), fillOpacity: v > 0.05 ? 0.8 : 0.15 })
+          .bindTooltip(`${fmtN(v, 1)} orders ${sel === 'all' ? 'in the day' : hourLab(Number(sel))}<br>busiest hour ${hourLab(c.peak_hour)}`);
+      })).addTo(d5Map);
+      d5HexLayer.eachLayer(l => l.bringToBack());
+      const unit = sel === 'all' ? 'orders in the day' : 'orders in the hour';
+      document.getElementById('d5DemLegend').innerHTML =
+        `<div style="display:flex;height:9px;margin-bottom:3px">${D5_RAMP.map(c => `<span style="flex:1;background:${c}"></span>`).join('')}</div>` +
+        `<div style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono';font-size:11px;color:var(--muted)"><span>0</span><span>${fmtN(br[2], 1)}</span><span>${fmtN(br[4], 1)}+ ${unit}</span></div>`;
+      const hubs = DATA.d5_hubs || [];
+      const near = c => { const [la, lo] = c.boundary[0]; let best = '', bd = 1e9; hubs.forEach(h => { const dd = (h.lat - la) ** 2 + (h.lon - lo) ** 2; if (dd < bd) { bd = dd; best = h.zone; } }); return best; };
+      const top = [...d.cells].sort((a, b) => val(b) - val(a)).slice(0, 6);
+      fillTable('tblD5TopCells', [{ key: 'r', label: 'Busiest areas' }, { key: 'h', label: 'Nearest hub' }, { key: 'v', label: 'Orders', num: true }],
+        top.map((c, i) => ({ r: `#${i + 1} <span style="font-family:'IBM Plex Mono';font-size:11px">${c.h3.slice(0, 9)}…</span>`, h: escHtml(near(c)), v: fmtN(val(c), 1) })));
+      const ctx = document.getElementById('d5CityChart').getContext('2d');
+      if (chartD5City) chartD5City.destroy();
+      chartD5City = new Chart(ctx, {
+        data: {
+          labels: d.city_hourly_pred.map((_, h) => String(h).padStart(2, '0')),
+          datasets: [
+            { type: 'bar', label: 'Forecast', data: d.city_hourly_pred, backgroundColor: d.city_hourly_pred.map((_, h) => sel === 'all' || Number(sel) === h ? '#e08a1e' : '#f3d6ad'), borderRadius: 2 },
+            { type: 'line', label: 'What happened', data: d.city_hourly_actual, borderColor: '#5f574b', borderWidth: 1.5, pointRadius: 0, tension: 0.2 }
+          ]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } },
+          scales: { x: { ticks: { font: { family: 'IBM Plex Mono', size: 10 }, maxTicksLimit: 8 }, grid: { display: false } },
+                    y: { ticks: { font: { family: 'IBM Plex Mono', size: 10 } }, grid: { color: '#ece6da' } } } }
+      });
+    }
 
     // ---------------- DAY 4 RECORDED LLM RUN (static: no key in the page) ----------------
     function escHtml(t) {
@@ -3143,6 +3580,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       });
 
       renderOverviewChart();
+      renderD5Live();
+      renderD5Impact();
 
       // Populate Day 4 Views
       document.getElementById('kpiD4TwinErr').textContent = Number(DATA.d4_twin_val.mean_relative_error_pct).toFixed(1) + '% gap';
@@ -3540,6 +3979,7 @@ def build_portal(out_dir: Path) -> None:
     (out_dir / "maps_d3").mkdir(parents=True)
     (out_dir / "figures_d3").mkdir(parents=True)
     (out_dir / "figures_d4").mkdir(parents=True)
+    (out_dir / "figures_d5").mkdir(parents=True)
     (out_dir / "data").mkdir(parents=True)
 
     for mp in MAPS_D1.glob("*.html"):
@@ -3564,6 +4004,9 @@ def build_portal(out_dir: Path) -> None:
     for fp4 in FIGS_D4.glob("*.png"):
         shutil.copy2(fp4, out_dir / "figures_d4" / fp4.name)
     shutil.copy2(MODELS_D4 / "ppo_reposition_actor.json", out_dir / "data" / "ppo_actor.json")
+    for fp5 in SHOTS_D5.glob("*.jpg"):
+        shutil.copy2(fp5, out_dir / "figures_d5" / fp5.name)
+    shutil.copy2(STATIC_D5 / "demand_tomorrow.json", out_dir / "data" / "demand_tomorrow.json")
 
     sim = json.loads((PROCESSED / "day1_simulation_summary.json").read_text(encoding="utf-8"))
     net = json.loads((PROCESSED / "day1_road_network_summary.json").read_text(encoding="utf-8"))
@@ -3611,6 +4054,16 @@ def build_portal(out_dir: Path) -> None:
         "d4_agents": json.loads((PROCESSED / "day4_agents_copilot_demo.json").read_text(encoding="utf-8")),
         "d4_llm_eval": (json.loads((PROCESSED / "day4_llm_agent_eval.json").read_text(encoding="utf-8"))
                         if (PROCESSED / "day4_llm_agent_eval.json").exists() else None),
+        # Day 5 live platform: load tests, impact evaluation, live pairing check, hubs for the demand map
+        "d5_load": json.loads((PROCESSED / "day5_load_test_realtime_800.json").read_text(encoding="utf-8")),
+        "d5_load_x6": json.loads((PROCESSED / "day5_load_test_x6_800.json").read_text(encoding="utf-8")),
+        "d5_impact": json.loads((PROCESSED / "day5_impact_summary.json").read_text(encoding="utf-8")),
+        "d5_pair_live": {
+            "on": json.loads((PROCESSED / "day5_live_pairing_on.json").read_text(encoding="utf-8")),
+            "off": json.loads((PROCESSED / "day5_live_pairing_off.json").read_text(encoding="utf-8")),
+        },
+        "d5_hubs": [{"zone": h["zone"], "lat": h["lat"], "lon": h["lon"]} for h in
+                    json.loads((PROCESSED / "day5_live_lookups.json").read_text(encoding="utf-8"))["hubs"].values()],
     }
     (out_dir / "data" / "summary.json").write_text(json.dumps(summary_payload), encoding="utf-8")
 
@@ -3636,10 +4089,10 @@ pinned: false
 
 # RaftarExpress — Lahore AI Last-Mile Logistics Platform
 
-Unified Capstone workbench integrating Day 1 (Spatial Foundation), Day 2 (Predictive ML), Day 3 (OR-Tools Rich MD-PDPTW Route Optimization), and Day 4 (SimPy City Digital Twin, 10-Day Dispatch Policies, Gymnasium PPO/DQN Repositioning RL, Grounded UrduLish Delivery Agent & Operations Copilot).
+Unified Capstone workbench integrating Day 1 (Spatial Foundation), Day 2 (Predictive ML), Day 3 (OR-Tools Rich MD-PDPTW Route Optimization), and Day 4 (SimPy City Digital Twin, 10-Day Dispatch Policies, Gymnasium PPO/DQN Repositioning RL, Grounded UrduLish Delivery Agent & Operations Copilot), and Day 5 (real-time dispatch with WebSockets and Redis, live dashboards, tomorrow's demand heatmap, impact evaluation and A/B test design).
 """
     (out_dir / "README.md").write_text(readme_card, encoding="utf-8")
-    print(f"[Live Portal] Built unified Days 1-4 workbench at {out_dir}")
+    print(f"[Live Portal] Built unified Days 1-5 workbench at {out_dir}")
 
 
 if __name__ == "__main__":
