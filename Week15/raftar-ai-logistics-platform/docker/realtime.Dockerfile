@@ -6,6 +6,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 curl &
 
 WORKDIR /app
 COPY docker/requirements-realtime.txt /tmp/requirements.txt
+# slow networks (e.g. Docker inside a codespace): pass --build-arg PIP_DEFAULT_TIMEOUT=100
+ARG PIP_DEFAULT_TIMEOUT=15
 RUN pip install --no-cache-dir -r /tmp/requirements.txt
 
 # Only the code the live services import; models and lookups are mounted or copied below.
