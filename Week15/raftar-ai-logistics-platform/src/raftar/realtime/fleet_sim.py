@@ -15,10 +15,10 @@ from __future__ import annotations
 import argparse
 import asyncio
 import contextlib
-from datetime import datetime
 import json
 import random
 import time
+from datetime import datetime
 
 import h3
 import httpx
@@ -119,7 +119,7 @@ async def run_rider(uri: str, r: SimRider, st: Stats, ping_s: float, stop: async
                 with contextlib.suppress(asyncio.TimeoutError):
                     await asyncio.wait_for(stop.wait(), timeout=ping_s)
             rt.cancel()
-    except Exception:
+    except Exception:  # noqa: BLE001 - count any rider failure as an error in the load-test report
         st.errors += 1
 
 

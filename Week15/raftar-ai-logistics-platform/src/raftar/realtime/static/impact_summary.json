@@ -1,0 +1,48 @@
+{
+  "note": "Same 10 simulated days, same fleet",
+  "rows": [
+    {
+      "label": "Cost per delivered order (PKR)",
+      "before": "275.9",
+      "after": "266.9",
+      "change": "-3.3%"
+    },
+    {
+      "label": "Rider km per order",
+      "before": "7.19",
+      "after": "6.96",
+      "change": "-3.1%"
+    },
+    {
+      "label": "Delivered on time",
+      "before": "89.3%",
+      "after": "89.6%",
+      "change": "+0.3 pts"
+    },
+    {
+      "label": "Mean delivery time (min)",
+      "before": "23.8",
+      "after": "23.5",
+      "change": "-0.3 min"
+    },
+    {
+      "label": "Failed COD deliveries",
+      "before": "450",
+      "after": "402",
+      "change": "-10.7%"
+    },
+    {
+      "label": "Riders needed for today's on-time rate",
+      "before": "800",
+      "after": "about 775",
+      "change": "-25"
+    },
+    {
+      "label": "ETA error, average (min)",
+      "before": "3.7",
+      "after": "1.7",
+      "change": "Day 2 test set"
+    }
+  ],
+  "savings": "At 25,000 orders a day: about PKR 6.8 million a month (range 5.3–8.5 million), 169,500 fewer km and 4,237 litres of petrol. Freed riders are not counted in the money."
+}

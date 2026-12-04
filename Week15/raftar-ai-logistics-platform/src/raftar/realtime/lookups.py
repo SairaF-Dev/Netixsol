@@ -17,7 +17,11 @@ import numpy as np
 import pandas as pd
 
 from raftar.config import settings
-from raftar.simulation.lahore_hubs import HUB_SPECS, generate_hubs_df, generate_riders_df
+from raftar.simulation.lahore_hubs import (
+    HUB_SPECS,
+    generate_hubs_df,
+    generate_riders_df,
+)
 
 LOOKUPS_PATH = settings.processed_dir / "day5_live_lookups.json"
 

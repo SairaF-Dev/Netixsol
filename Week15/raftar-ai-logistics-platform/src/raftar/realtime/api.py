@@ -11,19 +11,26 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-from datetime import datetime
 import json
 import os
-from pathlib import Path
 import time
+from datetime import datetime
+from pathlib import Path
+from typing import ClassVar
 
+import httpx
+import psutil
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
-import httpx
-from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, generate_latest
+from prometheus_client import (
+    CONTENT_TYPE_LATEST,
+    Counter,
+    Gauge,
+    Histogram,
+    generate_latest,
+)
 from pydantic import BaseModel, Field
-import psutil
 
 from raftar.ml.eta_range import format_customer_eta_range
 from raftar.realtime import osrm_async, store
@@ -66,11 +73,11 @@ class State:
     http: httpx.AsyncClient | None = None
     clock = store.SimClock()
     predictor: LivePredictor | None = None
-    hubs: dict = {}
-    riders: dict = {}
-    rider_sockets: dict[str, WebSocket] = {}
-    track_sockets: dict[str, set[WebSocket]] = {}
-    ops_sockets: set[WebSocket] = set()
+    hubs: ClassVar[dict] = {}
+    riders: ClassVar[dict] = {}
+    rider_sockets: ClassVar[dict[str, WebSocket]] = {}
+    track_sockets: ClassVar[dict[str, set[WebSocket]]] = {}
+    ops_sockets: ClassVar[set[WebSocket]] = set()
     agent: LiveAgentBridge | None = None
 
 
@@ -115,7 +122,7 @@ async def _ops_broadcast() -> None:
             for ws in list(S.ops_sockets):
                 try:
                     await ws.send_text(snap)
-                except Exception:
+                except Exception:  # noqa: BLE001 - any send failure means the socket is gone
                     S.ops_sockets.discard(ws)
 
 

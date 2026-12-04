@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime
 import json
 import os
+from datetime import datetime
 
 import numpy as np
 import pytest
@@ -13,8 +13,8 @@ import pytest
 # Use a separate Redis database so the tests never touch a running simulation.
 os.environ.setdefault("REDIS_URL", "redis://localhost:6379/15")
 
-from raftar.realtime.live_agent import standard_reply, to_agent_record  # noqa: E402
-from raftar.realtime.predictor import LivePredictor, cod_tier  # noqa: E402
+from raftar.realtime.live_agent import standard_reply, to_agent_record
+from raftar.realtime.predictor import LivePredictor, cod_tier
 
 
 @pytest.fixture(scope="module")
@@ -81,7 +81,7 @@ def _redis_up() -> bool:
 
     try:
         return bool(redis.Redis.from_url(os.environ["REDIS_URL"], socket_connect_timeout=1).ping())
-    except Exception:
+    except Exception:  # noqa: BLE001
         return False
 
 

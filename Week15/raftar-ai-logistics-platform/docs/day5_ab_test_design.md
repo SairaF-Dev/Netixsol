@@ -42,7 +42,12 @@ With 21 days (about 1,280 units per arm), 5% significance and 80% power, the sma
 | Late rate | about 1 percentage point |
 | Mean road km per order | about 0.04 km |
 
-These assume units are independent. Slots on the same day share weather and demand, so the analysis clusters standard errors by day, which widens these numbers by an amount that depends on how strongly slots on the same day move together. That correlation is measured in the first week. The simulator's predicted differences (see the impact report) are many times larger than the figures above, so the test keeps a wide margin even if clustering widens them a lot.
+These assume units are independent. Slots on the same day share weather and demand, so the analysis clusters standard errors by day, which widens these numbers by an amount that depends on how strongly slots on the same day move together. That correlation is measured in the first week.
+
+Compare with what the simulator predicts (`day5_impact_report.md`): about 0.23 km less riding and PKR 9 less cost per order, but only about 0.3 minutes faster delivery and no change in late rate. So:
+
+- **Km and cost per order:** the predicted effect is about five times the smallest detectable change under independence, so 21 days should be enough even after clustering.
+- **Delivery minutes and late rate:** the predicted effect is at or below what the test can detect. The test is not expected to prove a speed gain; it checks that delivery does not get slower (a non-inferiority check: the upper end of the confidence interval for the change in mean delivery minutes must stay below +1 minute).
 
 Rider km per order includes the trip to the hub, which varies more than road distance, so its detectable change will be larger than 0.04 km. The first week's data gives the real figure, and the test can be extended if needed.
 

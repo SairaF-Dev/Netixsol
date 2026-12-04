@@ -77,7 +77,7 @@ flowchart LR
 
 - **Redis, not Kafka.** At 800 riders and 80 pings a second, Redis handles positions (geo sets), state (hashes), an event log (streams) and fan-out (pub/sub) in one process; during the 800-rider test it used 8 MB. Kafka would add a broker and ZooKeeper/KRaft for throughput this fleet doesn't need. If the fleet grows tenfold, the event stream is the piece to move to Kafka; the rest stays.
 - **WebSockets** for riders, customers and the ops map: one open connection each, server pushes the moment something changes.
-- **Batch dispatch every 2 seconds** instead of one order at a time: in the Day 4 simulator, batching cut rider km per order by about 20% and raised on-time delivery from 72.4% to 75.5%, compared with sending the nearest free rider immediately.
+- **Batch dispatch every 2 seconds** instead of one order at a time, so orders that arrive together at a hub are matched to riders together (Hungarian method) rather than first come, first served. It keeps order-to-rider time under about 2 seconds at the 800-rider load. It is not where the money comes from: in the Day 4 simulator, free-rider matching of any kind (greedy or Hungarian) does worse than today's dispatchers, who know the kitchens. The saving measured in `day5_impact_report.md` comes from pairing same-direction orders and the COD check.
 - **The same models online and offline.** The live service loads the exact Day 2 model files and builds features the way training did (checked by a test), so live ETAs match the evaluated ones.
 - **A lean live image.** The real-time image carries only what the live path imports (FastAPI, Redis client, LightGBM, scikit-learn, h3), not the research stack (osmnx, geopandas, PyTorch).
 

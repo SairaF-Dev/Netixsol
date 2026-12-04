@@ -7,10 +7,11 @@ using the order, the assigned rider, live hub load, and the historical lookups f
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from datetime import datetime
 import json
 import math
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
 
 import h3
 import joblib
@@ -59,7 +60,7 @@ class LivePredictor:
     def __init__(self, lookups_path=None, models_dir=None) -> None:
         lookups_path = lookups_path or settings.processed_dir / "day5_live_lookups.json"
         models_dir = models_dir or settings.models_day2_dir
-        self.lk = json.loads(open(lookups_path, encoding="utf-8").read())
+        self.lk = json.loads(Path(lookups_path).read_text(encoding="utf-8"))
         self.q = {q: joblib.load(models_dir / f"eta_quantile_{q}.joblib") for q in ("p10", "p50", "p90")}
         self.eta_features = list(self.q["p50"].feature_name_)  # the exact training column order
         metrics = json.loads((settings.processed_dir / "day2_quantile_eta_metrics.json").read_text(encoding="utf-8"))

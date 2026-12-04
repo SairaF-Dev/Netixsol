@@ -70,7 +70,7 @@ class LiveAgentBridge:
 
             self.agent = _LiveAgent(enable_llm=True)
             log.info("live chat uses the Day 4 agent (LLM %s)", "on" if self.agent._client else "off")
-        except Exception as exc:  # lean image: no agent stack
+        except Exception as exc:  # noqa: BLE001 - lean image: no agent stack
             log.info("live chat uses standard replies (%s)", type(exc).__name__)
 
     @property
@@ -90,6 +90,7 @@ class LiveAgentBridge:
             "tool": res.tool_called,
             "written_by": "assistant" if res.used_llm else "standard",
             "grounded": res.hallucination_check_passed,
+            "llm_verdict": res.llm_verdict,
             "cod_confirmed_now": rec["status_code"] == "HELD_FOR_COD_CONFIRMATION" and after.get("cod_confirmed", False),
             "prepay": after.get("payment_method") == "JazzCash_Prepaid",
         }

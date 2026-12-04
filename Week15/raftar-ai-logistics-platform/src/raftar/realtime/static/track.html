@@ -126,11 +126,13 @@ async function ask(text) {
   if (!text || !oid) return;
   document.getElementById('q').value = '';
   addMsg(text, 'me');
+  addMsg('Typing…', 'bot typing');
   try {
     const r = await getJSON(`/api/orders/${oid}/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text }) });
+    document.querySelector('.msg.typing')?.remove();
     addMsg(r.reply, 'bot', r.written_by === 'assistant' ? 'Assistant · checked against your order' : 'Standard reply');
     document.getElementById('chatMode').textContent = '';
-  } catch (e) { addMsg('Maazrat, abhi jawab nahi de sakte. Thori dair baad koshish karein.', 'bot'); }
+  } catch (e) { document.querySelector('.msg.typing')?.remove(); addMsg('Maazrat, abhi jawab nahi de sakte. Thori dair baad koshish karein.', 'bot'); }
 }
 
 setInterval(() => getJSON('/health').then(h => setClock(h.sim_time)).catch(() => setClock(null, false)), 3000);

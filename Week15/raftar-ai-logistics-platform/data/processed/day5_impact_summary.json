@@ -1,0 +1,342 @@
+{
+  "method": "Current operations vs the platform, on the same 10 simulated days (Day 4 digital twin).",
+  "days": [
+    "2026-04-04",
+    "2026-04-05",
+    "2026-04-06",
+    "2026-04-07",
+    "2026-04-08",
+    "2026-04-09",
+    "2026-04-10",
+    "2026-04-11",
+    "2026-04-12",
+    "2026-04-13"
+  ],
+  "regimes": [
+    "Mega-Sale Spike",
+    "Rain Storm",
+    "Ramadan (Sehri/Iftar)",
+    "Regular Weekday",
+    "Weekend Peak"
+  ],
+  "current": {
+    "orders": 10948,
+    "delivered": 10307,
+    "failed_cod": 450,
+    "on_time_pct": 89.32,
+    "mean_delivery_mins": 23.81,
+    "p90_delivery_mins": 32.4,
+    "km_per_order": 7.186,
+    "deadhead_km_per_order": 2.408,
+    "cost_per_order_pkr": 275.94,
+    "active_mins_per_order": 15.44,
+    "riders": 63.0,
+    "paired_orders": 0
+  },
+  "platform_pairing_only": {
+    "orders": 10948,
+    "delivered": 10307,
+    "failed_cod": 450,
+    "on_time_pct": 89.45,
+    "mean_delivery_mins": 23.56,
+    "p90_delivery_mins": 32.2,
+    "km_per_order": 7.008,
+    "deadhead_km_per_order": 2.328,
+    "cost_per_order_pkr": 269.23,
+    "active_mins_per_order": 15.06,
+    "riders": 63.0,
+    "paired_orders": 273
+  },
+  "reference_day4_policies": {
+    "greedy_free_riders_only": {
+      "orders": 10948,
+      "delivered": 10290,
+      "failed_cod": 450,
+      "on_time_pct": 70.45,
+      "mean_delivery_mins": 34.57,
+      "p90_delivery_mins": 62.05,
+      "km_per_order": 12.185,
+      "deadhead_km_per_order": 7.404,
+      "cost_per_order_pkr": 473.32,
+      "active_mins_per_order": 28.2,
+      "riders": 63.0,
+      "paired_orders": 0
+    },
+    "hungarian_free_riders_only": {
+      "orders": 10948,
+      "delivered": 10280,
+      "failed_cod": 450,
+      "on_time_pct": 74.26,
+      "mean_delivery_mins": 27.67,
+      "p90_delivery_mins": 41.75,
+      "km_per_order": 9.712,
+      "deadhead_km_per_order": 4.934,
+      "cost_per_order_pkr": 381.48,
+      "active_mins_per_order": 23.17,
+      "riders": 63.0,
+      "paired_orders": 0
+    }
+  },
+  "pairing_setting": {
+    "pair_km": 1.0,
+    "pair_delay_min": 2.0
+  },
+  "pairing_tradeoff_without_cod_check": [
+    {
+      "pair_km": 0.8,
+      "pair_delay_min": 1.0,
+      "paired_orders": 187,
+      "on_time_pct": 89.47,
+      "km_per_order": 7.061,
+      "cost_per_order_pkr": 271.17
+    },
+    {
+      "pair_km": 1.0,
+      "pair_delay_min": 1.0,
+      "paired_orders": 189,
+      "on_time_pct": 89.46,
+      "km_per_order": 7.061,
+      "cost_per_order_pkr": 271.16
+    },
+    {
+      "pair_km": 1.0,
+      "pair_delay_min": 2.0,
+      "paired_orders": 273,
+      "on_time_pct": 89.45,
+      "km_per_order": 7.008,
+      "cost_per_order_pkr": 269.23
+    },
+    {
+      "pair_km": 1.0,
+      "pair_delay_min": 4.0,
+      "paired_orders": 432,
+      "on_time_pct": 89.23,
+      "km_per_order": 6.928,
+      "cost_per_order_pkr": 266.43
+    },
+    {
+      "pair_km": 1.5,
+      "pair_delay_min": 2.0,
+      "paired_orders": 514,
+      "on_time_pct": 89.19,
+      "km_per_order": 6.912,
+      "cost_per_order_pkr": 265.78
+    },
+    {
+      "pair_km": 1.5,
+      "pair_delay_min": 4.0,
+      "paired_orders": 793,
+      "on_time_pct": 88.7,
+      "km_per_order": 6.782,
+      "cost_per_order_pkr": 261.29
+    }
+  ],
+  "platform": {
+    "orders": 10900,
+    "delivered": 10307,
+    "failed_cod": 402,
+    "on_time_pct": 89.58,
+    "mean_delivery_mins": 23.51,
+    "p90_delivery_mins": 32.1,
+    "km_per_order": 6.96,
+    "deadhead_km_per_order": 2.301,
+    "cost_per_order_pkr": 266.89,
+    "active_mins_per_order": 14.96,
+    "riders": 63.0,
+    "paired_orders": 271,
+    "flagged_would_be_refusals": 108,
+    "stopped_before_dispatch": 48
+  },
+  "platform_cod_gate_range": {
+    "base": {
+      "failed_cod": 402,
+      "stopped_before_dispatch": 48,
+      "on_time_pct": 89.58,
+      "km_per_order": 6.96
+    },
+    "low": {
+      "failed_cod": 422,
+      "stopped_before_dispatch": 28,
+      "on_time_pct": 89.57,
+      "km_per_order": 6.978
+    },
+    "high": {
+      "failed_cod": 385,
+      "stopped_before_dispatch": 65,
+      "on_time_pct": 89.64,
+      "km_per_order": 6.942
+    }
+  },
+  "fleet": {
+    "current_fleet_share": 1.0,
+    "platform_fleet_share_for_same_on_time": 0.969,
+    "riders_needed_current": 800,
+    "riders_needed_platform": 775,
+    "riders_freed": 25
+  },
+  "eta_accuracy": {
+    "comparison": [
+      {
+        "model": "Legacy_StraightLine",
+        "mae_mins": 3.676,
+        "rmse_mins": 4.879,
+        "median_ae_mins": 2.8,
+        "pct_within_5m": 73.94,
+        "pct_within_3m": 53.64,
+        "mean_bias_mins": -1.606,
+        "rain_mae_mins": 6.331,
+        "messy_addr_mae_mins": 4.086,
+        "multistop_mae_mins": 3.89
+      },
+      {
+        "model": "OSRM_Baseline",
+        "mae_mins": 3.192,
+        "rmse_mins": 4.26,
+        "median_ae_mins": 2.5,
+        "pct_within_5m": 81.51,
+        "pct_within_3m": 58.26,
+        "mean_bias_mins": -1.065,
+        "rain_mae_mins": 5.87,
+        "messy_addr_mae_mins": 3.502,
+        "multistop_mae_mins": 3.389
+      },
+      {
+        "model": "Linear_Regression",
+        "mae_mins": 1.982,
+        "rmse_mins": 2.607,
+        "median_ae_mins": 1.595,
+        "pct_within_5m": 94.32,
+        "pct_within_3m": 79.29,
+        "mean_bias_mins": 0.038,
+        "rain_mae_mins": 3.335,
+        "messy_addr_mae_mins": 2.045,
+        "multistop_mae_mins": 1.992
+      },
+      {
+        "model": "LightGBM",
+        "mae_mins": 1.678,
+        "rmse_mins": 2.259,
+        "median_ae_mins": 1.307,
+        "pct_within_5m": 96.04,
+        "pct_within_3m": 85.93,
+        "mean_bias_mins": -0.374,
+        "rain_mae_mins": 2.162,
+        "messy_addr_mae_mins": 1.667,
+        "multistop_mae_mins": 1.682
+      },
+      {
+        "model": "XGBoost",
+        "mae_mins": 1.677,
+        "rmse_mins": 2.239,
+        "median_ae_mins": 1.331,
+        "pct_within_5m": 96.27,
+        "pct_within_3m": 86.22,
+        "mean_bias_mins": -0.271,
+        "rain_mae_mins": 2.201,
+        "messy_addr_mae_mins": 1.658,
+        "multistop_mae_mins": 1.68
+      }
+    ],
+    "quantile": {
+      "p50_mae_mins": 1.683,
+      "mean_p50_to_p90_buffer_mins": 3.4,
+      "pct_delivered_on_or_before_p90": 90.68,
+      "pct_late_under_old_promise": 4.36
+    }
+  },
+  "monthly_savings_pkr": {
+    "base": {
+      "km_saved": 169500,
+      "litres_saved": 4237,
+      "rider_hours_saved": 6000,
+      "failed_cod_avoided": 3288,
+      "fuel_and_maintenance_pkr": 4746000,
+      "rider_time_pkr": 1620000,
+      "failed_cod_handling_pkr": 394593,
+      "total_pkr": 6760593
+    },
+    "low": {
+      "km_saved": 156000,
+      "litres_saved": 4457,
+      "rider_hours_saved": 5500,
+      "failed_cod_avoided": 1918,
+      "fuel_and_maintenance_pkr": 3744000,
+      "rider_time_pkr": 1320000,
+      "failed_cod_handling_pkr": 191816,
+      "total_pkr": 5255816
+    },
+    "high": {
+      "km_saved": 183000,
+      "litres_saved": 4067,
+      "rider_hours_saved": 6500,
+      "failed_cod_avoided": 4453,
+      "fuel_and_maintenance_pkr": 5856000,
+      "rider_time_pkr": 1950000,
+      "failed_cod_handling_pkr": 667930,
+      "total_pkr": 8473930
+    }
+  },
+  "assumptions": {
+    "orders_per_day": {
+      "base": 25000,
+      "low": 25000,
+      "high": 25000,
+      "source": "Brief: 25,000 orders/day across Lahore"
+    },
+    "days_per_month": {
+      "base": 30,
+      "low": 30,
+      "high": 30,
+      "source": "Calendar"
+    },
+    "fleet_riders": {
+      "base": 800,
+      "low": 800,
+      "high": 800,
+      "source": "Brief: 800 riders"
+    },
+    "cost_per_km_pkr": {
+      "base": 28.0,
+      "low": 24.0,
+      "high": 32.0,
+      "source": "Day 4 twin cost model: fuel + maintenance per km on a 125cc bike"
+    },
+    "cost_per_active_min_pkr": {
+      "base": 4.5,
+      "low": 4.0,
+      "high": 5.0,
+      "source": "Day 4 twin cost model: rider pay per active minute"
+    },
+    "failed_cod_handling_pkr": {
+      "base": 120.0,
+      "low": 100.0,
+      "high": 150.0,
+      "source": "Day 4 twin cost model: handling a returned COD parcel"
+    },
+    "km_per_litre": {
+      "base": 40.0,
+      "low": 35.0,
+      "high": 45.0,
+      "source": "Typical 125cc motorbike in city traffic"
+    },
+    "cod_flag_share": {
+      "base": 0.1,
+      "low": 0.1,
+      "high": 0.1,
+      "source": "Flag the riskiest 10% of COD orders (Day 2 operating point)"
+    },
+    "cod_recall_at_flag": {
+      "base": 0.23,
+      "low": 0.23,
+      "high": 0.23,
+      "source": "Day 2 test set: the riskiest 10% hold 23% of refusals"
+    },
+    "flagged_refusals_stopped": {
+      "base": 0.5,
+      "low": 0.3,
+      "high": 0.7,
+      "source": "Share of flagged would-be refusals stopped by OTP/prepay before dispatch (no data yet; the A/B test measures it)"
+    }
+  },
+  "runtime_s": 21
+}

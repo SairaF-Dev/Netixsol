@@ -109,10 +109,10 @@ async function refreshSide() {
     }).join('');
     const held = await getJSON('/api/orders-held');
     document.getElementById('heldCount').textContent = held.length || '';
-    document.getElementById('held').innerHTML = held.length ? `<table class="tbl"><tr><th>Order</th><th>Hub</th><th class="num">PKR</th><th>Risk</th><th></th></tr>` +
+    document.getElementById('held').innerHTML = held.length ? `<table class="tbl"><tr><th>Order</th><th>Hub</th><th class="num">PKR</th><th class="num">Risk</th><th></th></tr>` +
       held.slice(0, 8).map(o => `<tr><td class="mono"><a href="/static/track.html?order=${o.order_id}">#${o.order_id}</a></td><td>${esc(hubName(o.hub_id))}</td>
-        <td class="num">${fmt(o.order_value_pkr)}</td><td>${pill(`${Math.round(o.cod_prob * 100)}%`, 'neg')}</td>
-        <td><button class="btn ghost" onclick="confirmCod('${o.order_id}')">Confirmed</button></td></tr>`).join('') + '</table>'
+        <td class="num">${fmt(o.order_value_pkr)}</td><td class="num">${Math.round(o.cod_prob * 100)}%</td>
+        <td><button class="btn ghost" style="padding:3px 8px" title="Customer confirmed by phone" onclick="confirmCod('${o.order_id}')">Confirm</button></td></tr>`).join('') + '</table>'
       : '<div class="empty">None right now.</div>';
   } catch (e) { /* the next refresh retries */ }
 }
