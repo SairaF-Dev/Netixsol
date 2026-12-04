@@ -16,3 +16,5 @@ joblib==1.6.0
 h3==4.5.1
 python-dotenv==1.2.4
 pydantic==2.14.4
+# FastAPI 0.165 calls opentelemetry._logs.get_logger(name, version, provider, ...); 1.46.0 changed that signature
+opentelemetry-api==1.45.3
