@@ -28,12 +28,14 @@ function pill(text, kind) { return `<span class="pill ${kind}">${esc(text)}</spa
 
 function baseMap(el, center = [31.505, 74.33], zoom = 12) {
   const m = L.map(el, { zoomControl: true, preferCanvas: true }).setView(center, zoom);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom: 19,
-    // OSM blocks tiles requested without a Referer; GitHub Codespaces' proxy sends 'Referrer-Policy: same-origin'
+  // CARTO's light OpenStreetMap map: calm, so riders stand out. (tile.openstreetmap.org blocks requests
+  // without a Referer, which browsers drop behind the GitHub Codespaces proxy.)
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    subdomains: 'abcd', maxZoom: 19,
     referrerPolicy: 'strict-origin-when-cross-origin',
   }).addTo(m);
-  m.getPane('tilePane').style.filter = 'saturate(0.35) brightness(1.04)';  // calm the base map so riders stand out
+  m.getPane('tilePane').style.filter = 'saturate(0.6) brightness(1.02)';
   return m;
 }
 function hubIcon() {
