@@ -162,6 +162,6 @@ docker compose up -d postgis osrm
 # Day 4: SimPy Digital Twin, 10-Day Policies, PPO/DQN RL, UrduLish Agent & Ops Copilot
 .\.venv\Scripts\python.exe pipelines\run_day4.py --step all
 
-# Run full automated verification suite (Days 1–4: 21 tests)
+# Run full automated verification suite (Days 1–4: 22 tests)
 .\.venv\Scripts\pytest.exe tests\ -v
 ```

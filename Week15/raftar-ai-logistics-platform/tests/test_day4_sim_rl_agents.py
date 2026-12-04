@@ -151,3 +151,39 @@ def test_operations_copilot_dha_root_cause_and_daily_summary():
     with engine.connect() as conn:
         cnt = conn.execute(text("SELECT COUNT(*) FROM ops_daily_summaries")).scalar_one()
     assert cnt >= 1
+
+
+def test_live_portal_ui_ux_structure_and_zero_emojis(tmp_path):
+    import importlib.util
+    import re
+
+    script_path = settings.project_root / "scripts" / "build_live_portal.py"
+    spec = importlib.util.spec_from_file_location("build_live_portal_mod", script_path)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    out_dir = tmp_path / "portal_ui_check"
+    mod.build_portal(out_dir)
+    html = (out_dir / "index.html").read_text(encoding="utf-8")
+
+    # Verify all 18 sidebar views + plain-English banners + multi-turn chat + lightbox + KaTeX
+    view_ids = re.findall(r'id="view-([a-z0-9\-]+)"', html)
+    side_btns = re.findall(r'data-view="([a-z0-9\-]+)"', html)
+    intro_banners = re.findall(r'class="view-intro"', html)
+    assert len(view_ids) == 18, f"Expected 18 views, got {len(view_ids)}"
+    assert set(view_ids) == set(side_btns)
+    assert len(intro_banners) == 18, f"Expected 18 plain-English .view-intro banners, got {len(intro_banners)}"
+    assert 'id="d4ChatStream"' in html
+    assert 'id="figModal"' in html
+    assert "katex.min.js" in html
+    assert 'href="#mainContent"' in html and '<main id="mainContent"' in html
+    assert 'id="a11yAnnouncer"' in html and 'aria-live="polite"' in html
+    assert 'class="fig-trigger"' in html and 'class="order-select-btn"' in html
+    assert 'color: #787872' not in html, "Low-contrast #787872 text must not exist"
+
+    # Strictly enforce zero emojis anywhere in the UI HTML
+    emoji_pat = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]")
+    found_emojis = emoji_pat.findall(html)
+    assert not found_emojis, f"Found forbidden emoji characters in index.html: {found_emojis}"
+
