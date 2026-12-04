@@ -38,12 +38,15 @@ def evaluate_directional_batching(base_scenario: VRPScenario) -> dict:
             if not b:
                 continue
             dep = depots[b[0].hub_id]
-            angles = [
+            angles = np.sort([
                 np.degrees(np.arctan2(nd.lat - dep.lat, nd.lon - dep.lon)) % 360.0
                 for nd in b
-            ]
-            ang_span = float(np.max(angles) - np.min(angles))
-            spreads.append(min(ang_span, 360.0 - ang_span))
+            ])
+            # Smallest compass arc that holds every stop in the bundle: 360 minus the widest
+            # empty gap between neighbouring bearings (wrapping past 0 deg). The old
+            # min(max-min, 360-(max-min)) read a bundle spread all around the hub as narrow.
+            gaps = np.diff(np.r_[angles, angles[0] + 360.0])
+            spreads.append(float(360.0 - gaps.max()))
             # Greedy tour distance inside bundle
             rem = list(b)
             cur_idx = dep.node_idx

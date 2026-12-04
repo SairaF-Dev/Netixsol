@@ -3,8 +3,8 @@
     "fifo_unbatched_total_km": 513.41,
     "directional_batched_total_km": 356.15,
     "batching_km_saved_pct": 30.63,
-    "fifo_mean_angular_spread_deg": 61.1,
-    "directional_mean_angular_spread_deg": 61.5
+    "fifo_mean_angular_spread_deg": 183.8,
+    "directional_mean_angular_spread_deg": 66.1
   },
   "rolling_horizon_interval_mins": 5,
   "total_dynamic_orders": 64,

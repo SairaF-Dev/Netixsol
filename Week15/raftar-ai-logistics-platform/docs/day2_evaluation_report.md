@@ -63,6 +63,7 @@ Evaluated walk-forward 24-hour ahead forecasts across all **`720` active H3 Res-
 
 Trained on imbalanced COD checkouts (`6.29%` test refusal rate, `scale_pos_weight = 14.34`, `108` trees early-stopped strictly on validation `average_precision` via `first_metric_only=True`) with **Isotonic Regression probability calibration** on the validation split:
 - **Imbalance-Weighted LightGBM PR-AUC**: **`0.1191`** — beats Unweighted LightGBM (`0.1182`) and captures **92.0% of the theoretical pre-dispatch Bayes-optimal ceiling (`0.1240` PR-AUC)** achievable under the stochastic Bernoulli refusal DGP (vs `0.0629` random baseline).
+- **Reading this honestly**: the absolute signal is weak. Refusals in this data are mostly chance, so even a perfect pre-dispatch model reaches only `0.124`, and on real data the ceiling is unknown. Class weighting barely changes ranking quality (`0.1182` → `0.1191`); what it changes is the scale of the scores, which is why `F1 @ 0.50` moves off zero. The model is useful as a ranking of which COD orders to confirm first, not as a yes/no refusal predictor.
 - **Threshold Sensitivity (`F1 @ 0.50`)**: Unweighted LightGBM collapses to **`F1 = 0.0000`** (predicts zero refusals at standard threshold), whereas `scale_pos_weight = 14.34` lifts **`F1 = 0.1798`**.
 - **Recall @ Top 10% Riskiest COD Orders**: **`23.00%`** (**`2.30x` Lift**)
 - **Top SHAP Risk Drivers (`TreeExplainer`)**:
@@ -94,4 +95,5 @@ Predicted dark-store/restaurant preparation time (`prep_wait_mins`) using real-t
   - **Policy B — Simple Static Hub-Median Hold**: Cuts rider wait to **`2.64 min/order`** (`0.17 min` food shelf-wait) — capturing the easy `5.00 min/order` static offset.
   - **Policy C — LightGBM Just-in-Time (`P38` quantile - `1.0m` safety buffer)**: Cuts rider counter wait further to **`2.00 min/order`** while reducing food shelf-wait by **3.4x** (`0.17m` → **`0.05 min` / `3 seconds`**):
     - **Incremental ML Gain vs. Simple Static Hold (`Policy B → C`)**: Saves **`0.64 min/order` (`-24.3%` rider wait)** = **`267.7` fleet-hours/day (`33.5` FTE riders unlocked strictly by dynamic ML queue prediction)**.
-    - **Total Gain vs. Legacy Immediate Dispatch (`Policy A → C`)**: Saves **`5.64 min/order` (`-73.8%`)** = **`2,348.3` fleet-hours/day (`293.5` FTE rider-equivalents)**.
+    - **Total Gain vs. Legacy Immediate Dispatch (`Policy A → C`)**: Saves **`5.64 min/order` (`-73.8%`)** = **`2,348.3` fleet-hours/day (`293.5` FTE rider-equivalents)**. This compares against a naive baseline: `5.00` of the `5.64 min` come from any fixed hold (Policy B), so only the B → C line above is attributable to ML.
+    - **On FTEs**: both FTE figures are saved idle minutes divided by 8-hour shifts. They are an upper bound on staffing impact, since a few minutes saved per order do not free whole riders one-for-one.

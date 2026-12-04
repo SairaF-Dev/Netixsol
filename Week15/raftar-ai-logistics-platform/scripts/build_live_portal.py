@@ -944,7 +944,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="view-intro">
           <div class="vi-eyebrow">Day 3 · Route planning</div>
           <h1 class="vi-title">Same 18 parcels, half the driving</h1>
-          <p class="vi-desc">One rider, 18 parcels, a 25 kg bag, and three customers promised delivery before 1 pm. Left to choose the order, the rider drives <strong>153 km</strong> and misses two of those three. OR-Tools covers it in <strong>72 km</strong> and is on time for every stop. Switch scenarios to see 16 riders across 4 hubs.</p>
+          <p class="vi-desc">One rider, 18 parcels, a 25 kg bag, and three customers promised delivery before 1 pm. Left to choose the order, the rider drives <strong>153 km</strong> and misses two of those three. OR-Tools covers it in <strong>72 km</strong> and is on time for every stop. (2-opt drives less, 64 km, but misses a 1 pm delivery.) Switch scenarios to see 16 riders across 4 hubs.</p>
         </div>
 
         <div class="workbench">
@@ -972,7 +972,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             </div>
 
             <div class="box">
-              <div class="box-hd">What it saves across Lahore</div>
+              <div class="box-hd">Rough citywide projection</div>
               <div class="box-bd">
                 <div class="field">
                   <label for="d3FleetRiders"><span>Riders</span><span class="mono" id="lblD3Fleet">800 riders</span></label>
@@ -992,6 +992,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                   <li><span class="k">Saved per day</span><span class="v" id="outD3DailyPkr">--</span></li>
                   <li><span class="k">Saved per year</span><span class="v" id="outD3AnnualPkr">--</span></li>
                 </ul>
+                <p class="note-text" style="margin-top:10px; font-size:0.8125rem; color:var(--muted);">Illustrative only: one 144-stop test wave scaled linearly, against the rider&rsquo;s own order. Real savings depend on order density and would be smaller against a stronger baseline.</p>
               </div>
             </div>
           </div>
@@ -1054,7 +1055,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="stat-tile">
             <div class="sk">Batching by direction</div>
             <div class="sv">&minus;31% km</div>
-            <div class="ss">513 &rarr; 356 km vs. first come, first served</div>
+            <div class="ss">513 &rarr; 356 km vs. first come, first served; bundles span 66&deg; of compass, not 184&deg;</div>
           </div>
           <div class="stat-tile">
             <div class="sk">One hour of re-planning</div>
@@ -1103,7 +1104,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="view-intro">
           <div class="vi-eyebrow">Day 3 · Fairness &amp; breaks</div>
           <h1 class="vi-title">The cheapest plan isn't one riders can work</h1>
-          <p class="vi-desc">Optimising only for kilometres gives some riders 21 stops and others none, and skips breaks. Adding a fairness limit and a 25-minute Zuhr and lunch break spreads the work to 4&ndash;11 stops each. The plan we would run also holds unconfirmed high-risk COD orders at the hub, and still drives 49% fewer km than the baseline.</p>
+          <p class="vi-desc">Optimising only for kilometres gives some riders 21 stops and others none, and skips breaks. Adding a fairness limit and a 25-minute Zuhr and lunch break spreads the work to 4&ndash;11 stops each. The plan we would run also holds 6 unconfirmed high-risk COD orders at the hub, so it serves 138 of 144 stops: 49% fewer km in total, 47% fewer per stop served.</p>
         </div>
 
         <div class="workbench">
@@ -1131,7 +1132,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                 </ul>
               </div>
               <p class="note-text" style="margin-top:12px; font-size:0.8125rem; color:var(--muted);">
-                In the last policy, 16 orders were flagged as high COD risk. 10 confirmed on WhatsApp or prepaid and went out; the other 6 stayed at the hub, saving 65.4 km of trips likely to end in a refusal.
+                In the last policy, 16 orders were flagged as high COD risk. 10 confirmed on WhatsApp or prepaid and went out; the other 6 stayed at the hub, saving 65.4 km of trips likely to end in a refusal. Policy 5 adds the break but also halves the workload-span penalty and allows 11 stops, so its extra km is not the break alone.
               </p>
             </div>
           </div>
@@ -1139,9 +1140,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div>
             <div class="split-3" style="margin-bottom:16px;">
               <div class="stat-tile">
-                <div class="sk">Workload Gini, with fairness and breaks</div>
+                <div class="sk">Workload Gini, fairness + breaks (policy 5)</div>
                 <div class="sv">0.57 &rarr; 0.28</div>
-                <div class="ss">stops per rider 0&ndash;21 &rarr; 4&ndash;11</div>
+                <div class="ss">stops per rider 0&ndash;21 &rarr; 4&ndash;11; the plan we&rsquo;d run: 0.38, 0&ndash;11</div>
               </div>
               <div class="stat-tile">
                 <div class="sk">Zuhr and lunch break</div>
@@ -1151,7 +1152,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
               <div class="stat-tile highlight">
                 <div class="sk">The plan we&rsquo;d run</div>
                 <div class="sv">&minus;49% km</div>
-                <div class="ss">935 &rarr; 474 km, all on time, risky COD held</div>
+                <div class="ss">935 &rarr; 474 km for 138 of 144 stops (6 COD held); &minus;47% per stop</div>
               </div>
             </div>
 
@@ -1478,7 +1479,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
               <div class="stat-tile">
                 <div class="sk">PR-AUC</div>
                 <div class="sv">0.119</div>
-                <div class="ss">92% of the best this data allows (0.124)</div>
+                <div class="ss">random 0.063, perfect 0.124: good for ranking who to confirm first</div>
               </div>
               <div class="stat-tile">
                 <div class="sk">Refusals caught in the riskiest 10%</div>
@@ -2453,7 +2454,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         document.getElementById('d3RouteIframe').src = 'maps_d3/02_fleet_multi_hub_routes.html';
         document.getElementById('d3BenchTableTitle').textContent = 'Every method, 16 riders across 4 hubs';
         document.getElementById('d3ScenarioFinding').textContent =
-          'Four hubs dispatched together: Gulberg, Johar Town, DHA and Model Town. 128 deliveries plus 8 pickup-and-drop jobs, 144 stops in all. OR-Tools cuts fleet distance from 935 km to 346 km (tabu search: 340 km) with every stop on time.';
+          `Four hubs dispatched together: Gulberg, Johar Town, DHA and Model Town. 128 deliveries plus 8 pickup-and-drop jobs, 144 stops in all. OR-Tools cuts fleet distance from 935 km to 346 km (tabu search: 340 km) with every stop on time. Part of that comes from reassigning stops: the baseline keeps each rider\u2019s own list across 16 riders, OR-Tools re-splits them over ${gls.vehicles_used} bikes. Keeping the same lists, 2-opt reaches 573 km.`;
         fillD3BenchTable(rows);
       }
     }
@@ -2511,8 +2512,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const badge = document.getElementById('outPolBadge');
       if (p.includes_cod_gate && p.includes_prayer_meal_break) {
         badge.textContent = 'What we’d run'; badge.style.color = '#1f6b4f';
-      } else if (p.workload_gini <= 0.38) {
+      } else if (p.workload_gini <= 0.38 && p.min_rider_stops > 0) {
         badge.textContent = 'Fair'; badge.style.color = '#9a520a';
+      } else if (p.workload_gini <= 0.38) {
+        badge.textContent = 'Fairer, a rider idle'; badge.style.color = '#9a520a';
       } else {
         badge.textContent = 'Unbalanced'; badge.style.color = '#b3361f';
       }

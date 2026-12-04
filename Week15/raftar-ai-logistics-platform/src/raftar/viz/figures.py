@@ -687,7 +687,8 @@ def batching_rolling(metrics: dict, out: Path | None = None) -> Path:
 
     headline(fig, f"Grouping by direction saves {bm['batching_km_saved_pct']:.0f}% of distance; locking cuts reshuffles by {metrics['churn_reduction_pct']:.0f}%",
              f"Re-planned every {metrics['rolling_horizon_interval_mins']} minutes with {metrics['mid_route_cancellations_handled']} cancellations "
-             f"and {metrics['doorstep_failures_retained_on_bike']} failed doorsteps along the way.")
+             f"and {metrics['doorstep_failures_retained_on_bike']} failed doorsteps along the way. Bundles span "
+             f"{bm['directional_mean_angular_spread_deg']:.0f}\u00b0 of compass instead of {bm['fifo_mean_angular_spread_deg']:.0f}\u00b0.")
     _top_space(fig)
     return _save(fig, out)
 
@@ -722,8 +723,9 @@ def pareto(pareto_df: pd.DataFrame, out: Path | None = None) -> Path:
     ax.set_ylabel("Workload fairness, 1 − Gini (%)")
     ygrid(ax)
     lo, hi = d["on_time_pct"].min(), d["on_time_pct"].max()
-    headline(fig, "Spreading work fairly costs more per stop; breaks cost the most",
-             f"Six dispatch policies on the same 144-stop wave. All of them keep {lo:.0f}–{hi:.0f}% of deliveries on time.")
+    headline(fig, "Spreading work fairly costs more per stop",
+             f"Six dispatch policies on the same 144-stop wave, all {lo:.0f}–{hi:.0f}% on time. The breaks policy also "
+             "changes the workload penalty, so its extra cost is not the break alone.")
     _top_space(fig)
     return _save(fig, out)
 

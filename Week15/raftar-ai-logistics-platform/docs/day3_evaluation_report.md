@@ -4,7 +4,7 @@
 A single RaftarExpress rider departing with **18 parcels**, **3 strict pre-1:00 PM Express deadlines**, and a **25 kg motorbike load limit** faces $18! \approx 6.4 \times 10^{15}$ possible delivery sequences—multiplied across **800 riders and 15 hubs** in Lahore.
 
 Building directly on Day 1's asymmetric **OSRM** road network (`1.38x` mean circuity) and Day 2's **Prep-Time & COD Risk** models, Day 3 delivers a full **Google OR-Tools (`9.15`) Operations Research & Dynamic Dispatch Engine** (`src/raftar/dispatch/`):
-- **Target Exceeded ($\ge 15\%$ Fewer Km)**: Achieves **52.61% fewer road km** on the 18-parcel single-rider benchmark (`152.67 km` → `72.34 km`, lifting Express pre-1 PM SLA from `33.3%` to **`100.0%`**) and **62.95% fewer road km** on the Multi-Hub Fleet `MD-PDPTW` wave (`935.02 km` → `346.46 km`), unlocking **~102,180 km/day** (`~PKR 2.86M/day`) in citywide routing savings across 800 riders.
+- **Target Exceeded ($\ge 15\%$ Fewer Km vs the rider's own order)**: Achieves **52.61% fewer road km** on the 18-parcel single-rider benchmark (`152.67 km` → `72.34 km`, lifting Express pre-1 PM SLA from `33.3%` to **`100.0%`**) and **62.95% fewer road km** on the Multi-Hub Fleet `MD-PDPTW` wave (`935.02 km` → `346.46 km`). Caveats: the baseline is the rider's own (FIFO) order, which every planner clears; deadline-blind `2-Opt` is shorter on the single-rider case (`64.11 km`) but misses a 1 PM delivery; on the fleet wave OR-Tools also reassigns stops between riders (`10` bikes vs `16`). Scaling this one wave linearly to 800 riders gives an *illustrative* ~102,180 km/day (`~PKR 2.86M/day`), not a measured citywide figure.
 
 ---
 
@@ -44,7 +44,7 @@ Full MILP specification (`x_{ijk}`, `t_{ik}`, `q_{ik}`), `CVRP`/`VRPTW`/`PDPTW`/
 ---
 
 ## Task 4: Directional Batching & Rolling-Horizon Stability (`src/raftar/dispatch/rolling_horizon.py`)
-1. **Directional Polar Corridor Batching**: Grouping departing orders into angular compass wedges (`atan2`) around each hub reduces bundle travel distance from **`513.41 km`** (FIFO bundles) to **`356.15 km`** (**`-30.63%` km saved**).
+1. **Directional Polar Corridor Batching**: Grouping departing orders into angular compass wedges (`atan2`) around each hub reduces bundle travel distance from **`513.41 km`** (FIFO bundles) to **`356.15 km`** (**`-30.63%` km saved**). Mean bundle spread (smallest compass arc holding every stop) narrows from `183.8°` to `66.1°`. *An earlier version measured spread as max − min angle folded at 180°, which scored bundles spread all around the hub as narrow; fixed, km figures unchanged.*
 2. **5-Minute Rolling-Horizon Re-Optimization (`60-min` Dynamic Wave, `64` Streaming Orders, `5` Cancellations, `3` Doorstep Failures)**:
    - **Unconstrained Re-Solve**: Causes **`167` rider stop switches (`56.04%` route churn)** as new arrivals reshuffle routes every 5 minutes.
    - **Stability-Locked Rolling OR-Tools** (freezing each rider's committed next stop + `2.2 km` vehicle-switching inertia penalty): Cuts rider route churn to **`8` switches (`2.83%` churn — `-95.0%` reduction)** while stripping mid-route cancellations immediately and reserving return bag capacity for failed doorstep parcels.
@@ -62,4 +62,6 @@ Full MILP specification (`x_{ijk}`, `t_{ik}`, `q_{ik}`), `CVRP`/`VRPTW`/`PDPTW`/
 | `5. Fair + Prayer & Meal Breaks (25m)` | 539.00 km | 159.6 PKR | 100.00% | 100.0% | **0.2763** | **4 – 11** |
 | **`6. Full Production (Fair + Breaks + COD Gate)`** | **473.64 km** | **148.7 PKR** | **100.00%** | **100.0%** | **0.3777** | **0 – 11** |
 
-- **Human & Financial Balance**: Pure cost minimization leaves half the fleet idle (`0` stops) while overworking central riders (`21` stops, `Gini = 0.572`). Adding global span penalties, `25-min` Zuhr prayer + lunch break intervals (`FixedDurationIntervalVar`), and Day 2's **High-Risk COD Confirmation Gate** (holding `6` unconfirmed high-risk COD parcels pre-dispatch) cuts `65.4 km` of wasted refusal detours while still beating the `935.0 km` baseline by **49.3% fewer km**!
+- **Human & Financial Balance**: Pure cost minimization leaves half the fleet idle (`0` stops) while overworking central riders (`21` stops, `Gini = 0.572`). Adding global span penalties, `25-min` Zuhr prayer + lunch break intervals (`FixedDurationIntervalVar`), and Day 2's **High-Risk COD Confirmation Gate** (holding `6` unconfirmed high-risk COD parcels pre-dispatch) cuts `65.4 km` of likely refusal detours. Because those `6` parcels are held, production serves `138` of `144` stops: **49.3% fewer km** in total, **47.1% fewer km per stop served** (`3.43` vs `6.49`), and `Gini` rises back to `0.3777`, with some riders given no stops.
+- **Who actually gets work**: only policies 4 and 5 give every rider at least `4` stops. Policy 3 (`Gini 0.37`) and production (`Gini 0.38`) are fairer than pure min-km, but each still leaves at least one rider with `0` stops.
+- **Caveat on break cost**: policy 4 → 5 adds the break *and* changes the workload-span penalty weight (`55` → `28`) and max stops (`10` → `11`), under a `2.2 s` solver limit, so the `+94.5 km` cannot be attributed to the break alone.
