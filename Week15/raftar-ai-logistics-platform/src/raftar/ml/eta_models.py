@@ -6,7 +6,6 @@ import json
 from pathlib import Path
 import joblib
 import lightgbm as lgb
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
@@ -206,37 +205,9 @@ def train_and_benchmark_eta_models(df: pd.DataFrame) -> tuple[pd.DataFrame, dict
     }
     (settings.processed_dir / "day2_eta_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
-    # Plot Model Comparison (MAE & % Within +/-5m + Feature Importance)
-    fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.2), dpi=140)
-    ax1, ax2 = axes
+    # Plot model comparison (shared style in raftar.viz)
+    from raftar.viz.figures import eta_comparison
 
-    x = np.arange(len(comp_df))
-    colors = ["#94a3b8", "#64748b", "#0284c7", "#16a34a", "#2563eb"]
-    bars = ax1.bar(x - 0.18, comp_df["mae_mins"], width=0.35, color=colors, label="MAE (mins, lower=better)")
-    ax1_r = ax1.twinx()
-    bars2 = ax1_r.bar(x + 0.18, comp_df["pct_within_5m"], width=0.35, color="#f59e0b", alpha=0.85, label="% Within ±5 min (higher=better)")
-
-    ax1.set_xticks(x)
-    ax1.set_xticklabels(comp_df["model"].str.replace("_", "\n"), fontsize=8.5)
-    ax1.set_ylabel("Mean Absolute Error (minutes)")
-    ax1_r.set_ylabel("% Predictions Within ±5 Minutes")
-    ax1_r.set_ylim(0, 105)
-    ax1.set_title("Task 1: Point ETA Benchmark (Unseen Test Week)")
-    ax1.grid(alpha=0.25, axis="y")
-    for b in bars:
-        ax1.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.08, f"{b.get_height():.2f}m", ha="center", fontsize=8, fontweight="bold")
-    for b in bars2:
-        ax1_r.text(b.get_x() + b.get_width() / 2, b.get_height() + 1.2, f"{b.get_height():.1f}%", ha="center", fontsize=8)
-
-    top_imp = imp_df.head(12).iloc[::-1]
-    ax2.barh(top_imp["feature"], top_imp["importance"], color="#2563eb")
-    ax2.set_xlabel("Split Importance Count (LightGBM)")
-    ax2.set_title("Top 12 Predictive Drivers of Lahore Delivery ETA")
-    ax2.grid(alpha=0.25, axis="x")
-
-    plt.tight_layout()
-    fig_path = settings.figures_day2_dir / "01_eta_model_comparison.png"
-    fig.savefig(fig_path)
-    plt.close(fig)
+    fig_path = eta_comparison(comp_df, imp_df)
 
     return comp_df, summary, fig_path

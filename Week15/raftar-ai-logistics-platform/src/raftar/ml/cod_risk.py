@@ -7,12 +7,11 @@ import json
 from pathlib import Path
 import joblib
 import lightgbm as lgb
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import shap
 from sklearn.isotonic import IsotonicRegression
-from sklearn.metrics import average_precision_score, f1_score, precision_recall_curve, roc_auc_score
+from sklearn.metrics import average_precision_score, f1_score, roc_auc_score
 
 from raftar.config import settings
 from raftar.db import get_psycopg_conn
@@ -226,45 +225,23 @@ def train_and_evaluate_cod_risk(df: pd.DataFrame) -> tuple[pd.DataFrame, dict, P
     ).sort_values("mean_abs_shap", ascending=False)
     shap_imp_df.to_csv(settings.processed_dir / "day2_cod_shap_importance.csv", index=False)
 
-    # Save SHAP Summary Beeswarm Figure
-    plt.figure(figsize=(10.5, 6.2), dpi=140)
-    shap.summary_plot(shap_matrix, shap_sample, max_display=12, show=False)
-    plt.title("Task 4: SHAP Feature Impact on COD Failed-Delivery Log-Odds", fontsize=11.5)
-    plt.tight_layout()
-    shap_fig_path = settings.figures_day2_dir / "05_cod_risk_shap_summary.png"
-    plt.savefig(shap_fig_path, bbox_inches="tight")
-    plt.close()
+    # Save SHAP summary beeswarm (shared style in raftar.viz)
+    from raftar.viz.figures import cod_pr_tiers, cod_shap
 
-    # Save PR Curve & Risk Tier Action Chart
-    fig, axes = plt.subplots(1, 2, figsize=(13.4, 5.0), dpi=140)
-    ax1, ax2 = axes
+    shap_fig_path = cod_shap(shap_matrix, shap_sample)
 
-    prec_arr, rec_arr, _ = precision_recall_curve(y_te, test_raw_scores)
-    prec_unw, rec_unw, _ = precision_recall_curve(y_te, unw_probs)
-    ax1.plot(rec_arr * 100.0, prec_arr * 100.0, color="#dc2626", lw=2.3, label=f"Imbalance LightGBM (PR-AUC = {pr_auc_imb:.4f})")
-    ax1.plot(rec_unw * 100.0, prec_unw * 100.0, color="#f59e0b", linestyle="-.", lw=1.6, label=f"Unweighted LightGBM (PR-AUC = {pr_auc_unw:.4f})")
-    ax1.axhline(base_rate * 100.0, color="#64748b", linestyle="--", lw=1.5, label=f"Random Baseline ({base_rate*100:.1f}% · Bayes Max={bayes_ceiling_pr_auc:.4f})")
-    ax1.scatter([recall_at_10pct], [precision_at_10pct], color="#111827", s=55, zorder=5, label=f"Top 10% Cutoff (Recall={recall_at_10pct:.1f}%)")
-    ax1.set_xlabel("Recall (% of Refused COD Orders Caught)")
-    ax1.set_ylabel("Precision (% Actually Refused)")
-    ax1.set_title("Precision–Recall Curve (Imbalanced COD Refusal)")
-    ax1.legend(loc="upper right", fontsize=8.5)
-    ax1.grid(alpha=0.25)
-
-    tx = np.arange(len(tier_df))
-    ax2.bar(tx - 0.18, tier_df["mean_pred_prob_pct"], width=0.35, color="#0284c7", label="Mean Predicted Risk (%)")
-    ax2.bar(tx + 0.18, tier_df["empirical_refusal_rate_pct"], width=0.35, color="#ef4444", label="Actual Refusal Rate (%)")
-    ax2.set_xticks(tx)
-    ax2.set_xticklabels(tier_df["risk_tier"])
-    ax2.set_ylabel("COD Refusal Rate (%)")
-    ax2.set_title("Calibrated Probability vs. Empirical Refusal Rate by Action Tier")
-    ax2.legend()
-    ax2.grid(alpha=0.25, axis="y")
-
-    plt.tight_layout()
-    pr_fig_path = settings.figures_day2_dir / "04_cod_risk_pr_curve_and_tiers.png"
-    fig.savefig(pr_fig_path)
-    plt.close(fig)
+    # Save PR curve & risk tier chart
+    pr_fig_path = cod_pr_tiers(
+        y_te, test_raw_scores, unw_probs, tier_df,
+        {
+            "base_refusal_rate_pct": round(base_rate * 100.0, 2),
+            "recall_at_top_10pct": round(recall_at_10pct, 2),
+            "precision_at_top_10pct": round(precision_at_10pct, 2),
+            "lift_at_top_10pct": round(lift_at_10pct, 2),
+            "imbalance_lgbm_pr_auc": round(pr_auc_imb, 4),
+            "unweighted_pr_auc": round(pr_auc_unw, 4),
+        },
+    )
 
     metrics = {
         "test_cod_orders": int(len(y_te)),

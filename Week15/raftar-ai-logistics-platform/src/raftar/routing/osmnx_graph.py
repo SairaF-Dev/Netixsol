@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import folium
-import matplotlib.pyplot as plt
 import networkx as nx
 import numpy as np
 import osmnx as ox
@@ -159,117 +158,48 @@ def run_circuity_analysis(
     csv_path = settings.processed_dir / "day1_circuity_comparison.csv"
     df.to_csv(csv_path, index=False)
 
-    # 1. Static publication chart: Straight-line vs Real Road Distance + Circuity Histogram
-    fig, axes = plt.subplots(1, 2, figsize=(13, 5.2), dpi=140)
-    ax1, ax2 = axes
-    sc = ax1.scatter(
-        df["straight_line_km"],
-        df["road_distance_km"],
-        c=df["circuity_ratio"],
-        cmap="magma_r",
-        alpha=0.45,
-        s=14,
-        vmin=1.0,
-        vmax=2.2,
-    )
-    max_val = float(df["road_distance_km"].quantile(0.99))
-    ax1.plot([0, max_val], [0, max_val], "--", color="#2b8cbe", lw=1.6, label="1:1 Straight-Line")
-    mean_circ = float(df["circuity_ratio"].mean())
-    median_circ = float(df["circuity_ratio"].median())
-    p90_circ = float(df["circuity_ratio"].quantile(0.90))
-    ax1.plot(
-        [0, max_val],
-        [0, max_val * mean_circ],
-        "-",
-        color="#e34a33",
-        lw=1.8,
-        label=f"Mean Road Fit ({mean_circ:.2f}x)",
-    )
-    ax1.set_xlim(0, df["straight_line_km"].max() * 1.03)
-    ax1.set_ylim(0, max_val * 1.05)
-    ax1.set_xlabel("Straight-Line Haversine Distance (km)")
-    ax1.set_ylabel("Actual OSRM Road Distance (km)")
-    ax1.set_title("Lahore Straight-Line vs. Real Road Distance")
-    ax1.legend(loc="upper left")
-    ax1.grid(alpha=0.25)
-    plt.colorbar(sc, ax=ax1, label="Circuity Ratio (Road / Straight)")
+    # 1. Static report chart (shared style in raftar.viz)
+    from raftar.viz.figures import circuity as _plot_circuity
 
-    clipped_circ = df["circuity_ratio"].clip(upper=2.8)
-    ax2.hist(clipped_circ, bins=40, color="#3182bd", edgecolor="white", alpha=0.88)
-    ax2.axvline(median_circ, color="#de2d26", linestyle="--", lw=1.8, label=f"Median: {median_circ:.2f}x")
-    ax2.axvline(p90_circ, color="#756bb1", linestyle=":", lw=1.8, label=f"P90: {p90_circ:.2f}x")
-    ax2.set_xlabel("Circuity Ratio (Road km / Straight-Line km)")
-    ax2.set_ylabel("OD Pair Count")
-    ax2.set_title("Distribution of Route Detour (Circuity) in Lahore")
-    ax2.legend()
-    ax2.grid(alpha=0.25)
+    fig_path = _plot_circuity(df)
 
-    plt.tight_layout()
-    fig_path = settings.figures_day1_dir / "01_straight_vs_road_distance.png"
-    fig.savefig(fig_path)
-    plt.close(fig)
+    # 2. Interactive detour showcase map
+    map_path = build_circuity_map(osrm)
 
-    # 2. Interactive Folium Detour Showcase Map
-    m = folium.Map(
-        location=[settings.lahore_center_lat, settings.lahore_center_lon],
-        zoom_start=12,
-        tiles="OpenStreetMap",
-    )
-    colors = ["#e41a1c", "#377eb8", "#4daf4a", "#984ea3", "#ff7f00"]
+    return df, fig_path, map_path
 
+
+def build_circuity_map(osrm: OSRMClient) -> Path:
+    """Five showcase corridors: the straight line against the real road route."""
+    from raftar.viz import theme as T
+
+    m = T.new_map([settings.lahore_center_lat, settings.lahore_center_lon], zoom_start=12)
     for idx, corridor in enumerate(SHOWCASE_CORRIDORS):
-        res = osrm.route(
-            corridor["origin"][0],
-            corridor["origin"][1],
-            corridor["dest"][0],
-            corridor["dest"][1],
-            include_geometry=True,
-        )
-        color = colors[idx % len(colors)]
-        fg = folium.FeatureGroup(name=corridor["name"], show=True)
-
-        # Straight-line dashed reference
+        res = osrm.route(corridor["origin"][0], corridor["origin"][1], corridor["dest"][0], corridor["dest"][1],
+                         include_geometry=True)
+        color = T.ROUTE_PALETTE[idx % len(T.ROUTE_PALETTE)]
+        name = corridor["name"].replace(" -> ", " to ")
+        fg = folium.FeatureGroup(name=name, show=True)
         folium.PolyLine(
-            locations=[res.origin, res.destination],
-            color="#555555",
-            weight=2.5,
-            dash_array="7, 7",
-            tooltip=f"{corridor['name']} — Straight-Line: {res.straight_line_km:.2f} km",
+            locations=[res.origin, res.destination], color=T.GREY_DARK, weight=2, opacity=0.8, dash_array="6, 6",
+            tooltip=f"{name}<br>Straight line: {res.straight_line_km:.2f} km",
         ).add_to(fg)
-
-        # Real OSRM road trajectory
         folium.PolyLine(
-            locations=res.geometry_latlon,
-            color=color,
-            weight=4.5,
-            opacity=0.88,
+            locations=res.geometry_latlon, color=color, weight=4.5, opacity=0.92,
             tooltip=(
-                f"<b>{corridor['name']}</b><br>"
-                f"Road: {res.road_distance_km:.2f} km vs Straight: {res.straight_line_km:.2f} km<br>"
-                f"Circuity: <b>{res.circuity_ratio:.2f}x</b> | Base Drive: {res.duration_mins:.1f} min"
+                f"<b>{name}</b><br>"
+                f"By road {res.road_distance_km:.2f} km, straight line {res.straight_line_km:.2f} km<br>"
+                f"Road is <b>{res.circuity_ratio:.2f}×</b> longer, about {res.duration_mins:.0f} min of driving"
             ),
         ).add_to(fg)
-
-        folium.CircleMarker(
-            location=res.origin,
-            radius=6,
-            color=color,
-            fill=True,
-            fill_opacity=1.0,
-            popup=f"Origin: {corridor['name']}",
-        ).add_to(fg)
-        folium.CircleMarker(
-            location=res.destination,
-            radius=6,
-            color="#111111",
-            fill=True,
-            fill_opacity=1.0,
-            popup=f"Dropoff: {corridor['name']}",
-        ).add_to(fg)
+        folium.CircleMarker(location=res.origin, radius=6, color=T.SURFACE, weight=2, fill=True, fill_color=color,
+                            fill_opacity=1.0, tooltip=f"Start: {name}").add_to(fg)
+        folium.CircleMarker(location=res.destination, radius=6, color=T.SURFACE, weight=2, fill=True,
+                            fill_color=T.INK, fill_opacity=1.0, tooltip=f"Drop-off: {name}").add_to(fg)
         fg.add_to(m)
 
+    T.add_key(m, "Map key", [("dash", T.GREY_DARK, "Straight line"), ("line", T.MARK, "Road route (one colour per corridor)"), ("dot", T.INK, "Drop-off")])
     folium.LayerControl(collapsed=False).add_to(m)
     map_path = settings.maps_day1_dir / "00_circuity_detours.html"
     m.save(str(map_path))
-
-    return df, fig_path, map_path
+    return map_path

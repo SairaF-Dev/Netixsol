@@ -5,8 +5,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import folium
-import matplotlib.pyplot as plt
-import numpy as np
 import pandas as pd
 from tqdm import tqdm
 
@@ -147,73 +145,46 @@ def _persist_eval_to_postgis(res_df: pd.DataFrame) -> None:
 
 
 def _plot_address_eval(res_df: pd.DataFrame, metrics: dict) -> Path:
-    fig, axes = plt.subplots(1, 2, figsize=(12.5, 4.8), dpi=140)
-    ax1, ax2 = axes
+    from raftar.viz.figures import address_eval
 
-    sorted_err = np.sort(res_df["error_meters"].clip(upper=1000.0).to_numpy())
-    cdf = np.arange(1, len(sorted_err) + 1) / len(sorted_err) * 100.0
-    ax1.plot(sorted_err, cdf, color="#006d2c", lw=2.4)
-    ax1.axvline(100.0, color="#de2d26", linestyle="--", lw=1.8, label=f"100m Threshold ({metrics['pct_within_100m']:.1f}%)")
-    ax1.set_xlabel("Geocoding Error (meters, clipped at 1,000m)")
-    ax1.set_ylabel("Cumulative % of Addresses")
-    ax1.set_title("Cumulative Geocoding Accuracy on 200 Lahore Addresses")
-    ax1.set_ylim(0, 102)
-    ax1.legend(loc="lower right")
-    ax1.grid(alpha=0.25)
-
-    bins = pd.cut(res_df["confidence_score"], bins=[0.0, 0.55, 0.75, 0.85, 1.0], include_lowest=True)
-    calib = res_df.groupby(bins, observed=False).agg(
-        acc_100m=("within_100m", lambda s: float(s.mean() * 100.0) if len(s) else 0.0),
-        count=("address_id", "count"),
-    )
-    labels = [f"{iv}\n(n={cnt})" for iv, cnt in zip(calib.index.astype(str), calib["count"])]
-    ax2.bar(labels, calib["acc_100m"], color="#3182bd", width=0.52)
-    ax2.set_ylim(0, 105)
-    ax2.set_ylabel("% Within 100m")
-    ax2.set_xlabel("Confidence Score Tier")
-    ax2.set_title("Confidence Score Calibration vs. Sub-100m Accuracy")
-    ax2.grid(alpha=0.25, axis="y")
-
-    plt.tight_layout()
-    out_path = settings.figures_day1_dir / "03_address_accuracy_eval.png"
-    fig.savefig(out_path)
-    plt.close(fig)
-    return out_path
+    return address_eval(res_df, metrics)
 
 
 def _build_address_accuracy_map(res_df: pd.DataFrame, metrics: dict) -> Path:
-    m = folium.Map(
-        location=[settings.lahore_center_lat, settings.lahore_center_lon],
-        zoom_start=12,
-        tiles="OpenStreetMap",
-    )
-    fg_ok = folium.FeatureGroup(name=f"Within 100m ({metrics['pct_within_100m']:.1f}%)", show=True)
-    fg_miss = folium.FeatureGroup(name="> 100m Error", show=True)
+    from raftar.viz import theme as T
+
+    m = T.new_map([settings.lahore_center_lat, settings.lahore_center_lon], zoom_start=12)
+    fg_ok = folium.FeatureGroup(name=f"Within 100 m ({metrics['pct_within_100m']:.0f}%)", show=True)
+    fg_miss = folium.FeatureGroup(name="More than 100 m off", show=True)
 
     for r in res_df.itertuples(index=False):
-        color = "#1a9850" if r.within_100m else "#d73027"
+        color = T.POSITIVE if r.within_100m else T.NEGATIVE
         target_fg = fg_ok if r.within_100m else fg_miss
         folium.PolyLine(
             locations=[[r.true_lat, r.true_lon], [r.pred_lat, r.pred_lon]],
             color=color,
             weight=2,
-            opacity=0.75,
+            opacity=0.8,
         ).add_to(target_fg)
         folium.CircleMarker(
             location=[r.pred_lat, r.pred_lon],
             radius=5,
-            color=color,
+            color=T.SURFACE,
+            weight=1.5,
             fill=True,
-            fill_opacity=0.9,
+            fill_color=color,
+            fill_opacity=0.95,
             tooltip=(
-                f"<b>#{r.address_id}</b>: {r.raw_address}<br>"
-                f"Parsed Landmark: {r.parsed_landmark} | Area: {r.parsed_area}<br>"
-                f"Error: <b>{r.error_meters:.1f} m</b> | Confidence: {r.confidence_score:.2f} ({r.geocode_source})"
+                f"<b>#{r.address_id}</b> {r.raw_address}<br>"
+                f"Landmark: {r.parsed_landmark}, {r.parsed_area}<br>"
+                f"Off by <b>{r.error_meters:.0f} m</b>, {r.confidence_score * 100:.0f}% confidence"
             ),
         ).add_to(target_fg)
 
     fg_ok.add_to(m)
     fg_miss.add_to(m)
+    T.add_key(m, "Map key", [("dot", T.POSITIVE, "Placed within 100 m"), ("dot", T.NEGATIVE, "More than 100 m off"),
+                             ("line", T.GREY_DARK, "Line to the true door")])
     folium.LayerControl(collapsed=False).add_to(m)
     out_path = settings.maps_day1_dir / "02_address_accuracy_map.html"
     m.save(str(out_path))

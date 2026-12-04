@@ -7,7 +7,6 @@ import json
 from pathlib import Path
 import joblib
 import lightgbm as lgb
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
@@ -278,53 +277,10 @@ def train_quantile_eta_and_calibrate(df: pd.DataFrame) -> tuple[pd.DataFrame, di
     register_model_metrics("task2_quantile_eta", "Conformal_LightGBM_Quantile", metrics)
     (settings.processed_dir / "day2_quantile_eta_metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
 
-    # Plot Calibration Check + Live ETA Narrowing Trajectory
-    fig, axes = plt.subplots(1, 2, figsize=(13.2, 5.0), dpi=140)
-    ax1, ax2 = axes
+    # Plot calibration check + live ETA narrowing (shared style in raftar.viz)
+    from raftar.viz.figures import eta_quantile
 
-    # Panel 1: Subgroup P50 & P90 Calibration vs Ideal Targets (50% & 90%)
-    y_idx = np.arange(len(calib_df))
-    ax1.barh(y_idx - 0.18, calib_df["empirical_p50_cov_pct"], height=0.34, color="#0284c7", label="Empirical P50 Coverage")
-    ax1.barh(y_idx + 0.18, calib_df["empirical_p90_cov_pct"], height=0.34, color="#16a34a", label="Empirical P90 Coverage")
-    ax1.axvline(50.0, color="#0369a1", linestyle="--", lw=1.5, label="Ideal 50%")
-    ax1.axvline(90.0, color="#15803d", linestyle=":", lw=1.8, label="Ideal 90%")
-    ax1.set_yticks(y_idx)
-    ax1.set_yticklabels(calib_df["segment"], fontsize=8.5)
-    ax1.set_xlim(0, 102)
-    ax1.set_xlabel("Empirical % of Orders Delivered <= Quantile")
-    ax1.set_title("Task 2: Quantile Calibration Check Across Regimes")
-    ax1.legend(loc="lower right", fontsize=8)
-    ax1.grid(alpha=0.25, axis="x")
-
-    # Panel 2: Live ETA Cone Narrowing Across Order Stages (1 showcase order)
-    one_id = int(live_df["order_id"].iloc[0])
-    one_traj = live_df[live_df["order_id"] == one_id]
-    stages_short = ["Placed", "Prep Ready", "Halfway", "At Street"]
-    rem_50 = one_traj["remaining_p50_mins"].to_numpy()
-    rem_90 = one_traj["remaining_p90_mins"].to_numpy()
-    sx = np.arange(len(stages_short))
-    ax2.plot(sx, rem_50, marker="o", lw=2.4, color="#2563eb", label="Live Remaining P50")
-    ax2.fill_between(sx, rem_50, rem_90, color="#93c5fd", alpha=0.45, label="P50–P90 Confidence Band")
-    for idx_s, (_, r_s) in enumerate(one_traj.iterrows()):
-        ax2.annotate(
-            r_s["customer_banner"],
-            (sx[idx_s], rem_90[idx_s] + 0.8),
-            ha="center",
-            fontsize=8,
-            fontweight="bold",
-        )
-    ax2.set_xticks(sx)
-    ax2.set_xticklabels(stages_short)
-    ax2.set_ylim(0, float(rem_90.max()) * 1.25)
-    ax2.set_ylabel("Remaining Minutes to Customer Door")
-    ax2.set_title(f"Live ETA Updates & Narrowing Uncertainty (Order #{one_id})")
-    ax2.legend(loc="upper right")
-    ax2.grid(alpha=0.25)
-
-    plt.tight_layout()
-    fig_path = settings.figures_day2_dir / "02_eta_quantile_calibration_and_live.png"
-    fig.savefig(fig_path)
-    plt.close(fig)
+    fig_path = eta_quantile(calib_df, live_df)
 
     # Save enriched dataframe (`eta_p50_mins`, `eta_p90_mins`, `customer_eta_range`) for Task 4 COD Risk!
     df.to_parquet(settings.processed_dir / "day2_order_features.parquet", index=False)

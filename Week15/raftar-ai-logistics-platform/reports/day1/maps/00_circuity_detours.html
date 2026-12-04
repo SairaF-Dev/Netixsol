@@ -3,6 +3,51 @@
 <head>
     
     <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  html, body { background: #F7F4EE; }
+  .leaflet-container { background: #F7F4EE; font-family: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif; font-size: 13px; color: #1C1A16; }
+  .leaflet-tooltip, .leaflet-popup-content-wrapper {
+    font-family: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif; font-size: 12.5px; line-height: 1.45;
+    color: #1C1A16; background: #FFFDF9; border: 1px solid #E4DDCF; border-radius: 6px;
+    box-shadow: 0 2px 8px rgba(28,26,22,0.10); padding: 7px 10px;
+  }
+  .leaflet-tooltip-top:before { border-top-color: #E4DDCF; }
+  .leaflet-tooltip-bottom:before { border-bottom-color: #E4DDCF; }
+  .leaflet-tooltip-left:before { border-left-color: #E4DDCF; }
+  .leaflet-tooltip-right:before { border-right-color: #E4DDCF; }
+  .leaflet-tooltip b, .leaflet-tooltip th { font-weight: 600; color: #1C1A16; }
+  .leaflet-tooltip table td, .leaflet-tooltip table th { padding: 1px 6px 1px 0; text-align: left; }
+  .leaflet-control-layers {
+    font-family: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif; background: #FFFDF9;
+    border: 1px solid #E4DDCF !important; border-radius: 6px !important; box-shadow: none !important;
+    color: #3C3830; padding: 6px 10px 6px 6px;
+  }
+  .leaflet-control-layers label { margin: 2px 0; }
+  .leaflet-control-layers input { accent-color: #E08A1E; }
+  .leaflet-bar a { color: #3C3830; background: #FFFDF9; border-color: #E4DDCF; }
+  .leaflet-bar { border: 1px solid #E4DDCF !important; box-shadow: none !important; }
+  .leaflet-control-attribution { background: rgba(255,253,249,0.85) !important; color: #6B6356; font-size: 10.5px; }
+  .leaflet-control-attribution a { color: #6B6356; }
+  .leaflet-tile-pane { filter: grayscale(1) sepia(0.18) contrast(0.82) brightness(1.1); opacity: 0.9; }
+  .legend.leaflet-control {
+    background: rgba(255,253,249,0.95); border: 1px solid #E4DDCF; border-radius: 6px; padding: 2px 4px 4px;
+  }
+  .legend.leaflet-control svg { height: 46px; overflow: visible; display: block; }
+  .legend text { fill: #3C3830; font-family: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif; font-size: 11px; }
+  .legend .caption { fill: #1C1A16; font-weight: 600; font-size: 12px; }
+  .legend .domain { display: none; }
+  .raftar-key {
+    background: rgba(255,253,249,0.95); border: 1px solid #E4DDCF; border-radius: 6px;
+    padding: 8px 11px; font-size: 12px; line-height: 1.6; color: #3C3830;
+  }
+  .raftar-key b { display: block; color: #1C1A16; font-weight: 600; font-size: 12.5px; margin-bottom: 2px; }
+  .raftar-key i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+  .raftar-key i.line { width: 18px; height: 0; border-radius: 0; border-top: 3px solid; vertical-align: 3px; }
+  .raftar-key i.dash { width: 18px; height: 0; border-radius: 0; border-top: 2px dashed; vertical-align: 3px; }
+</style>
     <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
@@ -16,7 +61,7 @@
             <meta name="viewport" content="width=device-width,
                 initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
             <style>
-                #map_ff79112635f299dd68b984fd6eacdfb7 {
+                #map_947884d8a6a74ff0ea64cad06f5868f3 {
                     position: relative;
                     width: 100.0vw;
                     height: 100.0vh;
@@ -258,14 +303,14 @@
 <body>
     
     
-            <div class="folium-map" id="map_ff79112635f299dd68b984fd6eacdfb7" ></div>
+            <div class="folium-map" id="map_947884d8a6a74ff0ea64cad06f5868f3" ></div>
         
 </body>
 <script>
     
     
-            var map_ff79112635f299dd68b984fd6eacdfb7 = L.map(
-                "map_ff79112635f299dd68b984fd6eacdfb7",
+            var map_947884d8a6a74ff0ea64cad06f5868f3 = L.map(
+                "map_947884d8a6a74ff0ea64cad06f5868f3",
                 {
                     center: [31.5204, 74.3587],
                     crs: L.CRS.EPSG3857,
@@ -277,20 +322,21 @@
 
                 }
             );
+            L.control.scale().addTo(map_947884d8a6a74ff0ea64cad06f5868f3);
 
             
 
         
     
-            var tile_layer_39716c5070431dbde981aa58200ac0a9 = L.tileLayer(
+            var tile_layer_7f92cb902e3feb00ee6e388496f46acf = L.tileLayer(
                 "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
                 {
   "minZoom": 0,
-  "maxZoom": 20,
-  "maxNativeZoom": 20,
+  "maxZoom": 19,
+  "maxNativeZoom": 19,
   "noWrap": false,
-  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors \u0026copy; \u003ca href=\"https://carto.com/attributions\"\u003eCARTO\u003c/a\u003e",
-  "subdomains": "abcd",
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors",
+  "subdomains": "abc",
   "detectRetina": false,
   "tms": false,
   "opacity": 1,
@@ -299,24 +345,24 @@
             );
         
     
-            tile_layer_39716c5070431dbde981aa58200ac0a9.addTo(map_ff79112635f299dd68b984fd6eacdfb7);
+            tile_layer_7f92cb902e3feb00ee6e388496f46acf.addTo(map_947884d8a6a74ff0ea64cad06f5868f3);
         
     
-            var feature_group_c83bff30d747121bab24c66df3198af8 = L.featureGroup(
+            var feature_group_f12c4e6314c95eb5432dedbf84e7505d = L.featureGroup(
                 {
 }
             );
         
     
-            var poly_line_e43e50eab053b0f13a5a8971fd6e563b = L.polyline(
+            var poly_line_5df8db1895e15073ba94db7110bd36a2 = L.polyline(
                 [[31.4697, 74.2728], [31.5194, 74.3262]],
-                {"bubblingMouseEvents": true, "color": "#555555", "dashArray": "7, 7", "dashOffset": null, "fill": false, "fillColor": "#555555", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2.5}
-            ).addTo(feature_group_c83bff30d747121bab24c66df3198af8);
+                {"bubblingMouseEvents": true, "color": "#5F574B", "dashArray": "6, 6", "dashOffset": null, "fill": false, "fillColor": "#5F574B", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.8, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(feature_group_f12c4e6314c95eb5432dedbf84e7505d);
         
     
-            poly_line_e43e50eab053b0f13a5a8971fd6e563b.bindTooltip(
+            poly_line_5df8db1895e15073ba94db7110bd36a2.bindTooltip(
                 `<div>
-                     Canal Bank U-Turn Trap (Johar Town -> Muslim Town) — Straight-Line: 7.50 km
+                     Canal Bank U-Turn Trap (Johar Town to Muslim Town)<br>Straight line: 7.50 km
                  </div>`,
                 {
   "sticky": true,
@@ -324,15 +370,15 @@
             );
         
     
-            var poly_line_d7966f12fe73b4f28faac56f3b39ab84 = L.polyline(
+            var poly_line_3f720a2186ec84bd53587fd8e708a01d = L.polyline(
                 [[31.469697, 74.272801], [31.469693, 74.272785], [31.469828, 74.272741], [31.469863, 74.272891], [31.469889, 74.273001], [31.470008, 74.2735], [31.470342, 74.274958], [31.470408, 74.275248], [31.470503, 74.275645], [31.470596, 74.276041], [31.470659, 74.276311], [31.470696, 74.276465], [31.470728, 74.276594], [31.47076, 74.276704], [31.470791, 74.276803], [31.470829, 74.276907], [31.470872, 74.27701], [31.470925, 74.277118], [31.471002, 74.27725], [31.471072, 74.277353], [31.471125, 74.277423], [31.471208, 74.277526], [31.471272, 74.277595], [31.471325, 74.277646], [31.471445, 74.277747], [31.472216, 74.278294], [31.472877, 74.278774], [31.473418, 74.279137], [31.474879, 74.280138], [31.475114, 74.280292], [31.475342, 74.280425], [31.475941, 74.280746], [31.476576, 74.28104], [31.477096, 74.281264], [31.477728, 74.281509], [31.478041, 74.28163], [31.478203, 74.281677], [31.478395, 74.28173], [31.478513, 74.28175], [31.478644, 74.281751], [31.478733, 74.281739], [31.478826, 74.281699], [31.478966, 74.281625], [31.479482, 74.281341], [31.479581, 74.281292], [31.480076, 74.281045], [31.480175, 74.280989], [31.480362, 74.280891], [31.480401, 74.280869], [31.480745, 74.280669], [31.48078, 74.280649], [31.480827, 74.280771], [31.481152, 74.281625], [31.481348, 74.282003], [31.481572, 74.282556], [31.482215, 74.284076], [31.483105, 74.286048], [31.48381, 74.28746], [31.484103, 74.288011], [31.484231, 74.288235], [31.485129, 74.289863], [31.486915, 74.292859], [31.487116, 74.29318], [31.487773, 74.294207], [31.488177, 74.294838], [31.488616, 74.295386], [31.489485, 74.296555], [31.489724, 74.296866], [31.489919, 74.297134], [31.49056, 74.298002], [31.491192, 74.298857], [31.493162, 74.301108], [31.494882, 74.302927], [31.496712, 74.304742], [31.497035, 74.30504], [31.49809, 74.306036], [31.500294, 74.308114], [31.500891, 74.308659], [31.501021, 74.308781], [31.50168, 74.309399], [31.50226, 74.309943], [31.502598, 74.310244], [31.50394, 74.311439], [31.504331, 74.311812], [31.505436, 74.312919], [31.506252, 74.313705], [31.506575, 74.313975], [31.509961, 74.317149], [31.510297, 74.317463], [31.510586, 74.317612], [31.512401, 74.319188], [31.512782, 74.319556], [31.512881, 74.319652], [31.512864, 74.319681], [31.512487, 74.320222], [31.512467, 74.32025], [31.512427, 74.320309], [31.512389, 74.320365], [31.511956, 74.320968], [31.51152, 74.321578], [31.511372, 74.321698], [31.51068, 74.322645], [31.510377, 74.323198], [31.510244, 74.323507], [31.510168, 74.323752], [31.510125, 74.32398], [31.510067, 74.324503], [31.510096, 74.325421], [31.510109, 74.325848], [31.510114, 74.32599], [31.510137, 74.326909], [31.510194, 74.327684], [31.510502, 74.328925], [31.510532, 74.329073], [31.511247, 74.328839], [31.51168, 74.328731], [31.512378, 74.328565], [31.512403, 74.328562], [31.512768, 74.328508], [31.513102, 74.328462], [31.513454, 74.32843], [31.513708, 74.328406], [31.513806, 74.328399], [31.514344, 74.328363], [31.515214, 74.328292], [31.515533, 74.328296], [31.517234, 74.328171], [31.517411, 74.328139], [31.517574, 74.328103], [31.517789, 74.328032], [31.517978, 74.327956], [31.518236, 74.327815], [31.51855, 74.327577], [31.51879, 74.327341], [31.519029, 74.327075], [31.519246, 74.326767], [31.519541, 74.326331]],
-                {"bubblingMouseEvents": true, "color": "#e41a1c", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#e41a1c", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.88, "smoothFactor": 1.0, "stroke": true, "weight": 4.5}
-            ).addTo(feature_group_c83bff30d747121bab24c66df3198af8);
+                {"bubblingMouseEvents": true, "color": "#E08A1E", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#E08A1E", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.92, "smoothFactor": 1.0, "stroke": true, "weight": 4.5}
+            ).addTo(feature_group_f12c4e6314c95eb5432dedbf84e7505d);
         
     
-            poly_line_d7966f12fe73b4f28faac56f3b39ab84.bindTooltip(
+            poly_line_3f720a2186ec84bd53587fd8e708a01d.bindTooltip(
                 `<div>
-                     <b>Canal Bank U-Turn Trap (Johar Town -> Muslim Town)</b><br>Road: 8.97 km vs Straight: 7.50 km<br>Circuity: <b>1.20x</b> | Base Drive: 10.2 min
+                     <b>Canal Bank U-Turn Trap (Johar Town to Muslim Town)</b><br>By road 8.97 km, straight line 7.50 km<br>Road is <b>1.20×</b> longer, about 10 min of driving
                  </div>`,
                 {
   "sticky": true,
@@ -340,70 +386,56 @@
             );
         
     
-            var circle_marker_f010de2de97a7216f5dbf24218fc20f7 = L.circleMarker(
+            var circle_marker_4d4df3f8435f52397f1816ec34276cd8 = L.circleMarker(
                 [31.4697, 74.2728],
-                {"bubblingMouseEvents": true, "color": "#e41a1c", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e41a1c", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(feature_group_c83bff30d747121bab24c66df3198af8);
+                {"bubblingMouseEvents": true, "color": "#FFFDF9", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#E08A1E", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_f12c4e6314c95eb5432dedbf84e7505d);
         
     
-        var popup_69d41aa3ead74a9ba8b26916669c0b9f = L.popup({
-  "maxWidth": "100%",
-});
-
-        
-            
-                var html_90033061d6276d8ea8a06bd6026743f3 = $(`<div id="html_90033061d6276d8ea8a06bd6026743f3" style="width: 100.0%; height: 100.0%;">Origin: Canal Bank U-Turn Trap (Johar Town -> Muslim Town)</div>`)[0];
-                popup_69d41aa3ead74a9ba8b26916669c0b9f.setContent(html_90033061d6276d8ea8a06bd6026743f3);
-            
-        
-
-        circle_marker_f010de2de97a7216f5dbf24218fc20f7.bindPopup(popup_69d41aa3ead74a9ba8b26916669c0b9f)
-        ;
-
+            circle_marker_4d4df3f8435f52397f1816ec34276cd8.bindTooltip(
+                `<div>
+                     Start: Canal Bank U-Turn Trap (Johar Town to Muslim Town)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
         
     
-    
-            var circle_marker_34cd083c679242a3559eb7cacf163084 = L.circleMarker(
+            var circle_marker_8196fb6f0d774361063284e6dbd03b4d = L.circleMarker(
                 [31.5194, 74.3262],
-                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#111111", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(feature_group_c83bff30d747121bab24c66df3198af8);
+                {"bubblingMouseEvents": true, "color": "#FFFDF9", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1C1A16", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_f12c4e6314c95eb5432dedbf84e7505d);
         
     
-        var popup_810a18a43d9f54f851ae436df959ef2c = L.popup({
-  "maxWidth": "100%",
-});
-
-        
-            
-                var html_294af1e84142395a42d3633c3ac5a711 = $(`<div id="html_294af1e84142395a42d3633c3ac5a711" style="width: 100.0%; height: 100.0%;">Dropoff: Canal Bank U-Turn Trap (Johar Town -> Muslim Town)</div>`)[0];
-                popup_810a18a43d9f54f851ae436df959ef2c.setContent(html_294af1e84142395a42d3633c3ac5a711);
-            
-        
-
-        circle_marker_34cd083c679242a3559eb7cacf163084.bindPopup(popup_810a18a43d9f54f851ae436df959ef2c)
-        ;
-
+            circle_marker_8196fb6f0d774361063284e6dbd03b4d.bindTooltip(
+                `<div>
+                     Drop-off: Canal Bank U-Turn Trap (Johar Town to Muslim Town)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
         
     
-    
-            feature_group_c83bff30d747121bab24c66df3198af8.addTo(map_ff79112635f299dd68b984fd6eacdfb7);
+            feature_group_f12c4e6314c95eb5432dedbf84e7505d.addTo(map_947884d8a6a74ff0ea64cad06f5868f3);
         
     
-            var feature_group_8a1eca11b4fa45c871c46a5eae4b64b0 = L.featureGroup(
+            var feature_group_b39e77d4ee1d6d9641c3cf14a70bb036 = L.featureGroup(
                 {
 }
             );
         
     
-            var poly_line_f9df29ae31310206b161f3b88d3c9c37 = L.polyline(
+            var poly_line_97369cbef7352aec9034e2352f8713e6 = L.polyline(
                 [[31.5102, 74.3441], [31.5398, 74.3872]],
-                {"bubblingMouseEvents": true, "color": "#555555", "dashArray": "7, 7", "dashOffset": null, "fill": false, "fillColor": "#555555", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2.5}
-            ).addTo(feature_group_8a1eca11b4fa45c871c46a5eae4b64b0);
+                {"bubblingMouseEvents": true, "color": "#5F574B", "dashArray": "6, 6", "dashOffset": null, "fill": false, "fillColor": "#5F574B", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.8, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(feature_group_b39e77d4ee1d6d9641c3cf14a70bb036);
         
     
-            poly_line_f9df29ae31310206b161f3b88d3c9c37.bindTooltip(
+            poly_line_97369cbef7352aec9034e2352f8713e6.bindTooltip(
                 `<div>
-                     Railway & Cantt Barrier (Gulberg III -> Saddar Cantt) — Straight-Line: 5.25 km
+                     Railway & Cantt Barrier (Gulberg III to Saddar Cantt)<br>Straight line: 5.25 km
                  </div>`,
                 {
   "sticky": true,
@@ -411,15 +443,15 @@
             );
         
     
-            var poly_line_a7dea9b2dc6a11ffdcd6f1998f061ac5 = L.polyline(
+            var poly_line_c144b70cf218f9accd92af222d6ab73b = L.polyline(
                 [[31.510211, 74.344074], [31.510643, 74.344324], [31.510758, 74.344457], [31.510818, 74.344643], [31.510828, 74.344843], [31.510785, 74.345021], [31.510704, 74.345163], [31.510607, 74.345265], [31.510502, 74.345337], [31.510379, 74.345376], [31.510244, 74.345372], [31.509429, 74.344933], [31.509074, 74.344742], [31.508981, 74.344958], [31.508911, 74.345126], [31.508723, 74.345586], [31.508379, 74.346425], [31.508318, 74.346567], [31.508038, 74.347238], [31.507827, 74.34776], [31.507757, 74.347943], [31.507712, 74.348053], [31.507648, 74.348274], [31.507554, 74.348647], [31.507521, 74.348948], [31.507514, 74.349144], [31.507513, 74.349295], [31.507523, 74.349534], [31.50761, 74.349583], [31.507682, 74.349659], [31.507731, 74.349756], [31.507754, 74.349866], [31.507755, 74.349939], [31.507743, 74.350011], [31.50772, 74.350079], [31.507684, 74.350146], [31.507636, 74.350203], [31.50758, 74.350247], [31.507517, 74.350277], [31.507463, 74.35041], [31.507441, 74.350484], [31.507431, 74.350541], [31.507423, 74.35065], [31.507298, 74.353159], [31.507238, 74.354377], [31.507106, 74.356708], [31.507092, 74.357241], [31.50709, 74.357353], [31.507102, 74.357396], [31.507108, 74.357427], [31.507118, 74.357463], [31.507136, 74.357516], [31.507156, 74.357567], [31.50718, 74.357618], [31.507978, 74.357675], [31.508357, 74.357703], [31.508945, 74.357749], [31.511141, 74.357921], [31.511476, 74.357943], [31.512551, 74.358031], [31.513056, 74.358067], [31.513713, 74.358114], [31.514101, 74.358146], [31.515096, 74.358224], [31.51638, 74.358325], [31.517699, 74.358424], [31.518398, 74.358486], [31.519219, 74.358685], [31.519473, 74.358745], [31.519643, 74.358776], [31.519728, 74.358767], [31.519798, 74.358761], [31.519907, 74.358737], [31.520082, 74.358695], [31.520293, 74.358629], [31.520469, 74.358548], [31.5207, 74.358406], [31.520784, 74.358329], [31.520956, 74.358136], [31.521841, 74.356974], [31.521896, 74.357057], [31.522018, 74.357281], [31.522176, 74.357517], [31.522273, 74.357598], [31.522356, 74.357658], [31.522644, 74.357869], [31.52307, 74.35817], [31.523358, 74.358374], [31.523666, 74.358594], [31.523955, 74.358807], [31.524188, 74.358976], [31.524583, 74.359247], [31.524765, 74.359372], [31.525138, 74.35964], [31.525218, 74.359675], [31.525301, 74.359699], [31.525531, 74.359732], [31.526319, 74.3598], [31.526525, 74.359826], [31.52664, 74.359847], [31.526639, 74.360177], [31.526616, 74.360499], [31.526613, 74.360533], [31.52661, 74.360581], [31.526606, 74.360643], [31.526603, 74.360693], [31.5266, 74.360742], [31.526596, 74.360792], [31.526569, 74.361281], [31.526567, 74.361311], [31.52655, 74.361639], [31.526544, 74.361854], [31.526538, 74.362041], [31.526531, 74.362298], [31.526526, 74.362484], [31.526517, 74.36281], [31.526486, 74.36493], [31.526476, 74.365409], [31.526464, 74.365991], [31.526477, 74.366464], [31.526476, 74.366548], [31.526456, 74.367272], [31.526454, 74.367289], [31.526395, 74.367991], [31.526386, 74.368086], [31.526414, 74.368254], [31.526401, 74.368414], [31.526447, 74.368525], [31.526477, 74.368595], [31.526497, 74.368639], [31.52653, 74.368707], [31.526643, 74.368712], [31.526922, 74.368719], [31.527474, 74.368735], [31.528002, 74.368746], [31.528392, 74.368752], [31.528713, 74.368767], [31.528952, 74.368774], [31.529783, 74.368794], [31.529928, 74.368792], [31.530069, 74.3688], [31.530139, 74.368751], [31.530221, 74.368756], [31.530216, 74.368866], [31.530183, 74.36951], [31.530112, 74.372346], [31.530086, 74.373192], [31.530075, 74.373518], [31.530041, 74.374632], [31.530028, 74.375236], [31.530013, 74.375763], [31.53001, 74.37592], [31.529992, 74.376435], [31.529987, 74.376579], [31.529984, 74.376655], [31.529977, 74.376839], [31.529931, 74.37841], [31.529904, 74.379085], [31.529894, 74.379361], [31.529982, 74.37942], [31.530263, 74.37943], [31.530547, 74.379438], [31.531507, 74.379462], [31.531683, 74.379466], [31.532396, 74.379508], [31.532516, 74.379514], [31.533679, 74.379556], [31.534494, 74.379594], [31.535282, 74.379628], [31.536019, 74.379657], [31.536619, 74.379687], [31.537195, 74.37971], [31.537272, 74.379714], [31.537935, 74.37974], [31.538188, 74.37975], [31.538567, 74.379772], [31.538887, 74.379784], [31.539391, 74.379795], [31.539629, 74.379808], [31.539927, 74.37982], [31.539925, 74.38005], [31.539907, 74.380804], [31.539896, 74.381414], [31.539887, 74.381743], [31.539877, 74.38213], [31.539857, 74.382662], [31.539689, 74.382655], [31.53963, 74.384243], [31.539605, 74.384999], [31.53957, 74.386063], [31.539557, 74.38642], [31.539532, 74.386621], [31.539485, 74.386823], [31.539425, 74.386993], [31.539425, 74.386993]],
-                {"bubblingMouseEvents": true, "color": "#377eb8", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#377eb8", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.88, "smoothFactor": 1.0, "stroke": true, "weight": 4.5}
-            ).addTo(feature_group_8a1eca11b4fa45c871c46a5eae4b64b0);
+                {"bubblingMouseEvents": true, "color": "#1F6B4F", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#1F6B4F", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.92, "smoothFactor": 1.0, "stroke": true, "weight": 4.5}
+            ).addTo(feature_group_b39e77d4ee1d6d9641c3cf14a70bb036);
         
     
-            poly_line_a7dea9b2dc6a11ffdcd6f1998f061ac5.bindTooltip(
+            poly_line_c144b70cf218f9accd92af222d6ab73b.bindTooltip(
                 `<div>
-                     <b>Railway & Cantt Barrier (Gulberg III -> Saddar Cantt)</b><br>Road: 8.03 km vs Straight: 5.25 km<br>Circuity: <b>1.53x</b> | Base Drive: 12.2 min
+                     <b>Railway & Cantt Barrier (Gulberg III to Saddar Cantt)</b><br>By road 8.03 km, straight line 5.25 km<br>Road is <b>1.53×</b> longer, about 12 min of driving
                  </div>`,
                 {
   "sticky": true,
@@ -427,70 +459,56 @@
             );
         
     
-            var circle_marker_103ab2b32966a2076bf013c1c801c4ad = L.circleMarker(
+            var circle_marker_036be47a17adfd0c2a58375857bd9add = L.circleMarker(
                 [31.5102, 74.3441],
-                {"bubblingMouseEvents": true, "color": "#377eb8", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#377eb8", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(feature_group_8a1eca11b4fa45c871c46a5eae4b64b0);
+                {"bubblingMouseEvents": true, "color": "#FFFDF9", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1F6B4F", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_b39e77d4ee1d6d9641c3cf14a70bb036);
         
     
-        var popup_278bce8a2ac9e88279b922e3d2a2aa53 = L.popup({
-  "maxWidth": "100%",
-});
-
-        
-            
-                var html_c038a946256b0c234504a9eaacd26a3a = $(`<div id="html_c038a946256b0c234504a9eaacd26a3a" style="width: 100.0%; height: 100.0%;">Origin: Railway & Cantt Barrier (Gulberg III -> Saddar Cantt)</div>`)[0];
-                popup_278bce8a2ac9e88279b922e3d2a2aa53.setContent(html_c038a946256b0c234504a9eaacd26a3a);
-            
-        
-
-        circle_marker_103ab2b32966a2076bf013c1c801c4ad.bindPopup(popup_278bce8a2ac9e88279b922e3d2a2aa53)
-        ;
-
+            circle_marker_036be47a17adfd0c2a58375857bd9add.bindTooltip(
+                `<div>
+                     Start: Railway & Cantt Barrier (Gulberg III to Saddar Cantt)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
         
     
-    
-            var circle_marker_d18200b2c144191d5b2cd6e5c39cb0ff = L.circleMarker(
+            var circle_marker_2c1344bbefc7045b39c7e3a3205d43b4 = L.circleMarker(
                 [31.5398, 74.3872],
-                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#111111", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(feature_group_8a1eca11b4fa45c871c46a5eae4b64b0);
+                {"bubblingMouseEvents": true, "color": "#FFFDF9", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1C1A16", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_b39e77d4ee1d6d9641c3cf14a70bb036);
         
     
-        var popup_76015d7d38b3bfa21725757771fbe7bf = L.popup({
-  "maxWidth": "100%",
-});
-
-        
-            
-                var html_06b85f0ddeb3d1b52f622b64a0d7b3f9 = $(`<div id="html_06b85f0ddeb3d1b52f622b64a0d7b3f9" style="width: 100.0%; height: 100.0%;">Dropoff: Railway & Cantt Barrier (Gulberg III -> Saddar Cantt)</div>`)[0];
-                popup_76015d7d38b3bfa21725757771fbe7bf.setContent(html_06b85f0ddeb3d1b52f622b64a0d7b3f9);
-            
-        
-
-        circle_marker_d18200b2c144191d5b2cd6e5c39cb0ff.bindPopup(popup_76015d7d38b3bfa21725757771fbe7bf)
-        ;
-
+            circle_marker_2c1344bbefc7045b39c7e3a3205d43b4.bindTooltip(
+                `<div>
+                     Drop-off: Railway & Cantt Barrier (Gulberg III to Saddar Cantt)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
         
     
-    
-            feature_group_8a1eca11b4fa45c871c46a5eae4b64b0.addTo(map_ff79112635f299dd68b984fd6eacdfb7);
+            feature_group_b39e77d4ee1d6d9641c3cf14a70bb036.addTo(map_947884d8a6a74ff0ea64cad06f5868f3);
         
     
-            var feature_group_cbdbfc247ecd13895de65270c453d4e3 = L.featureGroup(
+            var feature_group_3e12e9eb99918279f4cc463e8682a184 = L.featureGroup(
                 {
 }
             );
         
     
-            var poly_line_0c3c1988054f0f1783bbf85c0fd527a2 = L.polyline(
+            var poly_line_25f458d7c3b068e0fb75ae4aa1e27e36 = L.polyline(
                 [[31.588, 74.315], [31.6215, 74.2935]],
-                {"bubblingMouseEvents": true, "color": "#555555", "dashArray": "7, 7", "dashOffset": null, "fill": false, "fillColor": "#555555", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2.5}
-            ).addTo(feature_group_cbdbfc247ecd13895de65270c453d4e3);
+                {"bubblingMouseEvents": true, "color": "#5F574B", "dashArray": "6, 6", "dashOffset": null, "fill": false, "fillColor": "#5F574B", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.8, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(feature_group_3e12e9eb99918279f4cc463e8682a184);
         
     
-            poly_line_0c3c1988054f0f1783bbf85c0fd527a2.bindTooltip(
+            poly_line_25f458d7c3b068e0fb75ae4aa1e27e36.bindTooltip(
                 `<div>
-                     Ravi River Bridge Bottleneck (Walled City -> Shahdara) — Straight-Line: 4.25 km
+                     Ravi River Bridge Bottleneck (Walled City to Shahdara)<br>Straight line: 4.25 km
                  </div>`,
                 {
   "sticky": true,
@@ -498,15 +516,15 @@
             );
         
     
-            var poly_line_71afe11325135291b3e5495582de3298 = L.polyline(
+            var poly_line_432e0d70ed3892dea66c80e4a008ec64 = L.polyline(
                 [[31.587969, 74.313876], [31.58793, 74.313868], [31.587847, 74.313837], [31.588243, 74.313489], [31.588268, 74.313467], [31.588717, 74.313129], [31.588756, 74.313102], [31.588788, 74.313081], [31.58882, 74.313061], [31.588848, 74.313043], [31.58888, 74.313027], [31.588932, 74.313008], [31.58905, 74.312972], [31.589182, 74.312937], [31.589201, 74.312929], [31.589222, 74.31292], [31.589246, 74.312905], [31.589256, 74.312894], [31.589273, 74.312874], [31.589293, 74.312841], [31.589298, 74.312821], [31.589305, 74.312791], [31.589322, 74.312727], [31.589385, 74.312499], [31.58937, 74.312429], [31.589347, 74.312348], [31.589305, 74.312117], [31.589381, 74.312099], [31.589517, 74.31206], [31.589599, 74.312033], [31.589672, 74.312001], [31.589811, 74.311954], [31.58998, 74.311922], [31.590056, 74.311915], [31.590218, 74.31192], [31.590289, 74.311926], [31.590346, 74.311934], [31.590398, 74.311948], [31.59047, 74.311993], [31.59047, 74.312064], [31.590472, 74.312289], [31.590521, 74.312346], [31.590739, 74.312619], [31.590805, 74.312761], [31.590825, 74.31298], [31.590844, 74.313832], [31.590848, 74.314411], [31.590872, 74.31498], [31.590878, 74.315485], [31.59086, 74.315682], [31.590821, 74.315816], [31.590618, 74.316281], [31.590862, 74.316172], [31.591061, 74.316156], [31.591219, 74.316183], [31.591325, 74.316215], [31.591733, 74.316374], [31.591905, 74.316447], [31.592135, 74.316545], [31.592551, 74.316596], [31.59304, 74.316609], [31.593467, 74.316491], [31.593611, 74.316427], [31.59373, 74.316324], [31.593803, 74.316242], [31.593946, 74.316052], [31.594015, 74.316006], [31.594041, 74.315932], [31.594156, 74.315783], [31.594399, 74.31551], [31.59497, 74.314899], [31.595029, 74.314868], [31.595119, 74.314726], [31.595287, 74.3144], [31.595371, 74.314185], [31.59543, 74.313942], [31.59547, 74.313698], [31.595489, 74.313581], [31.595502, 74.313465], [31.595527, 74.313107], [31.595498, 74.312807], [31.595421, 74.312538], [31.595418, 74.312409], [31.595422, 74.312222], [31.595454, 74.312011], [31.595386, 74.311891], [31.595279, 74.311706], [31.594981, 74.311256], [31.59474, 74.310895], [31.594644, 74.310657], [31.594343, 74.310245], [31.593951, 74.309675], [31.593669, 74.309303], [31.593636, 74.309263], [31.593537, 74.309007], [31.593294, 74.308687], [31.592991, 74.308265], [31.592556, 74.307688], [31.592184, 74.30726], [31.59185, 74.306898], [31.591628, 74.306667], [31.59153, 74.306572], [31.591474, 74.30654], [31.591402, 74.306515], [31.591331, 74.306506], [31.591248, 74.306505], [31.591164, 74.306517], [31.591008, 74.306571], [31.590759, 74.306914], [31.59072, 74.306967], [31.590682, 74.307006], [31.590643, 74.307033], [31.590617, 74.307046], [31.590583, 74.307058], [31.590544, 74.307066], [31.590498, 74.307071], [31.590448, 74.307069], [31.59038, 74.307051], [31.590311, 74.306961], [31.590284, 74.306915], [31.59027, 74.306881], [31.590255, 74.306819], [31.590253, 74.306752], [31.590257, 74.306712], [31.590271, 74.30666], [31.590283, 74.306633], [31.590317, 74.306569], [31.590396, 74.306473], [31.590542, 74.306298], [31.590614, 74.306214], [31.590861, 74.305896], [31.591617, 74.304944], [31.591693, 74.304852], [31.591716, 74.304829], [31.591746, 74.304805], [31.591792, 74.30477], [31.591877, 74.304699], [31.591931, 74.304649], [31.59199, 74.304578], [31.592126, 74.304378], [31.592293, 74.304144], [31.592427, 74.303953], [31.592616, 74.303689], [31.592769, 74.30351], [31.592967, 74.303289], [31.593156, 74.303095], [31.593291, 74.302977], [31.593902, 74.30244], [31.594315, 74.302073], [31.594451, 74.301962], [31.59526, 74.301337], [31.597394, 74.299609], [31.597537, 74.299487], [31.597869, 74.299196], [31.598248, 74.298887], [31.598506, 74.298703], [31.598671, 74.298603], [31.598839, 74.298529], [31.599031, 74.298482], [31.599248, 74.298462], [31.599432, 74.298473], [31.599558, 74.298499], [31.599791, 74.298562], [31.600424, 74.298858], [31.600612, 74.298946], [31.601001, 74.299108], [31.601342, 74.299246], [31.602172, 74.299615], [31.602495, 74.299686], [31.602702, 74.299704], [31.602912, 74.299704], [31.603084, 74.29969], [31.603256, 74.299659], [31.603682, 74.299536], [31.603839, 74.299469], [31.604002, 74.299377], [31.604157, 74.299273], [31.604477, 74.298994], [31.605159, 74.298391], [31.606155, 74.297318], [31.606241, 74.297228], [31.606304, 74.297158], [31.6099, 74.294243], [31.610161, 74.294042], [31.610719, 74.293653], [31.611106, 74.293372], [31.611284, 74.293244], [31.611445, 74.293127], [31.611656, 74.292974], [31.612937, 74.292017], [31.613822, 74.291365], [31.614154, 74.291094], [31.614379, 74.29093], [31.614482, 74.290786], [31.614571, 74.290704], [31.614806, 74.290621], [31.615406, 74.290525], [31.615485, 74.290513], [31.615847, 74.290446], [31.616217, 74.290384], [31.616599, 74.290316], [31.616856, 74.290268], [31.616971, 74.290238], [31.617086, 74.290209], [31.617307, 74.290157], [31.617645, 74.290004], [31.617781, 74.289997], [31.617894, 74.290004], [31.618004, 74.290014], [31.618139, 74.290028], [31.618226, 74.290039], [31.618289, 74.290165], [31.618318, 74.29026], [31.61833, 74.290391], [31.618325, 74.290489], [31.618312, 74.290543], [31.618288, 74.290602], [31.618241, 74.290684], [31.61817, 74.290732], [31.618089, 74.290786], [31.617901, 74.290884], [31.61776, 74.290939], [31.617688, 74.291025], [31.617647, 74.291078], [31.617603, 74.291153], [31.617564, 74.291235], [31.617544, 74.291303], [31.617449, 74.291648], [31.61742, 74.292093], [31.617412, 74.292472], [31.617408, 74.293038], [31.617386, 74.29456], [31.617363, 74.29488], [31.617364, 74.295166], [31.617483, 74.295204], [31.617515, 74.295229], [31.617545, 74.295279], [31.617824, 74.295817], [31.617933, 74.296026], [31.618127, 74.296432], [31.618378, 74.296887], [31.61845, 74.297042], [31.618482, 74.297124], [31.618498, 74.29718], [31.618512, 74.297265], [31.618522, 74.297389], [31.618609, 74.297319], [31.619107, 74.296911], [31.619675, 74.296444], [31.620625, 74.295757], [31.621612, 74.294937], [31.62195, 74.294628], [31.622062, 74.294459], [31.622169, 74.294342]],
-                {"bubblingMouseEvents": true, "color": "#4daf4a", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#4daf4a", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.88, "smoothFactor": 1.0, "stroke": true, "weight": 4.5}
-            ).addTo(feature_group_cbdbfc247ecd13895de65270c453d4e3);
+                {"bubblingMouseEvents": true, "color": "#3E6A8A", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#3E6A8A", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.92, "smoothFactor": 1.0, "stroke": true, "weight": 4.5}
+            ).addTo(feature_group_3e12e9eb99918279f4cc463e8682a184);
         
     
-            poly_line_71afe11325135291b3e5495582de3298.bindTooltip(
+            poly_line_432e0d70ed3892dea66c80e4a008ec64.bindTooltip(
                 `<div>
-                     <b>Ravi River Bridge Bottleneck (Walled City -> Shahdara)</b><br>Road: 7.51 km vs Straight: 4.25 km<br>Circuity: <b>1.77x</b> | Base Drive: 16.0 min
+                     <b>Ravi River Bridge Bottleneck (Walled City to Shahdara)</b><br>By road 7.51 km, straight line 4.25 km<br>Road is <b>1.77×</b> longer, about 16 min of driving
                  </div>`,
                 {
   "sticky": true,
@@ -514,70 +532,56 @@
             );
         
     
-            var circle_marker_87a6820ea001403e0a07476db14c7b02 = L.circleMarker(
+            var circle_marker_3a6f077a12ae8bb040c9eee177d9a47d = L.circleMarker(
                 [31.588, 74.315],
-                {"bubblingMouseEvents": true, "color": "#4daf4a", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#4daf4a", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(feature_group_cbdbfc247ecd13895de65270c453d4e3);
+                {"bubblingMouseEvents": true, "color": "#FFFDF9", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#3E6A8A", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_3e12e9eb99918279f4cc463e8682a184);
         
     
-        var popup_48443610d89d537d0241de1bd616a958 = L.popup({
-  "maxWidth": "100%",
-});
-
-        
-            
-                var html_5cb9db17e80ce70202e427a434309320 = $(`<div id="html_5cb9db17e80ce70202e427a434309320" style="width: 100.0%; height: 100.0%;">Origin: Ravi River Bridge Bottleneck (Walled City -> Shahdara)</div>`)[0];
-                popup_48443610d89d537d0241de1bd616a958.setContent(html_5cb9db17e80ce70202e427a434309320);
-            
-        
-
-        circle_marker_87a6820ea001403e0a07476db14c7b02.bindPopup(popup_48443610d89d537d0241de1bd616a958)
-        ;
-
+            circle_marker_3a6f077a12ae8bb040c9eee177d9a47d.bindTooltip(
+                `<div>
+                     Start: Ravi River Bridge Bottleneck (Walled City to Shahdara)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
         
     
-    
-            var circle_marker_3ee1ba5823903cf9ba29377975583a0d = L.circleMarker(
+            var circle_marker_3a9afa129b6a68f86f016fd498157116 = L.circleMarker(
                 [31.6215, 74.2935],
-                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#111111", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(feature_group_cbdbfc247ecd13895de65270c453d4e3);
+                {"bubblingMouseEvents": true, "color": "#FFFDF9", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1C1A16", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_3e12e9eb99918279f4cc463e8682a184);
         
     
-        var popup_90af71e181f78eef636328fb427c84a7 = L.popup({
-  "maxWidth": "100%",
-});
-
-        
-            
-                var html_b33a4b8fb83226ddec414577f1c73ff4 = $(`<div id="html_b33a4b8fb83226ddec414577f1c73ff4" style="width: 100.0%; height: 100.0%;">Dropoff: Ravi River Bridge Bottleneck (Walled City -> Shahdara)</div>`)[0];
-                popup_90af71e181f78eef636328fb427c84a7.setContent(html_b33a4b8fb83226ddec414577f1c73ff4);
-            
-        
-
-        circle_marker_3ee1ba5823903cf9ba29377975583a0d.bindPopup(popup_90af71e181f78eef636328fb427c84a7)
-        ;
-
+            circle_marker_3a9afa129b6a68f86f016fd498157116.bindTooltip(
+                `<div>
+                     Drop-off: Ravi River Bridge Bottleneck (Walled City to Shahdara)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
         
     
-    
-            feature_group_cbdbfc247ecd13895de65270c453d4e3.addTo(map_ff79112635f299dd68b984fd6eacdfb7);
+            feature_group_3e12e9eb99918279f4cc463e8682a184.addTo(map_947884d8a6a74ff0ea64cad06f5868f3);
         
     
-            var feature_group_ad902547bbd45cea352e06940c9cdb8b = L.featureGroup(
+            var feature_group_87eef92c2f1778e2b9380d7a8f3efccf = L.featureGroup(
                 {
 }
             );
         
     
-            var poly_line_b72330a40d0c9ddf941a3bdff1d2fd8f = L.polyline(
+            var poly_line_c926ef948259a7231fc2f117124ee611 = L.polyline(
                 [[31.5686, 74.3105], [31.5634, 74.3528]],
-                {"bubblingMouseEvents": true, "color": "#555555", "dashArray": "7, 7", "dashOffset": null, "fill": false, "fillColor": "#555555", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2.5}
-            ).addTo(feature_group_ad902547bbd45cea352e06940c9cdb8b);
+                {"bubblingMouseEvents": true, "color": "#5F574B", "dashArray": "6, 6", "dashOffset": null, "fill": false, "fillColor": "#5F574B", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.8, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(feature_group_87eef92c2f1778e2b9380d7a8f3efccf);
         
     
-            poly_line_b72330a40d0c9ddf941a3bdff1d2fd8f.bindTooltip(
+            poly_line_c926ef948259a7231fc2f117124ee611.bindTooltip(
                 `<div>
-                     Dense Old Streets (Anarkali -> Garhi Shahu) — Straight-Line: 4.05 km
+                     Dense Old Streets (Anarkali to Garhi Shahu)<br>Straight line: 4.05 km
                  </div>`,
                 {
   "sticky": true,
@@ -585,15 +589,15 @@
             );
         
     
-            var poly_line_2d009f7b58f4ae76f6022ef757db216f = L.polyline(
+            var poly_line_638ca97244a4cd0f5e3cae563d89ddfb = L.polyline(
                 [[31.568604, 74.310502], [31.568655, 74.310315], [31.568173, 74.310049], [31.567988, 74.310352], [31.56781, 74.310607], [31.567724, 74.310737], [31.567677, 74.310833], [31.56764, 74.31093], [31.567585, 74.311075], [31.567352, 74.311711], [31.567067, 74.312453], [31.567017, 74.312554], [31.566967, 74.31263], [31.566912, 74.312694], [31.566752, 74.312881], [31.566079, 74.313601], [31.5657, 74.314059], [31.565579, 74.314184], [31.565621, 74.314404], [31.565653, 74.31456], [31.565749, 74.314968], [31.565822, 74.315292], [31.56608, 74.31656], [31.566139, 74.31676], [31.566164, 74.316838], [31.566185, 74.316928], [31.566199, 74.317007], [31.566254, 74.317358], [31.566379, 74.318338], [31.566399, 74.318584], [31.566502, 74.319757], [31.566584, 74.32048], [31.5667, 74.321092], [31.566798, 74.32169], [31.566819, 74.321814], [31.566953, 74.322633], [31.566982, 74.322807], [31.567037, 74.323055], [31.567116, 74.323454], [31.567206, 74.32405], [31.567265, 74.324365], [31.567295, 74.324498], [31.567193, 74.324725], [31.567102, 74.324925], [31.566952, 74.325253], [31.566654, 74.325985], [31.566366, 74.326665], [31.566067, 74.327462], [31.565958, 74.327714], [31.565657, 74.3285], [31.565184, 74.329726], [31.565156, 74.329804], [31.56473, 74.330912], [31.564667, 74.331068], [31.564642, 74.331123], [31.564625, 74.33117], [31.564404, 74.331757], [31.564372, 74.331846], [31.564227, 74.332221], [31.564094, 74.332563], [31.564028, 74.33274], [31.563833, 74.333243], [31.563395, 74.334389], [31.563175, 74.33493], [31.563107, 74.335099], [31.563077, 74.335166], [31.563037, 74.335245], [31.562962, 74.335418], [31.562875, 74.335628], [31.56287, 74.335656], [31.562857, 74.335705], [31.562809, 74.335809], [31.562755, 74.335938], [31.562661, 74.336126], [31.562602, 74.336236], [31.56252, 74.336367], [31.562468, 74.336427], [31.562409, 74.336484], [31.562331, 74.336543], [31.562232, 74.336617], [31.562117, 74.336693], [31.562023, 74.336757], [31.561973, 74.336792], [31.561937, 74.336809], [31.561824, 74.336974], [31.56179, 74.337026], [31.561765, 74.337061], [31.561748, 74.33709], [31.561732, 74.337124], [31.561732, 74.337158], [31.561736, 74.337213], [31.561742, 74.337265], [31.562006, 74.338517], [31.5621, 74.338963], [31.562491, 74.340716], [31.562951, 74.342805], [31.563014, 74.343067], [31.563043, 74.343114], [31.563114, 74.343188], [31.563074, 74.343252], [31.563046, 74.343329], [31.563045, 74.34338], [31.563055, 74.343435], [31.563289, 74.344483], [31.563504, 74.345354], [31.563527, 74.34542], [31.563549, 74.345464], [31.563612, 74.345544], [31.563673, 74.345623], [31.563494, 74.345829], [31.563179, 74.346201], [31.563011, 74.346426], [31.563453, 74.34731], [31.56349, 74.347385], [31.563681, 74.347819], [31.563804, 74.348097], [31.563823, 74.348149], [31.563837, 74.34819], [31.563987, 74.348629], [31.564053, 74.348821], [31.564083, 74.348909], [31.564117, 74.34901], [31.564264, 74.349439], [31.564344, 74.349675], [31.564669, 74.350609], [31.564797, 74.351127], [31.56483, 74.351355], [31.564855, 74.351527], [31.564885, 74.351731], [31.564855, 74.352444], [31.564852, 74.352545], [31.564838, 74.352601], [31.564815, 74.352626], [31.564702, 74.352704], [31.564256, 74.353008], [31.564045, 74.353138], [31.563805, 74.353281], [31.56365, 74.35297], [31.563498, 74.352643], [31.563366, 74.35272]],
-                {"bubblingMouseEvents": true, "color": "#984ea3", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#984ea3", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.88, "smoothFactor": 1.0, "stroke": true, "weight": 4.5}
-            ).addTo(feature_group_ad902547bbd45cea352e06940c9cdb8b);
+                {"bubblingMouseEvents": true, "color": "#B3361F", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#B3361F", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.92, "smoothFactor": 1.0, "stroke": true, "weight": 4.5}
+            ).addTo(feature_group_87eef92c2f1778e2b9380d7a8f3efccf);
         
     
-            poly_line_2d009f7b58f4ae76f6022ef757db216f.bindTooltip(
+            poly_line_638ca97244a4cd0f5e3cae563d89ddfb.bindTooltip(
                 `<div>
-                     <b>Dense Old Streets (Anarkali -> Garhi Shahu)</b><br>Road: 4.73 km vs Straight: 4.05 km<br>Circuity: <b>1.17x</b> | Base Drive: 6.1 min
+                     <b>Dense Old Streets (Anarkali to Garhi Shahu)</b><br>By road 4.73 km, straight line 4.05 km<br>Road is <b>1.17×</b> longer, about 6 min of driving
                  </div>`,
                 {
   "sticky": true,
@@ -601,70 +605,56 @@
             );
         
     
-            var circle_marker_6a183453a8f09fcfdeb5f7d8dc9733d6 = L.circleMarker(
+            var circle_marker_77ffa97c1db6927be792e134afe72050 = L.circleMarker(
                 [31.5686, 74.3105],
-                {"bubblingMouseEvents": true, "color": "#984ea3", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#984ea3", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(feature_group_ad902547bbd45cea352e06940c9cdb8b);
+                {"bubblingMouseEvents": true, "color": "#FFFDF9", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#B3361F", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_87eef92c2f1778e2b9380d7a8f3efccf);
         
     
-        var popup_483a82c8e639a7fe9fac5cccf817ad18 = L.popup({
-  "maxWidth": "100%",
-});
-
-        
-            
-                var html_2ca7d627ff7b3ae09fd63572f14f2966 = $(`<div id="html_2ca7d627ff7b3ae09fd63572f14f2966" style="width: 100.0%; height: 100.0%;">Origin: Dense Old Streets (Anarkali -> Garhi Shahu)</div>`)[0];
-                popup_483a82c8e639a7fe9fac5cccf817ad18.setContent(html_2ca7d627ff7b3ae09fd63572f14f2966);
-            
-        
-
-        circle_marker_6a183453a8f09fcfdeb5f7d8dc9733d6.bindPopup(popup_483a82c8e639a7fe9fac5cccf817ad18)
-        ;
-
+            circle_marker_77ffa97c1db6927be792e134afe72050.bindTooltip(
+                `<div>
+                     Start: Dense Old Streets (Anarkali to Garhi Shahu)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
         
     
-    
-            var circle_marker_ececf5f90d033100975c1d446b0b8d52 = L.circleMarker(
+            var circle_marker_966ef2ca3935c2ae15b889598b8c0597 = L.circleMarker(
                 [31.5634, 74.3528],
-                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#111111", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(feature_group_ad902547bbd45cea352e06940c9cdb8b);
+                {"bubblingMouseEvents": true, "color": "#FFFDF9", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1C1A16", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_87eef92c2f1778e2b9380d7a8f3efccf);
         
     
-        var popup_97360ffc7653c2ff00aacba8896a4736 = L.popup({
-  "maxWidth": "100%",
-});
-
-        
-            
-                var html_9b6e8b586f3dd515a43f49982b932a3d = $(`<div id="html_9b6e8b586f3dd515a43f49982b932a3d" style="width: 100.0%; height: 100.0%;">Dropoff: Dense Old Streets (Anarkali -> Garhi Shahu)</div>`)[0];
-                popup_97360ffc7653c2ff00aacba8896a4736.setContent(html_9b6e8b586f3dd515a43f49982b932a3d);
-            
-        
-
-        circle_marker_ececf5f90d033100975c1d446b0b8d52.bindPopup(popup_97360ffc7653c2ff00aacba8896a4736)
-        ;
-
+            circle_marker_966ef2ca3935c2ae15b889598b8c0597.bindTooltip(
+                `<div>
+                     Drop-off: Dense Old Streets (Anarkali to Garhi Shahu)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
         
     
-    
-            feature_group_ad902547bbd45cea352e06940c9cdb8b.addTo(map_ff79112635f299dd68b984fd6eacdfb7);
+            feature_group_87eef92c2f1778e2b9380d7a8f3efccf.addTo(map_947884d8a6a74ff0ea64cad06f5868f3);
         
     
-            var feature_group_0a7cf7d34e8ccb7d93be09908facb00b = L.featureGroup(
+            var feature_group_ae9b0f182ce2e47c4c837f073905787d = L.featureGroup(
                 {
 }
             );
         
     
-            var poly_line_fb81395d99f2f87135a5379ac6ab3561 = L.polyline(
+            var poly_line_a653d4ebc68afe7645ef2cd8d3d60421 = L.polyline(
                 [[31.4685, 74.446], [31.4839, 74.3257]],
-                {"bubblingMouseEvents": true, "color": "#555555", "dashArray": "7, 7", "dashOffset": null, "fill": false, "fillColor": "#555555", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2.5}
-            ).addTo(feature_group_0a7cf7d34e8ccb7d93be09908facb00b);
+                {"bubblingMouseEvents": true, "color": "#5F574B", "dashArray": "6, 6", "dashOffset": null, "fill": false, "fillColor": "#5F574B", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.8, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(feature_group_ae9b0f182ce2e47c4c837f073905787d);
         
     
-            poly_line_fb81395d99f2f87135a5379ac6ab3561.bindTooltip(
+            poly_line_a653d4ebc68afe7645ef2cd8d3d60421.bindTooltip(
                 `<div>
-                     Peripheral Ring Detour (DHA Phase 6 -> Model Town) — Straight-Line: 11.54 km
+                     Peripheral Ring Detour (DHA Phase 6 to Model Town)<br>Straight line: 11.54 km
                  </div>`,
                 {
   "sticky": true,
@@ -672,15 +662,15 @@
             );
         
     
-            var poly_line_043704ac4386920e2fcee14819171106 = L.polyline(
+            var poly_line_cfff715a31449f59d79bbe074d73fe91 = L.polyline(
                 [[31.468436, 74.446067], [31.468185, 74.445738], [31.467746, 74.445149], [31.467703, 74.445195], [31.467648, 74.44525], [31.465712, 74.442631], [31.465646, 74.442538], [31.465599, 74.442476], [31.465556, 74.44242], [31.465507, 74.442356], [31.465557, 74.442304], [31.465605, 74.442256], [31.465661, 74.442197], [31.465727, 74.442127], [31.466342, 74.441471], [31.466957, 74.440827], [31.467093, 74.44068], [31.467166, 74.440604], [31.467353, 74.440434], [31.468883, 74.438821], [31.469625, 74.438029], [31.469762, 74.437868], [31.469779, 74.437823], [31.469784, 74.437807], [31.469792, 74.437776], [31.469798, 74.437727], [31.4698, 74.437678], [31.469796, 74.437629], [31.469786, 74.437572], [31.469661, 74.437393], [31.469127, 74.436626], [31.467674, 74.434742], [31.466566, 74.433341], [31.466461, 74.433207], [31.466206, 74.432885], [31.466123, 74.432834], [31.466017, 74.432808], [31.465893, 74.432788], [31.465761, 74.432896], [31.464914, 74.43358], [31.464803, 74.433663], [31.464732, 74.433537], [31.464332, 74.432824], [31.464294, 74.432777], [31.464257, 74.432672], [31.464231, 74.432591], [31.46421, 74.432479], [31.464207, 74.432407], [31.464211, 74.432315], [31.464219, 74.432211], [31.464235, 74.432111], [31.464264, 74.432019], [31.464325, 74.431869], [31.464514, 74.431482], [31.464561, 74.431354], [31.464592, 74.431223], [31.464601, 74.431077], [31.464603, 74.43091], [31.464598, 74.430863], [31.464587, 74.430766], [31.464558, 74.430638], [31.464466, 74.430428], [31.463623, 74.428997], [31.463397, 74.428472], [31.463102, 74.428032], [31.46267, 74.427402], [31.462403, 74.427042], [31.461197, 74.425385], [31.458789, 74.422138], [31.455525, 74.417724], [31.455064, 74.416998], [31.454639, 74.41628], [31.454161, 74.415268], [31.453914, 74.414672], [31.453719, 74.414148], [31.453597, 74.413804], [31.453408, 74.413213], [31.453289, 74.412829], [31.452878, 74.411424], [31.452451, 74.410009], [31.452025, 74.408586], [31.451502, 74.406807], [31.451105, 74.40548], [31.450912, 74.404823], [31.450825, 74.404501], [31.450732, 74.404113], [31.450632, 74.403612], [31.450518, 74.402883], [31.450442, 74.402169], [31.450404, 74.401598], [31.45039, 74.401224], [31.450387, 74.400828], [31.450396, 74.400382], [31.45042, 74.399941], [31.450448, 74.399593], [31.450486, 74.399213], [31.450537, 74.398838], [31.450598, 74.398424], [31.450655, 74.398148], [31.450747, 74.397681], [31.450968, 74.396609], [31.451778, 74.39268], [31.451859, 74.392298], [31.45216, 74.390831], [31.4522, 74.390654], [31.452177, 74.390416], [31.452206, 74.389918], [31.452224, 74.389567], [31.452219, 74.389243], [31.4522, 74.388934], [31.452162, 74.388659], [31.452103, 74.38837], [31.452034, 74.388159], [31.451995, 74.388014], [31.451957, 74.38791], [31.451631, 74.387914], [31.451529, 74.387582], [31.451487, 74.387458], [31.451441, 74.387341], [31.451396, 74.387216], [31.451314, 74.387036], [31.45117, 74.386726], [31.451004, 74.386411], [31.450797, 74.386032], [31.450688, 74.385836], [31.450563, 74.385641], [31.450432, 74.385443], [31.450305, 74.385259], [31.450077, 74.384971], [31.449952, 74.384838], [31.449909, 74.384877], [31.449859, 74.384897], [31.449805, 74.384898], [31.449754, 74.384879], [31.449711, 74.384842], [31.44968, 74.384791], [31.449668, 74.384754], [31.449663, 74.384716], [31.449664, 74.384677], [31.449672, 74.384639], [31.449698, 74.384584], [31.449737, 74.384541], [31.449786, 74.384515], [31.44984, 74.384509], [31.449892, 74.384523], [31.449938, 74.384556], [31.450029, 74.384468], [31.450373, 74.384193], [31.450501, 74.3841], [31.450586, 74.384042], [31.451127, 74.383599], [31.451602, 74.383237], [31.451924, 74.383029], [31.45222, 74.382864], [31.452508, 74.382713], [31.452699, 74.382609], [31.452924, 74.382483], [31.453027, 74.382418], [31.453271, 74.38226], [31.453694, 74.381998], [31.454068, 74.381727], [31.454276, 74.381537], [31.45454, 74.381318], [31.454562, 74.381211], [31.454567, 74.381187], [31.454657, 74.380762], [31.45496, 74.379238], [31.455037, 74.378856], [31.45508, 74.378644], [31.455139, 74.378351], [31.455379, 74.377296], [31.455726, 74.375553], [31.455976, 74.374306], [31.456097, 74.373715], [31.456146, 74.373455], [31.456166, 74.373317], [31.456175, 74.373214], [31.456178, 74.373091], [31.456174, 74.372946], [31.456163, 74.3728], [31.456135, 74.372544], [31.456112, 74.372358], [31.456093, 74.372243], [31.456076, 74.372159], [31.456051, 74.372055], [31.456014, 74.371938], [31.455972, 74.371808], [31.455911, 74.371644], [31.455621, 74.370958], [31.455578, 74.370858], [31.455349, 74.370283], [31.455118, 74.369742], [31.455058, 74.36959], [31.454969, 74.369331], [31.454945, 74.36927], [31.454587, 74.368372], [31.454237, 74.367509], [31.453865, 74.366622], [31.45349, 74.365697], [31.453437, 74.365569], [31.45293, 74.364332], [31.452699, 74.363768], [31.452346, 74.362906], [31.452172, 74.362484], [31.4519, 74.361788], [31.451783, 74.361495], [31.451377, 74.360475], [31.451183, 74.359989], [31.451035, 74.359623], [31.450779, 74.358985], [31.450648, 74.358658], [31.450498, 74.358288], [31.450374, 74.35798], [31.450313, 74.357828], [31.450043, 74.357159], [31.449713, 74.356363], [31.44954, 74.355943], [31.449456, 74.355761], [31.449376, 74.355602], [31.449235, 74.355253], [31.449124, 74.354981], [31.449034, 74.354784], [31.448967, 74.354622], [31.448804, 74.354244], [31.448756, 74.354173], [31.448697, 74.354109], [31.448632, 74.354073], [31.448466, 74.354022], [31.447429, 74.354295], [31.447234, 74.354412], [31.44697, 74.354487], [31.446532, 74.354563], [31.445973, 74.35466], [31.44536, 74.354762], [31.444723, 74.354895], [31.444664, 74.354907], [31.444616, 74.354915], [31.444566, 74.354909], [31.444515, 74.354884], [31.444473, 74.354846], [31.444441, 74.354795], [31.444421, 74.35473], [31.444417, 74.354672], [31.444424, 74.35462], [31.444446, 74.354557], [31.444476, 74.354514], [31.444513, 74.354492], [31.444586, 74.354468], [31.444995, 74.354413], [31.44538, 74.354333], [31.44594, 74.354233], [31.446448, 74.354152], [31.446847, 74.354093], [31.447317, 74.354036], [31.44741, 74.354064], [31.447996, 74.353907], [31.448101, 74.353872], [31.44855, 74.353738], [31.449013, 74.353607], [31.4504, 74.353173], [31.45083, 74.353063], [31.451287, 74.352954], [31.451773, 74.352858], [31.452119, 74.352764], [31.452919, 74.352524], [31.453782, 74.352271], [31.455007, 74.351855], [31.455697, 74.351595], [31.456643, 74.351204], [31.456808, 74.351151], [31.457426, 74.350925], [31.457549, 74.350884], [31.457666, 74.350853], [31.457792, 74.350827], [31.457864, 74.350805], [31.458234, 74.350667], [31.458675, 74.350489], [31.461076, 74.349501], [31.463317, 74.348501], [31.463638, 74.348368], [31.465589, 74.347559], [31.466702, 74.347141], [31.467091, 74.346977], [31.468141, 74.346541], [31.468819, 74.346244], [31.469178, 74.346073], [31.470314, 74.34558], [31.471519, 74.345066], [31.472122, 74.344813], [31.472946, 74.34448], [31.473512, 74.344248], [31.474005, 74.344043], [31.474659, 74.343815], [31.475161, 74.343615], [31.476809, 74.34294], [31.476931, 74.342891], [31.477998, 74.342413], [31.478186, 74.342035], [31.478248, 74.341943], [31.478892, 74.34032], [31.479383, 74.33915], [31.481191, 74.33465], [31.481199, 74.334635], [31.482624, 74.331136], [31.482174, 74.330844], [31.481925, 74.330665], [31.481734, 74.330497], [31.481305, 74.33006], [31.481107, 74.329808], [31.480928, 74.329551], [31.480789, 74.329342], [31.48067, 74.329139], [31.480618, 74.329032], [31.480544, 74.328881], [31.480452, 74.328693], [31.480243, 74.32811], [31.480125, 74.327679], [31.480045, 74.327342], [31.479982, 74.327029], [31.479948, 74.326652], [31.479941, 74.326451], [31.479937, 74.326359], [31.479935, 74.326068], [31.479939, 74.325838], [31.479954, 74.325591], [31.479955, 74.325565], [31.479995, 74.32518], [31.480019, 74.325009], [31.480041, 74.324891], [31.480093, 74.324704], [31.480212, 74.324357], [31.480405, 74.323833], [31.48046, 74.323877], [31.481586, 74.324536]],
-                {"bubblingMouseEvents": true, "color": "#ff7f00", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#ff7f00", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.88, "smoothFactor": 1.0, "stroke": true, "weight": 4.5}
-            ).addTo(feature_group_0a7cf7d34e8ccb7d93be09908facb00b);
+                {"bubblingMouseEvents": true, "color": "#7A3E05", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#7A3E05", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.92, "smoothFactor": 1.0, "stroke": true, "weight": 4.5}
+            ).addTo(feature_group_ae9b0f182ce2e47c4c837f073905787d);
         
     
-            poly_line_043704ac4386920e2fcee14819171106.bindTooltip(
+            poly_line_cfff715a31449f59d79bbe074d73fe91.bindTooltip(
                 `<div>
-                     <b>Peripheral Ring Detour (DHA Phase 6 -> Model Town)</b><br>Road: 17.25 km vs Straight: 11.54 km<br>Circuity: <b>1.50x</b> | Base Drive: 19.9 min
+                     <b>Peripheral Ring Detour (DHA Phase 6 to Model Town)</b><br>By road 17.25 km, straight line 11.54 km<br>Road is <b>1.50×</b> longer, about 20 min of driving
                  </div>`,
                 {
   "sticky": true,
@@ -688,76 +678,68 @@
             );
         
     
-            var circle_marker_1bd34d2a01e2b122e376505264df736d = L.circleMarker(
+            var circle_marker_a8bd252819529ecb8702a9a752a613df = L.circleMarker(
                 [31.4685, 74.446],
-                {"bubblingMouseEvents": true, "color": "#ff7f00", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#ff7f00", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(feature_group_0a7cf7d34e8ccb7d93be09908facb00b);
+                {"bubblingMouseEvents": true, "color": "#FFFDF9", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#7A3E05", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_ae9b0f182ce2e47c4c837f073905787d);
         
     
-        var popup_b99fc4de0801dae8ad44ce5356587ad5 = L.popup({
-  "maxWidth": "100%",
-});
-
-        
-            
-                var html_bda8127a781d0de1205a58cc2117ea07 = $(`<div id="html_bda8127a781d0de1205a58cc2117ea07" style="width: 100.0%; height: 100.0%;">Origin: Peripheral Ring Detour (DHA Phase 6 -> Model Town)</div>`)[0];
-                popup_b99fc4de0801dae8ad44ce5356587ad5.setContent(html_bda8127a781d0de1205a58cc2117ea07);
-            
-        
-
-        circle_marker_1bd34d2a01e2b122e376505264df736d.bindPopup(popup_b99fc4de0801dae8ad44ce5356587ad5)
-        ;
-
+            circle_marker_a8bd252819529ecb8702a9a752a613df.bindTooltip(
+                `<div>
+                     Start: Peripheral Ring Detour (DHA Phase 6 to Model Town)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
         
     
-    
-            var circle_marker_2e87fe8eed21caea0693343bb2a72aa9 = L.circleMarker(
+            var circle_marker_d36291c760743c352530e6bd98fd2abf = L.circleMarker(
                 [31.4839, 74.3257],
-                {"bubblingMouseEvents": true, "color": "#111111", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#111111", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 3}
-            ).addTo(feature_group_0a7cf7d34e8ccb7d93be09908facb00b);
+                {"bubblingMouseEvents": true, "color": "#FFFDF9", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1C1A16", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_ae9b0f182ce2e47c4c837f073905787d);
         
     
-        var popup_8e221d0cf778563461ec139bc53fbf32 = L.popup({
-  "maxWidth": "100%",
-});
-
-        
-            
-                var html_7163ba86ec2b87087af468392e315b44 = $(`<div id="html_7163ba86ec2b87087af468392e315b44" style="width: 100.0%; height: 100.0%;">Dropoff: Peripheral Ring Detour (DHA Phase 6 -> Model Town)</div>`)[0];
-                popup_8e221d0cf778563461ec139bc53fbf32.setContent(html_7163ba86ec2b87087af468392e315b44);
-            
-        
-
-        circle_marker_2e87fe8eed21caea0693343bb2a72aa9.bindPopup(popup_8e221d0cf778563461ec139bc53fbf32)
-        ;
-
+            circle_marker_d36291c760743c352530e6bd98fd2abf.bindTooltip(
+                `<div>
+                     Drop-off: Peripheral Ring Detour (DHA Phase 6 to Model Town)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
         
     
-    
-            feature_group_0a7cf7d34e8ccb7d93be09908facb00b.addTo(map_ff79112635f299dd68b984fd6eacdfb7);
+            feature_group_ae9b0f182ce2e47c4c837f073905787d.addTo(map_947884d8a6a74ff0ea64cad06f5868f3);
         
     
-            var layer_control_df8de7a6f27fdfccfd555b13c611dde5_layers = {
+        (function(){
+          var ctl = L.control({position: 'bottomleft'});
+          ctl.onAdd = function(){ var d = L.DomUtil.create('div', 'leaflet-control'); d.innerHTML = "<div class=\"raftar-key\"><b>Map key</b><div><i class=\"dash\" style=\"border-top-color:#5F574B;\"></i>Straight line</div><div><i class=\"line\" style=\"border-top-color:#E08A1E;\"></i>Road route (one colour per corridor)</div><div><i class=\"\" style=\"background:#1C1A16;\"></i>Drop-off</div></div>"; return d; };
+          ctl.addTo(map_947884d8a6a74ff0ea64cad06f5868f3);
+        })();
+        
+    
+            var layer_control_efc578df15ac49878b4b0c73af03284e_layers = {
                 base_layers : {
-                    "cartodbpositron" : tile_layer_39716c5070431dbde981aa58200ac0a9,
                 },
                 overlays :  {
-                    "Canal Bank U-Turn Trap (Johar Town -\u003e Muslim Town)" : feature_group_c83bff30d747121bab24c66df3198af8,
-                    "Railway \u0026 Cantt Barrier (Gulberg III -\u003e Saddar Cantt)" : feature_group_8a1eca11b4fa45c871c46a5eae4b64b0,
-                    "Ravi River Bridge Bottleneck (Walled City -\u003e Shahdara)" : feature_group_cbdbfc247ecd13895de65270c453d4e3,
-                    "Dense Old Streets (Anarkali -\u003e Garhi Shahu)" : feature_group_ad902547bbd45cea352e06940c9cdb8b,
-                    "Peripheral Ring Detour (DHA Phase 6 -\u003e Model Town)" : feature_group_0a7cf7d34e8ccb7d93be09908facb00b,
+                    "Canal Bank U-Turn Trap (Johar Town to Muslim Town)" : feature_group_f12c4e6314c95eb5432dedbf84e7505d,
+                    "Railway \u0026 Cantt Barrier (Gulberg III to Saddar Cantt)" : feature_group_b39e77d4ee1d6d9641c3cf14a70bb036,
+                    "Ravi River Bridge Bottleneck (Walled City to Shahdara)" : feature_group_3e12e9eb99918279f4cc463e8682a184,
+                    "Dense Old Streets (Anarkali to Garhi Shahu)" : feature_group_87eef92c2f1778e2b9380d7a8f3efccf,
+                    "Peripheral Ring Detour (DHA Phase 6 to Model Town)" : feature_group_ae9b0f182ce2e47c4c837f073905787d,
                 },
             };
-            let layer_control_df8de7a6f27fdfccfd555b13c611dde5 = L.control.layers(
-                layer_control_df8de7a6f27fdfccfd555b13c611dde5_layers.base_layers,
-                layer_control_df8de7a6f27fdfccfd555b13c611dde5_layers.overlays,
+            let layer_control_efc578df15ac49878b4b0c73af03284e = L.control.layers(
+                layer_control_efc578df15ac49878b4b0c73af03284e_layers.base_layers,
+                layer_control_efc578df15ac49878b4b0c73af03284e_layers.overlays,
                 {
   "position": "topright",
   "collapsed": false,
   "autoZIndex": true,
 }
-            ).addTo(map_ff79112635f299dd68b984fd6eacdfb7);
+            ).addTo(map_947884d8a6a74ff0ea64cad06f5868f3);
 
         
 </script>

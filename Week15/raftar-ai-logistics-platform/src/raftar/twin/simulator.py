@@ -6,7 +6,6 @@ from dataclasses import dataclass, field
 import json
 from pathlib import Path
 import h3
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import simpy
@@ -707,45 +706,6 @@ def validate_twin_against_postgis(datasets: list[DayTwinDataset]) -> tuple[pd.Da
     val_df = pd.DataFrame(comparison_rows)
     val_df.to_csv(settings.processed_dir / "day4_twin_validation_table.csv", index=False)
 
-    # Plot 2-panel validation chart: Day-by-Day Mean/P90 Tracking + Normalized Parity Bars
-    fig, axes = plt.subplots(1, 2, figsize=(13.2, 4.8), dpi=160)
-    dates_short = [ds.sim_date[5:] for ds in datasets]
-    x = np.arange(len(dates_short))
-
-    axes[0].plot(x, gt_means, "o-", color="#141413", lw=2.0, label="PostGIS Actual Mean (min)")
-    axes[0].plot(x, tw_means, "s--", color="#2563eb", lw=2.0, label="SimPy Twin Mean (min)")
-    axes[0].plot(x, gt_p90s, "^-", color="#5c5c58", lw=1.6, alpha=0.85, label="PostGIS Actual P90 (min)")
-    axes[0].plot(x, tw_p90s, "d--", color="#0891b2", lw=1.6, alpha=0.9, label="SimPy Twin P90 (min)")
-    axes[0].set_xticks(x)
-    axes[0].set_xticklabels(dates_short, rotation=30, fontsize=8.5)
-    axes[0].set_ylabel("Delivery Duration (minutes)")
-    axes[0].set_title("10-Day Trajectory Parity: PostGIS vs. SimPy Digital Twin", fontsize=10.5, fontweight="bold")
-    axes[0].grid(True, alpha=0.25)
-    axes[0].legend(fontsize=8, loc="upper left")
-
-    labels = ["Mean ETA\n(min)", "P90 ETA\n(min)", "On-Time\n(%)", "Linehaul\n(kmx10)", "Util\n(%)", "COD Ref\n(%x10)"]
-    scale = [1.0, 1.0, 1.0, 10.0, 1.0, 10.0]
-    p_vals = [comparison_rows[i]["postgis_actual"] * scale[i] for i in range(6)]
-    t_vals = [comparison_rows[i]["simpy_digital_twin"] * scale[i] for i in range(6)]
-    xb = np.arange(len(labels))
-    w = 0.36
-    axes[1].bar(xb - w / 2, p_vals, width=w, color="#1f2937", label="PostGIS Ground Truth")
-    axes[1].bar(xb + w / 2, t_vals, width=w, color="#2563eb", label="SimPy Digital Twin")
-    axes[1].set_xticks(xb)
-    axes[1].set_xticklabels(labels, fontsize=8.5)
-    axes[1].set_ylabel("Metric Value (km & COD scaled x10)")
-    axes[1].set_title(
-        f"Aggregate KPI Calibration (Mean Rel. Error = {val_df['rel_error_pct'].mean():.2f}%)",
-        fontsize=10.5,
-        fontweight="bold",
-    )
-    axes[1].grid(True, axis="y", alpha=0.25)
-    axes[1].legend(fontsize=8.5)
-
-    fig.tight_layout()
-    fig_path = settings.figures_day4_dir / "01_digital_twin_validation.png"
-    fig.savefig(fig_path)
-    plt.close(fig)
 
     summary = {
         "days_validated": len(datasets),
@@ -767,6 +727,9 @@ def validate_twin_against_postgis(datasets: list[DayTwinDataset]) -> tuple[pd.Da
             for i, ds in enumerate(datasets)
         ],
     }
+    from raftar.viz.figures import twin_validation
+
+    fig_path = twin_validation(pd.DataFrame(summary["daily_trajectory"]), val_df)
     (settings.processed_dir / "day4_twin_validation.json").write_text(
         json.dumps(summary, indent=2), encoding="utf-8"
     )

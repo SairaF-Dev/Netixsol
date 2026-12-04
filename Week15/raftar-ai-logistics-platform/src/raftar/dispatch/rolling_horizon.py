@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
@@ -346,31 +345,9 @@ def simulate_rolling_horizon_reoptimization(seed: int = 404) -> tuple[pd.DataFra
         json.dumps(metrics, indent=2), encoding="utf-8"
     )
 
-    # Plot Directional Batching + Rolling-Horizon Stability
-    fig, axes = plt.subplots(1, 2, figsize=(13.2, 4.9), dpi=140)
-    ax1, ax2 = axes
+    # Plot batching + rolling-horizon stability (shared style in raftar.viz)
+    from raftar.viz.figures import batching_rolling
 
-    b_labels = ["Unbatched FIFO\nBundles", "Directional Polar\nCorridor Batching"]
-    b_kms = [batch_metrics["fifo_unbatched_total_km"], batch_metrics["directional_batched_total_km"]]
-    bars = ax1.bar(b_labels, b_kms, width=0.45, color=["#94a3b8", "#16a34a"])
-    ax1.set_ylabel("Total Fleet Road Distance (km)")
-    ax1.set_title(f"Task 4A: Directional Batching Saves {batch_metrics['batching_km_saved_pct']:.1f}% Road Km")
-    ax1.grid(alpha=0.25, axis="y")
-    for b in bars:
-        ax1.text(b.get_x() + b.get_width() / 2, b.get_height() + 2.0, f"{b.get_height():.1f} km", ha="center", fontweight="bold")
-
-    t_x = [r["minute"] for r in logs_free]
-    ax2.plot(t_x, [r["cumulative_churn_switches"] for r in logs_free], marker="o", lw=2.2, color="#dc2626", label=f"Unconstrained Re-Solve ({churn_free_pct:.1f}% churn)")
-    ax2.plot(t_x, [r["cumulative_churn_switches"] for r in logs_lock], marker="s", lw=2.2, color="#2563eb", label=f"Freeze-Locked Rolling OR-Tools ({churn_lock_pct:.1f}% churn)")
-    ax2.set_xlabel("Rolling Horizon Minute (Re-optimizing every 5 min)")
-    ax2.set_ylabel("Cumulative Rider Stop Reassignments")
-    ax2.set_title("Task 4B: Route Stability Under Arrivals, Cancellations & Failures")
-    ax2.legend()
-    ax2.grid(alpha=0.25)
-
-    plt.tight_layout()
-    fig_path = settings.figures_day3_dir / "03_batching_and_rolling_stability.png"
-    fig.savefig(fig_path)
-    plt.close(fig)
+    fig_path = batching_rolling(metrics)
 
     return df_logs, metrics, fig_path

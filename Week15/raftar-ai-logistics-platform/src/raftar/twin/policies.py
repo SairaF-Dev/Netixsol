@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
-import matplotlib.pyplot as plt
 import numpy as np
 from ortools.constraint_solver import pywrapcp, routing_enums_pb2
 import pandas as pd
@@ -589,68 +588,10 @@ def benchmark_10day_dispatch_policies(datasets: list[DayTwinDataset]) -> tuple[p
     summary_df["cost_saved_vs_greedy_pct"] = ((1.0 - summary_df["cost_per_order_pkr"] / greedy_cost) * 100.0).round(2)
     summary_df.to_csv(settings.processed_dir / "day4_policy_10day_summary.csv", index=False)
 
-    # Generate 3-panel publication chart
-    fig, axes = plt.subplots(1, 3, figsize=(15.0, 4.7), dpi=160)
-    colors = {
-        "1_Greedy_Immediate": "#dc2626",
-        "2_Hungarian_Batch_5m": "#d97706",
-        "3_ORTools_Rolling_VRP": "#1d4ed8",
-    }
-    short_names = {
-        "1_Greedy_Immediate": "Greedy Immediate",
-        "2_Hungarian_Batch_5m": "Hungarian 5m Batch",
-        "3_ORTools_Rolling_VRP": "OR-Tools Rolling VRP",
-    }
+    # 3-panel comparison chart (shared style in raftar.viz)
+    from raftar.viz.figures import policies_10day
 
-    # Panel 1: 10-Day Daily Cost per Order Trajectory
-    for pol, grp in daily_df.groupby("policy_name"):
-        grp_s = grp.sort_values("sim_date")
-        axes[0].plot(
-            [d[5:] for d in grp_s["sim_date"]],
-            grp_s["cost_per_order_pkr"],
-            "o-",
-            color=colors[pol],
-            lw=2.0,
-            label=short_names[pol],
-        )
-    axes[0].set_title("Daily Cost per Delivered Order (10 Simulated Days)", fontsize=10, fontweight="bold")
-    axes[0].set_ylabel("Operational Cost (PKR / Order)")
-    axes[0].tick_params(axis="x", rotation=32, labelsize=8)
-    axes[0].grid(True, alpha=0.25)
-    axes[0].legend(fontsize=8)
-
-    # Panel 2: Km per Order Breakdown (Linehaul vs Deadhead+Return)
-    x_p = np.arange(len(summary_df))
-    lh_vals = (summary_df["km_per_order"] - summary_df["deadhead_km_per_order"]).to_numpy()
-    dh_vals = summary_df["deadhead_km_per_order"].to_numpy()
-    axes[1].bar(x_p, lh_vals, width=0.52, color="#334155", label="Customer Linehaul / Chained km")
-    axes[1].bar(x_p, dh_vals, bottom=lh_vals, width=0.52, color="#f97316", label="Empty Deadhead & Return km")
-    for idx_b, tot_k in enumerate(summary_df["km_per_order"]):
-        axes[1].text(idx_b, tot_k + 0.12, f"{tot_k:.2f} km", ha="center", fontsize=8.5, fontweight="bold")
-    axes[1].set_xticks(x_p)
-    axes[1].set_xticklabels([short_names[p] for p in summary_df["policy_name"]], rotation=12, fontsize=8.5)
-    axes[1].set_ylabel("Total Road Kilometers / Order")
-    axes[1].set_title("10-Day Mean Road Distance per Order", fontsize=10, fontweight="bold")
-    axes[1].set_ylim(0, max(summary_df["km_per_order"]) * 1.18)
-    axes[1].grid(True, axis="y", alpha=0.25)
-    axes[1].legend(fontsize=8)
-
-    # Panel 3: On-Time SLA % vs Fleet Utilization %
-    w = 0.36
-    axes[2].bar(x_p - w / 2, summary_df["on_time_pct"], width=w, color="#16a34a", label="On-Time SLA (%)")
-    axes[2].bar(x_p + w / 2, summary_df["utilization_pct"], width=w, color="#2563eb", label="Fleet Utilization (%)")
-    axes[2].set_xticks(x_p)
-    axes[2].set_xticklabels([short_names[p] for p in summary_df["policy_name"]], rotation=12, fontsize=8.5)
-    axes[2].set_ylabel("Percentage (%)")
-    axes[2].set_ylim(0, 108)
-    axes[2].set_title("On-Time Reliability vs. Active Fleet Load", fontsize=10, fontweight="bold")
-    axes[2].grid(True, axis="y", alpha=0.25)
-    axes[2].legend(fontsize=8, loc="lower right")
-
-    fig.tight_layout()
-    fig_path = settings.figures_day4_dir / "02_dispatch_policies_10day_comparison.png"
-    fig.savefig(fig_path)
-    plt.close(fig)
+    fig_path = policies_10day(daily_df, summary_df)
 
     summary_payload = {
         "policies": summary_df.to_dict(orient="records"),

@@ -30,7 +30,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <title>RaftarExpress — Lahore AI Logistics Platform</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -38,76 +38,76 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <style>
+    /*
+      VOICE   an ops lead briefing a colleague: plain words, one number that matters per tile
+      IDEA    a dispatch board on warm paper; ink for structure, amber only where the answer is
+      COLOUR  paper #F7F4EE, ink #1C1A16, amber marks #E08A1E, amber text #9A520A; green/red only for status
+      TYPE    Instrument Sans for everything; IBM Plex Mono only for numbers in tables and readouts
+      LAYOUT  quiet sidebar, page title on the paper (no banner box), cards with hairline borders
+    */
     :root {
-      --bg: #f4f4f1;
-      --surface: #ffffff;
-      --sidebar-bg: #fbfbfa;
-      --border: #dfdfd9;
-      --border-strong: #b8b8b0;
-      --ink: #141413;
-      --muted: #52524e;
-      --subtle: #eeeeea;
-      --accent: #1d4ed8;
-      --accent-hover: #1e40af;
-      --accent-soft: #eff6ff;
-      --accent-bd: #bfdbfe;
-      --pos-ink: #166534;
-      --pos-bg: #ecfdf5;
-      --pos-bd: #bbf7d0;
-      --warn-ink: #92400e;
-      --warn-bg: #fffbeb;
-      --warn-bd: #fde68a;
-      --neg-ink: #991b1b;
-      --neg-bg: #fef2f2;
-      --neg-bd: #fecaca;
+      --bg: #f7f4ee;
+      --surface: #fffdf9;
+      --sidebar-bg: #f1ede4;
+      --border: #e4ddcf;
+      --border-strong: #c9bfab;
+      --ink: #1c1a16;
+      --ink-2: #3c3830;
+      --muted: #6b6356;
+      --subtle: #efe9dd;
+      --track: #efe9dd;
+      --mark: #e08a1e;          /* amber for bars, sliders, highlights (never for small text) */
+      --mark-soft: #fbead2;
+      --accent: #9a520a;        /* amber dark enough for text and for white-on-amber */
+      --accent-hover: #7f4308;
+      --accent-soft: #fbead2;
+      --accent-bd: #f0cf9e;
+      --neutral-mark: #c4baa6;
+      --pos-ink: #1f6b4f;
+      --pos-bg: #e1efe7;
+      --pos-bd: #bfdccc;
+      --warn-ink: #8a4a06;
+      --warn-bg: #fbead2;
+      --warn-bd: #f0cf9e;
+      --neg-ink: #b3361f;
+      --neg-bg: #f9e3dd;
+      --neg-bd: #efc0b4;
+      --sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --num: "IBM Plex Mono", ui-monospace, monospace;
     }
     * { box-sizing: border-box; }
     html { font-size: 16px; height: 100%; margin: 0; }
     body {
       height: 100%;
       margin: 0;
-      font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: var(--sans);
       background: var(--bg);
       color: var(--ink);
-      font-size: 0.875rem; /* 14px base body */
-      line-height: 1.5;
+      font-size: 0.875rem;
+      line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
-    .mono {
-      font-family: "IBM Plex Mono", monospace;
-      font-variant-numeric: tabular-nums;
+    .mono { font-family: var(--num); font-variant-numeric: tabular-nums; }
+    strong { font-weight: 600; }
+    code {
+      font-family: var(--num);
+      font-size: 0.92em;
+      background: var(--subtle);
+      padding: 1px 5px;
+      border-radius: 3px;
     }
     .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
     }
     .skip-link {
-      position: fixed;
-      top: -48px;
-      left: 16px;
-      z-index: 100;
-      background: var(--ink);
-      color: #ffffff;
-      padding: 10px 14px;
-      border-radius: 4px;
-      font-size: 0.8125rem;
-      font-weight: 600;
-      text-decoration: none;
+      position: fixed; top: -48px; left: 16px; z-index: 100;
+      background: var(--ink); color: #fff; padding: 10px 14px; border-radius: 5px;
+      font-size: 0.8125rem; font-weight: 600; text-decoration: none;
     }
     .skip-link:focus { top: 12px; }
-    button:focus-visible,
-    a:focus-visible,
-    input:focus-visible,
-    select:focus-visible,
-    summary:focus-visible,
-    [tabindex]:focus-visible {
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible,
+    summary:focus-visible, [tabindex]:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
@@ -119,297 +119,104 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       }
     }
 
-    /* ---------------- APP SHELL & SIDEBAR ---------------- */
-    .app-shell {
-      display: grid;
-      grid-template-columns: 262px 1fr;
-      min-height: 100vh;
-    }
+    /* ---------------- shell & sidebar ---------------- */
+    .app-shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
     .sidebar {
       background: var(--sidebar-bg);
       border-right: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      z-index: 40;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+      display: flex; flex-direction: column; z-index: 40;
     }
-    .brand-block {
-      padding: 15px 16px 13px;
-      border-bottom: 1px solid var(--border);
-    }
-    .brand-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .brand-title {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-      color: var(--ink);
-    }
+    .brand-block { padding: 20px 20px 14px; }
+    .brand-row { display: flex; align-items: center; gap: 9px; }
     .brand-badge {
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 2px 7px;
-      background: var(--ink);
-      color: #ffffff;
-      border-radius: 3px;
-      letter-spacing: 0.03em;
+      width: 11px; height: 11px; border-radius: 2px; background: var(--mark);
+      transform: skewX(-14deg); flex: none;
     }
-    .brand-sub {
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
+    .brand-title { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+    .brand-sub { font-size: 0.8125rem; color: var(--muted); margin-top: 3px; padding-left: 20px; }
 
-    .nav-scroll { padding: 10px 10px 20px; flex: 1; }
-    .nav-group { margin-bottom: 14px; }
+    .nav-scroll { padding: 4px 12px 20px; flex: 1; }
+    .nav-group { margin-bottom: 10px; }
     .nav-group-label {
-      font-size: 0.75rem; /* 12px minimum floor */
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      padding: 4px 8px 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      font-size: 0.75rem; font-weight: 500; color: var(--muted);
+      padding: 12px 10px 4px; display: flex; gap: 6px; align-items: baseline;
     }
-    .nav-group-tag {
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 0.75rem;
-      color: var(--muted); /* 7.52:1 WCAG AAA contrast on #fbfbfa */
-      font-weight: 600;
-    }
+    .nav-group-tag { font-weight: 600; color: var(--ink-2); order: -1; }
     .side-btn {
-      width: 100%;
-      min-height: 36px; /* Fitts's Law >=36px hit height */
-      text-align: left;
-      background: transparent;
-      border: 1px solid transparent;
-      border-left: 3px solid transparent;
-      color: #2f2f2c;
-      font-family: inherit;
-      font-size: 0.8125rem;
-      font-weight: 500;
-      padding: 7px 10px;
-      border-radius: 4px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
+      width: 100%; min-height: 34px; text-align: left;
+      background: transparent; border: 0; border-radius: 6px;
+      color: var(--ink-2); font-family: inherit; font-size: 0.875rem; font-weight: 500;
+      padding: 6px 10px; cursor: pointer; display: flex; align-items: center;
       transition: background 0.12s ease, color 0.12s ease;
     }
-    .side-btn:hover {
-      background: var(--subtle);
-      color: var(--ink);
-    }
-    .side-btn.active {
-      background: #ffffff;
-      color: var(--ink);
-      font-weight: 600;
-      border-color: var(--border);
-      border-left: 3px solid var(--accent);
-      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
-    }
+    .side-btn:hover { background: var(--subtle); color: var(--ink); }
+    .side-btn.active { background: var(--mark-soft); color: var(--accent); font-weight: 600; }
     .side-footer {
-      padding: 12px 14px;
-      border-top: 1px solid var(--border);
-      font-size: 0.75rem;
-      color: var(--muted);
-      background: #f7f7f5;
+      padding: 14px 20px; border-top: 1px solid var(--border);
+      font-size: 0.75rem; color: var(--muted); line-height: 1.5;
     }
 
-    /* ---------------- MAIN COLUMN & CONTEXT HEADER ---------------- */
-    .main-area {
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-    }
+    /* ---------------- top bar ---------------- */
+    .main-area { min-width: 0; display: flex; flex-direction: column; }
     .context-bar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      height: 52px;
-      background: var(--surface);
+      position: sticky; top: 0; z-index: 30; height: 52px;
+      background: rgba(247, 244, 238, 0.92);
+      backdrop-filter: blur(6px);
       border-bottom: 1px solid var(--border);
-      padding: 0 22px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      padding: 0 28px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
-    .crumb-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
+    .crumb-group { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .menu-toggle {
-      display: none;
-      min-width: 40px;
-      min-height: 40px;
-      align-items: center;
-      justify-content: center;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 4px;
-      padding: 6px 8px;
-      cursor: pointer;
-      color: var(--ink);
+      display: none; min-width: 40px; min-height: 40px; align-items: center; justify-content: center;
+      background: var(--surface); border: 1px solid var(--border-strong); border-radius: 6px;
+      padding: 6px 8px; cursor: pointer; color: var(--ink);
     }
-    .crumb-sec {
-      font-size: 0.75rem;
-      color: var(--muted);
-      font-weight: 500;
-      white-space: nowrap;
-    }
+    .crumb-sec { font-size: 0.8125rem; color: var(--muted); white-space: nowrap; }
     .crumb-sep { color: var(--border-strong); }
     .crumb-cur {
-      font-size: 0.875rem;
-      font-weight: 600;
-      color: var(--ink);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-size: 0.8125rem; font-weight: 600; color: var(--ink);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      white-space: nowrap;
-    }
-    .health-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.75rem;
-      padding: 5px 10px;
-      border-radius: 4px;
-      background: var(--pos-bg);
-      color: var(--pos-ink);
-      border: 1px solid var(--pos-bd);
-      font-weight: 600;
-    }
-    .health-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #16a34a;
-      display: inline-block;
-    }
+    .header-actions { display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+    .health-pill { display: inline-flex; align-items: center; gap: 7px; font-size: 0.8125rem; color: var(--muted); }
+    .health-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pos-ink); display: inline-block; }
     .ghost-btn {
-      min-height: 34px;
-      background: var(--surface);
-      color: var(--ink);
-      border: 1px solid var(--border-strong);
-      padding: 6px 12px;
-      font-family: inherit;
-      font-size: 0.75rem;
-      font-weight: 600;
-      border-radius: 4px;
-      cursor: pointer;
+      min-height: 34px; background: transparent; color: var(--ink);
+      border: 1px solid var(--border-strong); padding: 6px 12px;
+      font-family: inherit; font-size: 0.8125rem; font-weight: 500; border-radius: 6px; cursor: pointer;
     }
-    .ghost-btn:hover { background: var(--subtle); }
-
-    .drawer-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(20, 20, 19, 0.35);
-      z-index: 35;
-    }
+    .ghost-btn:hover { background: var(--surface); }
+    .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(28, 26, 22, 0.35); z-index: 35; }
     @media (max-width: 1040px) {
-      .app-shell { grid-template-columns: 1fr; }
+      .app-shell { grid-template-columns: minmax(0, 1fr); }
       .sidebar {
-        position: fixed;
-        left: 0;
-        top: 0;
-        bottom: 0;
-        width: 272px;
-        transform: translateX(-102%);
-        transition: transform 0.18s ease;
+        position: fixed; left: 0; top: 0; bottom: 0; width: 272px;
+        transform: translateX(-102%); transition: transform 0.18s ease;
       }
       .sidebar.open { transform: translateX(0); }
       .drawer-backdrop.open { display: block; }
-      .menu-toggle { display: inline-flex; align-items: center; }
+      .menu-toggle { display: inline-flex; }
       .health-pill { display: none; }
+      .context-bar { padding: 0 14px; }
     }
 
-    /* ---------------- VIEW CONTAINER & PLAIN-ENGLISH BANNER ---------------- */
-    .view {
-      display: none;
-      padding: 18px 22px 42px;
-      max-width: 1480px;
-      width: 100%;
-      margin: 0 auto;
-    }
+    /* ---------------- page heading ---------------- */
+    .view { display: none; padding: 30px 32px 56px; max-width: 1400px; width: 100%; margin: 0 auto; }
     .view.active { display: block; }
-
-    .view-intro {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--accent);
-      border-radius: 4px;
-      padding: 13px 16px;
-      margin-bottom: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 18px;
-    }
-    @media (max-width: 820px) { .view-intro { flex-direction: column; gap: 10px; } }
-    .vi-eyebrow {
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 0.75rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--accent);
-      margin-bottom: 4px;
-    }
+    .view-intro { margin-bottom: 24px; max-width: 820px; }
+    .vi-eyebrow { font-size: 0.8125rem; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
     .vi-title {
-      font-size: 1.125rem; /* 18px prominent section heading */
-      font-weight: 700;
-      letter-spacing: -0.015em;
-      margin: 0 0 6px;
-      color: var(--ink);
+      font-size: clamp(1.5rem, 2.4vw, 1.875rem); font-weight: 700; letter-spacing: -0.025em;
+      line-height: 1.15; margin: 0 0 10px; color: var(--ink); text-wrap: balance;
     }
-    .vi-desc {
-      margin: 0;
-      font-size: 0.875rem;
-      color: #2f2f2c;
-      max-width: 880px;
-      line-height: 1.55;
-    }
-    .vi-takeaway {
-      flex-shrink: 0;
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 6px 11px;
-      border-radius: 4px;
-      background: var(--pos-bg);
-      color: var(--pos-ink);
-      border: 1px solid var(--pos-bd);
-      white-space: nowrap;
-    }
+    .vi-desc { margin: 0; font-size: 0.96875rem; color: var(--ink-2); max-width: 68ch; line-height: 1.6; }
+    .vi-desc strong { color: var(--ink); }
+    .vi-takeaway { display: none; }
 
-    /* ---------------- LAYOUT GRIDS & CARDS ---------------- */
+    /* ---------------- grids & cards ---------------- */
     /* minmax(0, 1fr) stops wide nowrap tables from pushing columns past the viewport */
-    .workbench {
-      display: grid;
-      grid-template-columns: 334px minmax(0, 1fr);
-      gap: 16px;
-      align-items: start;
-    }
+    .workbench { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; align-items: start; }
     .split-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
     .split-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
     .split-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
@@ -419,441 +226,231 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     @media (max-width: 560px) {
       .split-4 { grid-template-columns: minmax(0, 1fr); }
       .kv-list li { flex-direction: column; gap: 2px; }
-      .kv-list .v { text-align: left; }
-      .view { padding: 14px 12px 32px; }
+      .view { padding: 20px 14px 40px; }
     }
 
-    .box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
-    }
+    .box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
     .box-hd {
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.75rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+      padding: 13px 16px 11px; border-bottom: 1px solid var(--border);
+      font-size: 0.875rem; font-weight: 600; color: var(--ink);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
     }
-    .box-bd { padding: 14px; }
+    .box-hd label { font-weight: 600; }
+    .box-bd { padding: 16px; }
 
-    .stat-tile {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      padding: 12px 14px;
-      border-radius: 4px;
-    }
-    .stat-tile.highlight {
-      border: 1.5px solid var(--accent);
-      background: #f8faff;
-    }
-    .stat-tile .sk {
-      font-size: 0.75rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      color: var(--muted);
-      letter-spacing: 0.03em;
-    }
+    .stat-tile { border: 1px solid var(--border); background: var(--surface); padding: 14px 16px 13px; border-radius: 8px; }
+    .stat-tile .sk { font-size: 0.8125rem; color: var(--muted); }
     .stat-tile .sv {
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 1.375rem; /* 22px crisp KPI hierarchy */
-      font-weight: 700;
-      margin-top: 4px;
-      color: var(--ink);
+      font-family: var(--sans); font-variant-numeric: tabular-nums;
+      font-size: clamp(1.375rem, 2vw, 1.75rem); font-weight: 600; letter-spacing: -0.02em;
+      margin: 4px 0 2px; color: var(--ink); line-height: 1.2;
     }
-    .stat-tile .ss {
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
+    .stat-tile.highlight .sv { color: var(--accent); }
+    .stat-tile .ss { font-size: 0.8125rem; color: var(--muted); }
 
-    /* ---------------- SEMANTIC PILLS ---------------- */
+    /* ---------------- status pills ---------------- */
     .pill {
-      display: inline-block;
-      padding: 1.5px 6.5px;
-      border-radius: 3px;
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 11px;
-      font-weight: 600;
-      border: 1px solid transparent;
+      display: inline-block; padding: 2px 9px; border-radius: 99px;
+      font-family: var(--sans); font-size: 0.75rem; font-weight: 500; white-space: nowrap;
     }
-    .pill-pos { color: var(--pos-ink); background: var(--pos-bg); border-color: var(--pos-bd); }
-    .pill-warn { color: var(--warn-ink); background: var(--warn-bg); border-color: var(--warn-bd); }
-    .pill-neg { color: var(--neg-ink); background: var(--neg-bg); border-color: var(--neg-bd); }
-    .pill-info { color: var(--accent); background: var(--accent-soft); border-color: var(--accent-bd); }
-    .pill-neutral { color: var(--muted); background: var(--subtle); border-color: var(--border); }
-
+    .pill-pos { color: var(--pos-ink); background: var(--pos-bg); }
+    .pill-warn { color: var(--warn-ink); background: var(--warn-bg); }
+    .pill-neg { color: var(--neg-ink); background: var(--neg-bg); }
+    .pill-info { color: var(--ink-2); background: var(--subtle); }
+    .pill-neutral { color: var(--muted); background: var(--subtle); }
     .tier-tag {
-      display: inline-block;
-      padding: 2px 7px;
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 11px;
-      font-weight: 600;
-      border-radius: 3px;
-      border: 1px solid currentColor;
+      display: inline-block; padding: 2px 9px; font-size: 0.75rem; font-weight: 600;
+      border-radius: 99px; border: 1px solid currentColor; white-space: nowrap;
     }
 
-    /* ---------------- OVERVIEW PIPELINE CARDS ---------------- */
-    .stage-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-      margin-bottom: 16px;
-    }
-    @media (max-width: 1180px) { .stage-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 680px) { .stage-grid { grid-template-columns: 1fr; } }
+    /* ---------------- overview stage cards ---------------- */
+    .stage-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    @media (max-width: 1180px) { .stage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 680px) { .stage-grid { grid-template-columns: minmax(0, 1fr); } }
     .stage-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-top: 3px solid var(--ink);
-      border-radius: 4px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
     }
-    .stage-card.s-accent { border-top-color: var(--accent); }
-    .stage-step {
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 10.5px;
-      font-weight: 600;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+    .stage-step { font-size: 0.8125rem; font-weight: 500; color: var(--muted); }
+    .stage-title { font-size: 1rem; font-weight: 600; margin: 2px 0 6px; letter-spacing: -0.01em; }
+    .stage-story { font-size: 0.875rem; color: var(--ink-2); margin: 0; line-height: 1.55; }
+    .stage-links { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+    .stage-links .chip-btn {
+      background: none; border: 0; padding: 4px 0; min-height: 0; color: var(--accent);
+      font-weight: 600; text-decoration: underline; text-decoration-color: var(--accent-bd);
+      text-underline-offset: 3px;
     }
-    .stage-title { font-size: 14.5px; font-weight: 700; margin: 3px 0 6px; }
-    .stage-story { font-size: 12.5px; color: #3d3d39; margin: 0 0 8px; line-height: 1.5; }
-    .stage-links { display: flex; flex-wrap: wrap; gap: 6px; }
+    .stage-links .chip-btn:hover { background: none; color: var(--accent-hover); text-decoration-color: currentColor; }
     .chip-btn {
-      min-height: 34px;
-      background: var(--subtle);
-      color: var(--ink);
-      border: 1px solid var(--border-strong);
-      border-radius: 4px;
-      padding: 6px 11px;
-      font-family: inherit;
-      font-size: 0.75rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.12s ease, color 0.12s ease;
+      min-height: 34px; background: var(--surface); color: var(--ink);
+      border: 1px solid var(--border-strong); border-radius: 99px; padding: 5px 13px;
+      font-family: inherit; font-size: 0.8125rem; font-weight: 500; cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
     }
-    .chip-btn:hover {
-      background: var(--ink);
-      color: #ffffff;
-      border-color: var(--ink);
-    }
-    .chip-btn.active {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
+    .chip-btn:hover { background: var(--subtle); border-color: var(--ink-2); }
+    .chip-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
 
-    /* ---------------- TABLES & CONTROLS ---------------- */
+    /* ---------------- tables & controls ---------------- */
     table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
-    th, td { padding: 8px 10px; border-bottom: 1px solid #ecece8; text-align: left; white-space: nowrap; }
+    th, td { padding: 8px 12px; border-bottom: 1px solid #efe9de; text-align: left; white-space: nowrap; }
     th {
-      background: #f9f9f7;
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 2;
+      background: var(--surface); color: var(--muted); font-weight: 500; font-size: 0.75rem;
+      border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 2;
     }
-    td.num, th.num {
-      text-align: right;
-      font-family: "IBM Plex Mono", monospace;
-      font-variant-numeric: tabular-nums;
-    }
-    tr:hover td { background: #f8f9fc; }
-    tr.selected-row td { background: var(--accent-soft) !important; font-weight: 600; }
+    td.num, th.num { text-align: right; font-family: var(--num); font-variant-numeric: tabular-nums; }
+    th.num { font-family: var(--sans); }
+    tr:hover td { background: #fbf7f0; }
+    tr.selected-row td { background: var(--mark-soft) !important; font-weight: 600; }
     .order-select-btn {
-      background: transparent;
-      border: 1px solid var(--border-strong);
-      border-radius: 3px;
-      padding: 4px 8px;
-      min-height: 28px;
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--ink);
-      cursor: pointer;
+      background: transparent; border: 1px solid var(--border-strong); border-radius: 5px;
+      padding: 3px 8px; min-height: 28px; font-family: var(--num); font-size: 0.75rem;
+      font-weight: 500; color: var(--ink); cursor: pointer;
     }
-    .order-select-btn[aria-pressed="true"] {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-    .layer-fieldset {
-      border: none;
-      padding: 0;
-      margin: 0;
-    }
+    .order-select-btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .layer-fieldset { border: none; padding: 0; margin: 0; }
     .scroll-table { max-height: 320px; overflow: auto; }
 
-    .layer-list { display: flex; flex-direction: column; gap: 5px; }
+    .layer-list { display: flex; flex-direction: column; gap: 4px; }
     .layer-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      padding: 7.5px 9px;
-      border: 1px solid transparent;
-      border-radius: 3px;
-      cursor: pointer;
-      font-size: 12.8px;
+      display: flex; align-items: flex-start; gap: 9px; padding: 8px 10px;
+      border: 1px solid transparent; border-radius: 6px; cursor: pointer; font-size: 0.8125rem;
     }
     .layer-item:hover { background: var(--subtle); }
-    .layer-item.selected {
-      background: var(--accent-soft);
-      border-color: var(--accent-bd);
-      font-weight: 600;
-      color: var(--ink);
-    }
+    .layer-item.selected { background: var(--mark-soft); border-color: var(--accent-bd); font-weight: 600; }
     .layer-item input { margin-top: 3px; accent-color: var(--accent); }
 
-    .kv-list { margin: 0; padding: 0; list-style: none; font-size: 12.5px; }
-    .kv-list li {
-      display: flex;
-      justify-content: space-between;
-      padding: 6px 0;
-      border-bottom: 1px solid #f0f0ec;
-      gap: 10px;
-    }
+    .kv-list { margin: 0; padding: 0; list-style: none; font-size: 0.8125rem; }
+    .kv-list li { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #efe9de; gap: 12px; }
     .kv-list li:last-child { border-bottom: none; }
     .kv-list .k { color: var(--muted); }
-    .kv-list .v { font-family: "IBM Plex Mono", monospace; font-weight: 500; text-align: right; }
+    .kv-list .v { font-family: var(--sans); font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; color: var(--ink); }
+    @media (max-width: 560px) { .kv-list .v { text-align: left; } }
 
     input[type="text"], input[type="number"], select {
-      width: 100%;
-      min-height: 38px;
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 0.8125rem;
-      padding: 7px 10px;
-      border: 1px solid var(--border-strong);
-      border-radius: 4px;
-      background: var(--surface);
-      color: var(--ink);
+      width: 100%; min-height: 40px; font-family: var(--sans); font-size: 0.875rem;
+      padding: 8px 11px; border: 1px solid var(--border-strong); border-radius: 6px;
+      background: var(--surface); color: var(--ink);
     }
-    input[type="text"]:focus, select:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.14);
-    }
+    input[type="text"]:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(224, 138, 30, 0.18); outline: none; }
     input[type="range"] {
-      width: 100%;
-      height: 28px; /* Generous Fitts's Law slider grab track */
-      accent-color: var(--accent);
-      cursor: pointer;
+      -webkit-appearance: none; appearance: none; width: 100%; height: 28px;
+      background: transparent; cursor: pointer; margin: 0;
     }
-    .field { margin-bottom: 12px; }
+    input[type="range"]::-webkit-slider-runnable-track { height: 4px; background: var(--border); border-radius: 2px; }
+    input[type="range"]::-moz-range-track { height: 4px; background: var(--border); border-radius: 2px; }
+    input[type="range"]::-moz-range-progress { height: 4px; background: var(--mark); border-radius: 2px; }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%;
+      background: var(--mark); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--accent);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 14px; height: 14px; border-radius: 50%; background: var(--mark);
+      border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--accent);
+    }
+    input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    .field { margin-bottom: 14px; }
     .field label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 4px;
+      display: flex; justify-content: space-between; gap: 8px;
+      font-size: 0.8125rem; font-weight: 500; color: var(--ink-2); margin-bottom: 3px;
     }
+    .field label .mono { color: var(--ink); font-weight: 500; }
     .btn {
-      min-height: 38px;
-      background: var(--ink);
-      color: #ffffff;
-      border: 1px solid var(--ink);
-      padding: 8px 16px;
-      font-family: inherit;
-      font-size: 0.8125rem;
-      font-weight: 600;
-      border-radius: 4px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.12s ease;
+      min-height: 40px; background: var(--ink); color: #fff; border: 1px solid var(--ink);
+      padding: 8px 16px; font-family: inherit; font-size: 0.875rem; font-weight: 600;
+      border-radius: 6px; cursor: pointer; white-space: nowrap; transition: background 0.12s ease;
     }
-    .btn:hover { background: var(--accent); border-color: var(--accent); }
-    .raw-link { color: var(--accent); text-decoration: none; font-size: 11.5px; text-transform: none; letter-spacing: 0; font-weight: 500; }
+    .btn:hover { background: #3a362e; }
+    .raw-link { color: var(--accent); text-decoration: none; font-size: 0.8125rem; font-weight: 500; }
     .raw-link:hover { text-decoration: underline; }
 
-    .note-text { font-size: 13px; color: #262624; line-height: 1.55; margin: 0; }
-    iframe.map-canvas { width: 100%; height: 540px; border: none; display: block; background: #eaeae6; }
-    #livePinMap { width: 100%; height: 320px; border: 1px solid var(--border); border-radius: 3px; }
+    .note-text { font-size: 0.875rem; color: var(--ink-2); line-height: 1.6; margin: 0; }
+    iframe.map-canvas { width: 100%; height: 540px; border: none; display: block; background: #ece6da; border-radius: 0 0 8px 8px; }
+    /* same quiet basemap as the report maps: streets recede, data carries the colour */
+    .leaflet-tile-pane { filter: grayscale(1) sepia(0.18) contrast(0.82) brightness(1.1); opacity: 0.9; }
+    #livePinMap { width: 100%; height: 320px; border: 1px solid var(--border); border-radius: 6px; }
 
-    /* ---------------- MULTI-TURN CHAT CONSOLE ---------------- */
+    /* ---------------- chat ---------------- */
     .chat-stream {
-      background: #f8f8f6;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 12px;
-      height: 350px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 10px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 14px; height: 360px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 12px; margin-bottom: 10px;
     }
     .msg-user {
-      align-self: flex-end;
-      max-width: 82%;
-      background: var(--ink);
-      color: #ffffff;
-      padding: 8px 12px;
-      border-radius: 6px 6px 1px 6px;
-      font-size: 12.8px;
+      align-self: flex-end; max-width: 78%; background: var(--subtle); color: var(--ink);
+      padding: 8px 12px; border-radius: 12px 12px 3px 12px; font-size: 0.875rem;
     }
     .msg-agent {
-      align-self: flex-start;
-      max-width: 90%;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 3px solid #16a34a;
-      padding: 10px 12px;
-      border-radius: 2px 6px 6px 6px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      align-self: flex-start; max-width: 90%; background: transparent;
+      border-left: 2px solid var(--mark); padding: 2px 0 2px 12px;
+      display: flex; flex-direction: column; gap: 6px;
     }
-    .msg-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      font-size: 11px;
-      border-bottom: 1px solid #f0f0ec;
-      padding-bottom: 4px;
-    }
+    .msg-meta { font-size: 0.75rem; color: var(--muted); }
 
-    /* ---------------- ETA RANGE VISUALIZER ---------------- */
+    /* ---------------- ETA gauge ---------------- */
     .eta-bar-track {
-      position: relative;
-      height: 26px;
-      background: #f0f0ec;
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      margin-top: 6px;
-      overflow: hidden;
+      position: relative; height: 28px; background: var(--track);
+      border-radius: 4px; margin-top: 6px; overflow: hidden;
     }
     .eta-bracket {
-      position: absolute;
-      top: 3px;
-      bottom: 3px;
-      background: rgba(29, 78, 216, 0.20);
-      border: 1.5px solid var(--accent);
-      border-radius: 2px;
-      transition: left 0.18s ease, width 0.18s ease;
+      position: absolute; top: 4px; bottom: 4px; background: var(--mark-soft);
+      border: 1.5px solid var(--mark); border-radius: 3px; transition: left 0.18s ease, width 0.18s ease;
     }
-    .eta-marker {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 2.5px;
-      transition: left 0.18s ease;
-    }
+    .eta-marker { position: absolute; top: 0; bottom: 0; width: 3px; transition: left 0.18s ease; }
+    .eta-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.8125rem; color: var(--muted); margin-top: 10px; }
+    .eta-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -2px; margin-right: 6px; }
 
-    /* ---------------- FIGURES & LIGHTBOX ---------------- */
+    /* ---------------- figures & lightbox ---------------- */
     .fig-wrap { position: relative; }
     .fig-trigger {
-      display: block;
-      width: 100%;
-      padding: 0;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      background: #ffffff;
-      cursor: zoom-in;
-      overflow: hidden;
-      transition: border-color 0.15s ease;
+      display: block; width: 100%; padding: 0; border: 1px solid var(--border); border-radius: 6px;
+      background: #fff; cursor: zoom-in; overflow: hidden; transition: border-color 0.15s ease;
     }
-    .fig-trigger:hover { border-color: var(--accent); }
-    img.fig {
-      width: 100%;
-      display: block;
-      background: #ffffff;
-    }
-    .fig-hint {
-      font-size: 0.75rem;
-      color: var(--muted);
-      text-align: right;
-      margin-top: 5px;
-    }
-    details.box > summary.box-hd {
-      cursor: pointer;
-      list-style: none;
-    }
+    .fig-trigger:hover { border-color: var(--mark); }
+    img.fig { width: 100%; display: block; background: #fff; }
+    .fig-hint { display: none; }
+    details.box > summary.box-hd { cursor: pointer; list-style: none; }
     details.box > summary.box-hd::-webkit-details-marker { display: none; }
     dialog#figModal {
-      border: 1px solid var(--border-strong);
-      border-radius: 5px;
-      padding: 12px;
-      max-width: 94vw;
-      max-height: 92vh;
-      background: #ffffff;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+      border: 1px solid var(--border-strong); border-radius: 10px; padding: 14px;
+      max-width: 94vw; max-height: 92vh; background: #fff; box-shadow: 0 20px 50px rgba(0,0,0,0.25);
     }
-    dialog#figModal::backdrop { background: rgba(15, 15, 14, 0.65); }
+    dialog#figModal::backdrop { background: rgba(28, 26, 22, 0.7); }
     dialog#figModal img { max-width: 90vw; max-height: 82vh; display: block; }
 
-    /* ---------------- MISC CARDS & MATH ---------------- */
+    /* ---------------- result cards & maths ---------------- */
     .res-card {
-      border: 1px solid var(--border);
-      background: #fbfbf9;
-      padding: 12px 14px;
-      border-radius: 3px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
+      border: 1px solid var(--border); background: var(--bg); padding: 14px 16px; border-radius: 8px;
+      display: flex; flex-direction: column; gap: 9px;
     }
+    .res-label { font-size: 0.8125rem; color: var(--muted); }
+    .res-big { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
     .conf-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid #e7e7e2;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding-bottom: 8px; border-bottom: 1px solid var(--border);
     }
-    .conf-bar-bg { flex: 1; height: 6px; background: #e5e5e0; border-radius: 2px; overflow: hidden; }
-    .conf-bar-fill { height: 100%; background: #15803d; transition: width 0.2s ease; }
-    .parsed-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-    @media (max-width: 720px) { .parsed-grid { grid-template-columns: repeat(2, 1fr); } }
-    .parsed-cell { background: var(--surface); border: 1px solid var(--border); padding: 6px 8px; border-radius: 2px; }
-    .parsed-cell .pk { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); display: block; }
-    .parsed-cell .pv { font-family: "IBM Plex Mono", monospace; font-size: 12px; font-weight: 500; color: var(--ink); }
-    details.raw-json summary { cursor: pointer; font-size: 11.5px; color: var(--muted); user-select: none; }
+    .conf-bar-bg { flex: 1; height: 6px; background: var(--track); border-radius: 3px; overflow: hidden; }
+    .conf-bar-fill { height: 100%; background: var(--pos-ink); transition: width 0.2s ease; }
+    .parsed-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; }
+    .parsed-cell { background: var(--surface); border: 1px solid var(--border); padding: 6px 8px; border-radius: 5px; }
+    .parsed-cell .pk { font-size: 0.75rem; color: var(--muted); display: block; }
+    .parsed-cell .pv { font-size: 0.8125rem; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+    details.raw-json summary { cursor: pointer; font-size: 0.75rem; color: var(--muted); user-select: none; }
     details.raw-json pre { margin-top: 6px; }
     pre.code-block {
-      margin: 0;
-      padding: 10px;
-      background: #f9f9f7;
-      border: 1px solid var(--border);
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 11.5px;
-      overflow-x: auto;
+      margin: 0; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 6px; font-family: var(--num); font-size: 0.75rem; overflow-x: auto;
     }
     .math-list { margin: 0; padding: 0; list-style: none; }
     .math-list li {
-      padding: 8px 10px;
-      border-bottom: 1px solid #eeede9;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
+      padding: 9px 2px; border-bottom: 1px solid #efe9de;
+      display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
     }
     .math-list li:last-child { border-bottom: none; }
-    .math-lbl { font-size: 12px; font-weight: 600; color: var(--muted); min-width: 165px; }
-    .brief-presc {
-      border-left: 3px solid var(--accent);
-      background: #f9fafe;
-      padding: 8px 11px;
-      margin-bottom: 8px;
-      font-size: 12.5px;
-    }
+    .math-lbl { font-size: 0.8125rem; font-weight: 500; color: var(--muted); min-width: 160px; }
+    .math-objective { padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; margin-bottom: 10px; overflow-x: auto; }
+    .brief-presc { border-left: 2px solid var(--mark); padding: 2px 0 2px 12px; margin-bottom: 12px; font-size: 0.875rem; color: var(--ink-2); }
+    .brief-presc strong { color: var(--ink); }
+    .section-label { font-size: 0.8125rem; font-weight: 600; color: var(--ink); margin: 4px 0 8px; }
   </style>
 </head>
 <body>
@@ -868,56 +465,49 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <aside id="appSidebar" class="sidebar" aria-label="Workspace sidebar">
       <div class="brand-block">
         <div class="brand-row">
+          <span class="brand-badge" aria-hidden="true"></span>
           <span class="brand-title">RaftarExpress</span>
-          <span class="brand-badge">LAHORE AI</span>
         </div>
-        <div class="brand-sub">Closed-Loop Last-Mile Logistics</div>
+        <div class="brand-sub">Last-mile delivery, Lahore</div>
       </div>
 
-      <nav class="nav-scroll" aria-label="Capstone module views">
+      <nav class="nav-scroll" aria-label="Sections">
         <div class="nav-group">
-          <div class="nav-group-label"><span>Platform</span><span class="nav-group-tag">START</span></div>
-          <button type="button" class="side-btn active" data-view="overview" aria-current="page" onclick="openView('overview')">
-            <span>Architecture &amp; Overview</span>
-          </button>
+          <button type="button" class="side-btn active" aria-current="page" data-view="overview" onclick="openView('overview')"><span>Overview</span></button>
         </div>
-
         <div class="nav-group">
-          <div class="nav-group-label"><span>Twin, RL &amp; AI Agents</span><span class="nav-group-tag">DAY 4</span></div>
-          <button type="button" class="side-btn" data-view="d4-twin" onclick="openView('d4-twin')"><span>Digital Twin &amp; 10d Policies</span></button>
-          <button type="button" class="side-btn" data-view="d4-rl" onclick="openView('d4-rl')"><span>RL Rider Repositioning</span></button>
-          <button type="button" class="side-btn" data-view="d4-agent" onclick="openView('d4-agent')"><span>UrduLish Delivery Agent</span></button>
-          <button type="button" class="side-btn" data-view="d4-copilot" onclick="openView('d4-copilot')"><span>Ops Copilot &amp; Daily Brief</span></button>
+          <div class="nav-group-label"><span>Map &amp; data</span><span class="nav-group-tag">Day 1</span></div>
+          <button type="button" class="side-btn" data-view="d1-eda" onclick="openView('d1-eda')"><span>Delivery maps</span></button>
+          <button type="button" class="side-btn" data-view="d1-geocoder" onclick="openView('d1-geocoder')"><span>Address geocoder</span></button>
+          <button type="button" class="side-btn" data-view="d1-routing" onclick="openView('d1-routing')"><span>Road network</span></button>
+          <button type="button" class="side-btn" data-view="d1-h3" onclick="openView('d1-h3')"><span>H3 hexagon grid</span></button>
+          <button type="button" class="side-btn" data-view="d1-dataset" onclick="openView('d1-dataset')"><span>60-day dataset</span></button>
         </div>
-
         <div class="nav-group">
-          <div class="nav-group-label"><span>OR-Tools Routing</span><span class="nav-group-tag">DAY 3</span></div>
-          <button type="button" class="side-btn" data-view="d3-routes" onclick="openView('d3-routes')"><span>VRP Routes &amp; Baselines</span></button>
-          <button type="button" class="side-btn" data-view="d3-rolling" onclick="openView('d3-rolling')"><span>Batching &amp; Rolling Horizon</span></button>
-          <button type="button" class="side-btn" data-view="d3-pareto" onclick="openView('d3-pareto')"><span>Fairness, Breaks &amp; Pareto</span></button>
-          <button type="button" class="side-btn" data-view="d3-milp" onclick="openView('d3-milp')"><span>MILP Math &amp; NP-Hardness</span></button>
+          <div class="nav-group-label"><span>Predictions</span><span class="nav-group-tag">Day 2</span></div>
+          <button type="button" class="side-btn" data-view="d2-eta" onclick="openView('d2-eta')"><span>Delivery time</span></button>
+          <button type="button" class="side-btn" data-view="d2-demand" onclick="openView('d2-demand')"><span>Demand forecast</span></button>
+          <button type="button" class="side-btn" data-view="d2-cod" onclick="openView('d2-cod')"><span>COD refusal risk</span></button>
+          <button type="button" class="side-btn" data-view="d2-prep" onclick="openView('d2-prep')"><span>Kitchen prep timing</span></button>
         </div>
-
         <div class="nav-group">
-          <div class="nav-group-label"><span>Predictive ML</span><span class="nav-group-tag">DAY 2</span></div>
-          <button type="button" class="side-btn" data-view="d2-eta" onclick="openView('d2-eta')"><span>Live ETA &amp; Quantiles</span></button>
-          <button type="button" class="side-btn" data-view="d2-demand" onclick="openView('d2-demand')"><span>24h H3 Hex Demand</span></button>
-          <button type="button" class="side-btn" data-view="d2-cod" onclick="openView('d2-cod')"><span>COD Refusal Risk &amp; SHAP</span></button>
-          <button type="button" class="side-btn" data-view="d2-prep" onclick="openView('d2-prep')"><span>Prep-Time JIT Dispatch</span></button>
+          <div class="nav-group-label"><span>Routing</span><span class="nav-group-tag">Day 3</span></div>
+          <button type="button" class="side-btn" data-view="d3-routes" onclick="openView('d3-routes')"><span>Route planning</span></button>
+          <button type="button" class="side-btn" data-view="d3-rolling" onclick="openView('d3-rolling')"><span>Batching &amp; re-planning</span></button>
+          <button type="button" class="side-btn" data-view="d3-pareto" onclick="openView('d3-pareto')"><span>Fairness &amp; breaks</span></button>
+          <button type="button" class="side-btn" data-view="d3-milp" onclick="openView('d3-milp')"><span>The maths</span></button>
         </div>
-
         <div class="nav-group">
-          <div class="nav-group-label"><span>Spatial Foundation</span><span class="nav-group-tag">DAY 1</span></div>
-          <button type="button" class="side-btn" data-view="d1-eda" onclick="openView('d1-eda')"><span>Geospatial EDA Maps</span></button>
-          <button type="button" class="side-btn" data-view="d1-geocoder" onclick="openView('d1-geocoder')"><span>Pakistani Address Geocoder</span></button>
-          <button type="button" class="side-btn" data-view="d1-routing" onclick="openView('d1-routing')"><span>Road Network &amp; OSRM</span></button>
-          <button type="button" class="side-btn" data-view="d1-h3" onclick="openView('d1-h3')"><span>Uber H3 Grid Spec</span></button>
-          <button type="button" class="side-btn" data-view="d1-dataset" onclick="openView('d1-dataset')"><span>60-Day PostGIS Dataset</span></button>
+          <div class="nav-group-label"><span>Simulation &amp; agents</span><span class="nav-group-tag">Day 4</span></div>
+          <button type="button" class="side-btn" data-view="d4-twin" onclick="openView('d4-twin')"><span>Simulated city</span></button>
+          <button type="button" class="side-btn" data-view="d4-rl" onclick="openView('d4-rl')"><span>Moving riders early</span></button>
+          <button type="button" class="side-btn" data-view="d4-agent" onclick="openView('d4-agent')"><span>Customer agent</span></button>
+          <button type="button" class="side-btn" data-view="d4-copilot" onclick="openView('d4-copilot')"><span>Ops copilot</span></button>
         </div>
       </nav>
 
-      <div class="side-footer mono" id="sidebarFooterMeta">
-        15 Hubs &middot; 800 Riders &middot; OpenStreetMap
+      <div class="side-footer" id="sidebarFooterMeta">
+        Synthetic data on OpenStreetMap.<br>No real customer details.
       </div>
     </aside>
 
@@ -932,16 +522,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
               <path d="M2 4h12M2 8h12M2 12h12"/>
             </svg>
           </button>
-          <span class="crumb-sec" id="crumbSection">Platform</span>
+          <span class="crumb-sec" id="crumbSection">RaftarExpress</span>
           <span class="crumb-sep" aria-hidden="true">/</span>
-          <span class="crumb-cur" id="crumbTitle">Architecture &amp; Overview</span>
+          <span class="crumb-cur" id="crumbTitle">Overview</span>
         </div>
 
         <div class="header-actions">
-          <span class="health-pill mono" id="topMetaStrip">
-            <span class="health-dot" aria-hidden="true"></span>1,479,874 PostGIS Orders &middot; 22/22 Tests Passing
+          <span class="health-pill" id="topMetaStrip">
+            <span class="health-dot" aria-hidden="true"></span>1,479,874 orders &middot; 15 hubs &middot; 800 riders
           </span>
-          <button type="button" class="ghost-btn mono" id="btnCopyHash" onclick="copyCurrentViewLink()">Copy View Link</button>
+          <button type="button" class="ghost-btn" id="btnCopyHash" onclick="copyCurrentViewLink()">Copy link</button>
         </div>
       </header>
 
@@ -952,120 +542,111 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <!-- ================================================================= -->
       <div id="view-overview" class="view active">
         <div class="view-intro">
-          <div>
-            <div class="vi-eyebrow">End-to-End System Architecture</div>
-            <h1 class="vi-title">How RaftarExpress Solves Last-Mile Delivery in Lahore</h1>
-            <p class="vi-desc">
-              Instead of disconnected models, this platform runs as one closed loop for a 25,000-order/day, 800-rider fleet:
-              <strong>Day 1</strong> pins messy Roman-Urdu addresses onto real Lahore streets,
-              <strong>Day 2</strong> predicts honest delivery time ranges and flags risky Cash-on-Delivery orders,
-              <strong>Day 3</strong> sequences multi-stop rider routes with Google OR-Tools, and
-              <strong>Day 4</strong> validates dispatch in a SimPy Digital Twin, pre-positions riders with Reinforcement Learning, and assists customers in UrduLish.
-            </p>
-          </div>
-          <div class="vi-takeaway">100% Client-Side Tree &amp; Neural Inference</div>
+          <div class="vi-eyebrow">Week 15 capstone · Lahore</div>
+          <h1 class="vi-title">Getting 25,000 orders a day to the right door, on time</h1>
+          <p class="vi-desc">RaftarExpress runs 800 riders out of 15 hubs in Lahore. This platform covers each step of a delivery: finding the address, predicting how long it will take, planning the route, and testing new dispatch rules in a simulated city before trying them on customers. The interactive tools run the trained models in your browser. All data is synthetic, built on OpenStreetMap.</p>
         </div>
 
         <div class="split-4" style="margin-bottom:16px;">
           <div class="stat-tile">
-            <div class="sk">Address Pin Accuracy (Day 1)</div>
-            <div class="sv">95.0% &le; 100m</div>
-            <div class="ss">40.6m median error across 200 Roman-Urdu tests</div>
+            <div class="sk">Addresses pinned within 100 m</div>
+            <div class="sv">95%</div>
+            <div class="ss">200 hand-labelled addresses</div>
           </div>
           <div class="stat-tile">
-            <div class="sk">Point &amp; Rain ETA Error (Day 2)</div>
-            <div class="sv">-47.5% MAE</div>
-            <div class="ss">1.68m MAE &middot; 90.7% calibrated P90 promise</div>
+            <div class="sk">Delivery-time error</div>
+            <div class="sv">1.7 min</div>
+            <div class="ss">down from 3.2 min with road distance alone</div>
           </div>
           <div class="stat-tile highlight">
-            <div class="sk">Fleet VRP Road Distance (Day 3)</div>
-            <div class="sv">-62.95% km</div>
-            <div class="ss">346.5 vs 935.0 km &middot; 100.0% Express SLA</div>
+            <div class="sk">Fleet driving distance</div>
+            <div class="sv">&minus;63%</div>
+            <div class="ss">935 &rarr; 346 km, every stop on time</div>
           </div>
           <div class="stat-tile">
-            <div class="sk">PPO RL Pre-Iftar SLA (Day 4)</div>
-            <div class="sv">86.4% &rarr; 96.0%</div>
-            <div class="ss">0.00 km off-peak waste &middot; Grounded AI Agents</div>
+            <div class="sk">On time before Iftar</div>
+            <div class="sv">86% &rarr; 96%</div>
+            <div class="ss">after moving riders ahead of the rush</div>
           </div>
         </div>
 
         <div class="stage-grid">
           <div class="stage-card">
             <div>
-              <div class="stage-step">Stage 01 &middot; Spatial Foundation</div>
-              <div class="stage-title">Find the Door &amp; Measure Real Roads</div>
+              <div class="stage-step">Day 1 &middot; Map &amp; data</div>
+              <div class="stage-title">Find the door, measure the real road</div>
               <p class="stage-story">
-                Translates Roman-Urdu landmarks (<em>"Jamia Masjid ke samne"</em>) into exact GPS pins, measures real OSRM street detours around the Lahore Canal (1.38x straight-line), and indexes 1.48M orders onto Uber H3 honeycomb tiles.
+                Turns Roman Urdu addresses into map pins, measures how much longer real roads are than straight lines, and builds 60 days of realistic order data.
               </p>
             </div>
             <div class="stage-links">
-              <button class="chip-btn" onclick="openView('d1-geocoder')">Try Address Geocoder</button>
-              <button class="chip-btn" onclick="openView('d1-eda')">Explore 8 Map Layers</button>
-              <button class="chip-btn" onclick="openView('d1-routing')">OSRM Detours</button>
+              <button class="chip-btn" onclick="openView('d1-geocoder')">Address geocoder</button>
+              <button class="chip-btn" onclick="openView('d1-eda')">Delivery maps</button>
+              <button class="chip-btn" onclick="openView('d1-routing')">Road network</button>
             </div>
           </div>
 
           <div class="stage-card">
             <div>
-              <div class="stage-step">Stage 02 &middot; Predictive ML</div>
-              <div class="stage-title">Predict Time, Demand &amp; COD Refusals</div>
+              <div class="stage-step">Day 2 &middot; Predictions</div>
+              <div class="stage-title">Predict time, demand and refusals</div>
               <p class="stage-story">
-                Runs real LightGBM ensembles in your browser to promise trustworthy 20&ndash;30 min ETA brackets, hold riders Just-in-Time for kitchen prep (-24.3% wait), forecast 24h hex demand, and gate risky COD orders before dispatch.
+                Delivery-time ranges, hourly demand for each neighbourhood, COD refusal risk and kitchen prep time: the numbers every later decision depends on.
               </p>
             </div>
             <div class="stage-links">
-              <button class="chip-btn" onclick="openView('d2-eta')">Live ETA Simulator</button>
-              <button class="chip-btn" onclick="openView('d2-cod')">COD Risk Scorer</button>
-              <button class="chip-btn" onclick="openView('d2-prep')">JIT Prep Calculator</button>
+              <button class="chip-btn" onclick="openView('d2-eta')">Delivery time</button>
+              <button class="chip-btn" onclick="openView('d2-cod')">COD risk</button>
+              <button class="chip-btn" onclick="openView('d2-prep')">Kitchen prep</button>
             </div>
           </div>
 
           <div class="stage-card s-accent">
             <div>
-              <div class="stage-step">Stage 03 &middot; Operations Research</div>
-              <div class="stage-title">Optimize Multi-Stop Rider Routes</div>
+              <div class="stage-step">Day 3 &middot; Routing</div>
+              <div class="stage-title">Plan routes riders can actually ride</div>
               <p class="stage-story">
-                Solves multi-depot pickup-and-delivery VRP (25 kg bike bag limit, pre-1 PM Express deadlines, 25-min Zuhr prayer &amp; meal breaks, workload fairness, and 5-min rolling freeze locks cutting route churn by 95%).
+                Plans multi-stop routes with a 25 kg bag limit, 1 pm deadlines, prayer and lunch breaks and a fair share of work, then re-plans every 5 minutes without shuffling riders around.
               </p>
             </div>
             <div class="stage-links">
-              <button class="chip-btn" onclick="openView('d3-routes')">Interactive VRP Maps</button>
-              <button class="chip-btn" onclick="openView('d3-pareto')">Fairness &amp; COD Pareto</button>
-              <button class="chip-btn" onclick="openView('d3-milp')">MILP Formulation</button>
+              <button class="chip-btn" onclick="openView('d3-routes')">Route planning</button>
+              <button class="chip-btn" onclick="openView('d3-pareto')">Fairness &amp; breaks</button>
+              <button class="chip-btn" onclick="openView('d3-milp')">The maths</button>
             </div>
           </div>
 
           <div class="stage-card s-accent">
             <div>
-              <div class="stage-step">Stage 04 &middot; Twin, RL &amp; Agents</div>
-              <div class="stage-title">Simulate, Pre-Stage &amp; Assist Live</div>
+              <div class="stage-step">Day 4 &middot; Simulation &amp; agents</div>
+              <div class="stage-title">Test safely, then talk to people</div>
               <p class="stage-story">
-                Tests Greedy vs. Hungarian vs. OR-Tools safely across 10 simulated days in SimPy, pre-positions idle riders ahead of Iftar surges with PPO Reinforcement Learning, and powers zero-hallucination UrduLish support &amp; Ops Copilot.
+                A simulated Lahore for testing dispatch rules, an RL agent that moves idle riders before the rush, and two assistants: one for customers, one for hub managers.
               </p>
             </div>
             <div class="stage-links">
-              <button class="chip-btn" onclick="openView('d4-agent')">Chat with UrduLish Agent</button>
-              <button class="chip-btn" onclick="openView('d4-copilot')">Ask Ops Copilot</button>
-              <button class="chip-btn" onclick="openView('d4-rl')">Run PPO RL Simulator</button>
+              <button class="chip-btn" onclick="openView('d4-agent')">Customer agent</button>
+              <button class="chip-btn" onclick="openView('d4-copilot')">Ops copilot</button>
+              <button class="chip-btn" onclick="openView('d4-rl')">Moving riders early</button>
             </div>
           </div>
         </div>
 
         <div class="split-2" style="margin-top:0;">
           <div class="box">
-            <div class="box-hd">Baseline vs. RaftarExpress AI + OR Improvements (% Error / Distance / Churn Reduction)</div>
+            <div class="box-hd">How much better than the baseline (% reduction)</div>
             <div class="box-bd"><canvas id="overviewImpactChart" height="155"></canvas></div>
           </div>
           <div class="box">
-            <div class="box-hd">Engineering Guarantees &amp; Verification Summary</div>
+            <div class="box-hd">How it&rsquo;s built</div>
             <div class="box-bd">
               <ul class="kv-list">
-                <li><span class="k">Data &amp; Privacy Compliance</span><span class="v"><span class="pill pill-pos">100% Synthetic + OSM</span></span></li>
-                <li><span class="k">Spatial &amp; Relational Store</span><span class="v">PostgreSQL 16 + PostGIS 3.4</span></li>
-                <li><span class="k">Street Routing Engine</span><span class="v">OSRM MLD (390,911 Lahore Nodes)</span></li>
-                <li><span class="k">Browser ML / RL Parity</span><span class="v">&lt; 1e-4 vs Python LightGBM &amp; PyTorch</span></li>
-                <li><span class="k">Delivery Agent Anti-Hallucination</span><span class="v"><span class="pill pill-pos">0 Unverified Numbers</span></span></li>
-                <li><span class="k">Automated Pytest Verification</span><span class="v">22 / 22 Passing (Days 1&ndash;4)</span></li>
+                <li><span class="k">Data</span><span class="v">Synthetic, on OpenStreetMap</span></li>
+                <li><span class="k">Database</span><span class="v">PostgreSQL 16 + PostGIS 3.4</span></li>
+                <li><span class="k">Routing engine</span><span class="v">OSRM, Lahore road graph</span></li>
+                <li><span class="k">Browser models vs. Python</span><span class="v">match within 0.0001</span></li>
+                <li><span class="k">Numbers the agent made up in tests</span><span class="v">0</span></li>
+                <li><span class="k">Automated tests</span><span class="v">22 of 22 passing</span></li>
               </ul>
             </div>
           </div>
@@ -1079,42 +660,37 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <!-- D4 VIEW 1: SIMPY DIGITAL TWIN & 10-DAY DISPATCH POLICIES -->
       <div id="view-d4-twin" class="view">
         <div class="view-intro">
-          <div>
-            <div class="vi-eyebrow">Day 4 &middot; Task 1 &amp; Task 2</div>
-            <h1 class="vi-title">SimPy City Digital Twin &amp; 10-Day Dispatch Policy Benchmark</h1>
-            <p class="vi-desc">
-              You cannot risk testing a new dispatch algorithm on 25,000 live customers. We built a SimPy discrete-event "virtual Lahore" calibrated within 6.18% of our PostGIS history, then raced <strong>Greedy FIFO</strong>, <strong>Hungarian Batch Matching</strong>, and <strong>OR-Tools Rolling VRP</strong> across the exact same 10 days (covering Ramadan, Rain, Weekend, and Mega-Sale surges).
-            </p>
-          </div>
-          <div class="vi-takeaway">-24.6% km/order &middot; PKR 2.80M/day Saved</div>
+          <div class="vi-eyebrow">Day 4 · Simulation</div>
+          <h1 class="vi-title">Testing dispatch rules in a simulated Lahore</h1>
+          <p class="vi-desc">You can't try a new dispatch rule on 25,000 real customers. We built a simulator of the city, within 6.2% of our historical data on six key measures, and ran three rules over the same 10 days, including Ramadan, rain, weekend and sale days. <strong>OR-Tools re-planning</strong> drove the fewest kilometres per order; <strong>Hungarian batching</strong> delivered fastest.</p>
         </div>
 
         <div class="split-3" style="margin-bottom:16px;">
           <div class="stat-tile">
-            <div class="sk">SimPy Twin Calibration</div>
-            <div class="sv" id="kpiD4TwinErr">6.18% Err</div>
-            <div class="ss">10,948 orders across 10 multi-regime days</div>
+            <div class="sk">Simulator vs. real data</div>
+            <div class="sv" id="kpiD4TwinErr">6.2% gap</div>
+            <div class="ss">average over 6 measures, 10,948 orders</div>
           </div>
           <div class="stat-tile">
-            <div class="sk">Hungarian Batch vs Greedy</div>
-            <div class="sv">-19.6% km/ord</div>
-            <div class="ss">9.70 vs 12.06 km &middot; Fastest 27.3m Mean (75.5% SLA)</div>
+            <div class="sk">Hungarian batching</div>
+            <div class="sv">&minus;19.6% km</div>
+            <div class="ss">per order vs. greedy; fastest at 27 min</div>
           </div>
           <div class="stat-tile highlight">
-            <div class="sk">OR-Tools Rolling VRP</div>
-            <div class="sv">-24.6% km/ord</div>
-            <div class="ss">9.09 km &middot; PKR 356.8 vs 468.7 (-23.9% unit cost)</div>
+            <div class="sk">OR-Tools re-planning</div>
+            <div class="sv">&minus;24.6% km</div>
+            <div class="ss">per order; cost PKR 469 &rarr; 357</div>
           </div>
         </div>
 
         <div class="box" style="margin-bottom:16px;">
           <div class="box-hd">
-            <label for="d4ChartMetric" style="margin:0;">Interactive 10-Day Trajectory Explorer: Greedy vs. Hungarian vs. OR-Tools</label>
-            <select id="d4ChartMetric" aria-label="Select 10-day trajectory chart metric" onchange="renderD4PolicyChart()" style="width:245px; min-height:32px; padding:4px 8px; font-size:0.75rem;">
-              <option value="cost_per_order_pkr">Metric: Operational Cost (PKR / Order)</option>
-              <option value="km_per_order">Metric: Total Road Distance (km / Order)</option>
-              <option value="mean_delivery_mins">Metric: Mean Delivery Time (Minutes)</option>
-              <option value="on_time_pct">Metric: On-Time SLA (%)</option>
+            <label for="d4ChartMetric" style="margin:0;">Day by day, three dispatch rules</label>
+            <select id="d4ChartMetric" aria-label="Chart measure" onchange="renderD4PolicyChart()" style="width:220px; min-height:34px; padding:4px 10px; font-size:0.8125rem;">
+              <option value="cost_per_order_pkr">Cost per order (PKR)</option>
+              <option value="km_per_order">Km per order</option>
+              <option value="mean_delivery_mins">Average delivery time (min)</option>
+              <option value="on_time_pct">On time (%)</option>
             </select>
           </div>
           <div class="box-bd"><canvas id="d4PolicyChart" height="92" aria-label="10-day policy comparison chart"></canvas></div>
@@ -1122,19 +698,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
         <div class="split-2" style="margin-top:0; margin-bottom:16px;">
           <div class="box">
-            <div class="box-hd">Task 1: PostGIS Ground Truth vs. SimPy Digital Twin Calibration</div>
+            <div class="box-hd">Does the simulator match reality?</div>
             <div class="scroll-table"><table id="tblD4TwinVal"></table></div>
           </div>
           <div class="box">
-            <div class="box-hd">Task 2: 10-Day Aggregate Policy Summary</div>
+            <div class="box-hd">10-day totals by rule</div>
             <div class="scroll-table"><table id="tblD4PolSummary"></table></div>
           </div>
         </div>
 
         <details class="box" style="margin-bottom:16px;">
           <summary class="box-hd">
-            <span>Publication Validation &amp; Policy Breakdown Figures (Click to Expand / Collapse)</span>
-            <span class="mono" style="text-transform:none; color:var(--accent);">2 Static Figures</span>
+            <span>Report figures</span>
+            <span style="color:var(--muted); font-weight:500;">2 charts &middot; show</span>
           </summary>
           <div class="box-bd">
             <div class="split-2" style="margin-top:0;">
@@ -1143,7 +719,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                   <button type="button" class="fig-trigger" onclick="openLightbox(this)" aria-label="Enlarge figure: Digital Twin Trajectory and KPI Parity">
                     <img class="fig" src="figures_d4/01_digital_twin_validation.png" alt="Digital Twin validation" />
                   </button>
-                  <div class="fig-hint">Click or press Enter to enlarge</div>
+                  
                 </div>
               </div>
               <div>
@@ -1151,7 +727,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                   <button type="button" class="fig-trigger" onclick="openLightbox(this)" aria-label="Enlarge figure: 10-Day Dispatch Policy Comparison">
                     <img class="fig" src="figures_d4/02_dispatch_policies_10day_comparison.png" alt="10-day policy comparison" />
                   </button>
-                  <div class="fig-hint">Click or press Enter to enlarge</div>
+                  
                 </div>
               </div>
             </div>
@@ -1160,9 +736,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
         <div class="box">
           <div class="box-hd">
-            <label for="d4PolFilter" style="margin:0;">Day-by-Day Multi-Regime Simulation Log (2026-04-04 to 2026-04-13)</label>
-            <select id="d4PolFilter" aria-label="Filter daily simulation log by policy" onchange="updateD4DailyPolTable()" style="width:240px; min-height:32px; padding:4px 8px; font-size:0.75rem;">
-              <option value="ALL">Show All 3 Policies (30 Rows)</option>
+            <label for="d4PolFilter" style="margin:0;">Daily results, 4&ndash;13 April</label>
+            <select id="d4PolFilter" aria-label="Filter by dispatch rule" onchange="updateD4DailyPolTable()" style="width:220px; min-height:34px; padding:4px 10px; font-size:0.8125rem;">
+              <option value="ALL">All three rules</option>
               <option value="1_Greedy_Immediate">Greedy Immediate (FIFO)</option>
               <option value="2_Hungarian_Batch_5m">Hungarian 5m Batch</option>
               <option value="3_ORTools_Rolling_VRP">OR-Tools Rolling VRP</option>
@@ -1175,47 +751,42 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <!-- D4 VIEW 2: GYMNASIUM RL RIDER REPOSITIONING -->
       <div id="view-d4-rl" class="view">
         <div class="view-intro">
-          <div>
-            <div class="vi-eyebrow">Day 4 &middot; Task 3 &middot; Reinforcement Learning</div>
-            <h1 class="vi-title">Gymnasium PPO &amp; DQN Proactive Rider Repositioning</h1>
-            <p class="vi-desc">
-              At Lunch, commercial hubs (Gulberg, Model Town) are packed; before Iftar and Dinner, suburban hubs (DHA Ph 5, Johar Town) starve for riders. Adjust the sliders on the left to run our trained PyTorch <strong>PPO neural network</strong> live and see when it pre-moves riders vs. when it holds still—plus an honest look at where RL failed during unpredicted citywide cloudbursts.
-            </p>
-          </div>
-          <div class="vi-takeaway">Iftar SLA 86.4% &rarr; 96.0% &middot; 0 Off-Peak Waste</div>
+          <div class="vi-eyebrow">Day 4 · Reinforcement learning</div>
+          <h1 class="vi-title">Moving idle riders before the rush, not after</h1>
+          <p class="vi-desc">Before Iftar and dinner, suburban hubs like DHA and Johar Town run short of riders while Gulberg and Model Town have spare. A PPO agent learned when to send riders ahead of time, lifting on-time delivery before Iftar from 86% to 96%. It did not help in sudden citywide rain, when no hub has riders to spare. Move the sliders to see what it decides.</p>
         </div>
 
         <div class="workbench">
           <div class="box">
-            <div class="box-hd">Live PPO Actor Policy Simulator</div>
+            <div class="box-hd">Try the agent</div>
             <div class="box-bd">
               <div class="field">
-                <label for="d4RlRegime"><span>Operating Regime &amp; Clock Window</span></label>
+                <label for="d4RlRegime"><span>Time and situation</span></label>
                 <select id="d4RlRegime" onchange="updateD4RlSim()">
-                  <option value="offpeak">09:20 Morning Off-Peak (Balanced)</option>
-                  <option value="iftar" selected>16:40 Ramadan Pre-Iftar Surge</option>
-                  <option value="dinner">19:40 Suburban Dinner Surge</option>
-                  <option value="flash_rain">18:00 Unforecasted Flash-Rain Shock</option>
+                  <option value="offpeak">09:20 &middot; quiet morning</option>
+                  <option value="iftar" selected>16:40 &middot; Ramadan, before Iftar</option>
+                  <option value="dinner">19:40 &middot; dinner rush</option>
+                  <option value="flash_rain">18:00 &middot; sudden heavy rain</option>
                 </select>
               </div>
               <div class="field">
-                <label for="d4CommIdle"><span>Commercial Idle Riders (Gulberg/Model)</span><span class="mono" id="lblD4CommIdle">22 / hub</span></label>
+                <label for="d4CommIdle"><span>Idle riders, Gulberg / Model Town</span><span class="mono" id="lblD4CommIdle">22 / hub</span></label>
                 <input type="range" id="d4CommIdle" min="4" max="32" step="1" value="22" oninput="updateD4RlSim()" />
               </div>
               <div class="field">
-                <label for="d4SubIdle"><span>Suburban Idle Riders (DHA/Johar)</span><span class="mono" id="lblD4SubIdle">6 / hub</span></label>
+                <label for="d4SubIdle"><span>Idle riders, DHA / Johar Town</span><span class="mono" id="lblD4SubIdle">6 / hub</span></label>
                 <input type="range" id="d4SubIdle" min="0" max="26" step="1" value="6" oninput="updateD4RlSim()" />
               </div>
               <div class="field">
-                <label for="d4SubFcst"><span>Day 2 Next-40m Suburban Forecast</span><span class="mono" id="lblD4SubFcst">28 ord/hub</span></label>
+                <label for="d4SubFcst"><span>Suburban orders expected, next 40 min</span><span class="mono" id="lblD4SubFcst">28 ord/hub</span></label>
                 <input type="range" id="d4SubFcst" min="4" max="42" step="2" value="28" oninput="updateD4RlSim()" />
               </div>
 
               <div class="res-card" style="margin-top:12px;">
-                <div style="font-size:10.5px; font-weight:600; text-transform:uppercase; color:var(--muted); letter-spacing:0.04em;">PPO Recommended Action</div>
-                <div class="mono" style="font-size:13px; font-weight:600; color:var(--accent);" id="outPpoAction">--</div>
-                <div style="font-size:11px; color:var(--muted); margin-top:2px;">Top Neural Network Action Logits:</div>
-                <ul class="kv-list" id="outPpoTopLogits" style="border-top:1px solid #e7e7e2; padding-top:4px;"></ul>
+                <div class="res-label">The agent would</div>
+                <div style="font-size:1.0625rem; font-weight:600; color:var(--accent); line-height:1.35;" id="outPpoAction">--</div>
+                <div class="res-label" style="margin-top:4px;">Other options it weighed (higher score = preferred)</div>
+                <ul class="kv-list" id="outPpoTopLogits" style="border-top:1px solid var(--border); padding-top:4px;"></ul>
               </div>
             </div>
           </div>
@@ -1223,50 +794,50 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div>
             <div class="split-3" style="margin-bottom:16px;">
               <div class="stat-tile highlight">
-                <div class="sk">PPO Ramadan Iftar SLA</div>
-                <div class="sv">86.4% &rarr; 96.0%</div>
-                <div class="ss">Pre-stages 20&ndash;40m ahead of surge</div>
+                <div class="sk">On time before Iftar</div>
+                <div class="sv">86% &rarr; 96%</div>
+                <div class="ss">riders moved 20&ndash;40 min before the rush</div>
               </div>
               <div class="stat-tile">
-                <div class="sk">PPO Off-Peak Wasted Km</div>
-                <div class="sv">0.00 km/day</div>
-                <div class="ss">vs 226.7 km/day noisy DQN moves</div>
+                <div class="sk">Wasted km when it&rsquo;s quiet</div>
+                <div class="sv">0 km</div>
+                <div class="ss">DQN wasted 227 km a day</div>
               </div>
               <div class="stat-tile">
-                <div class="sk">Flash-Rain OOD Limit</div>
-                <div class="sv">71.8% &rarr; 73.6%</div>
-                <div class="ss">Minimal gain when all hubs starve at once</div>
+                <div class="sk">Sudden heavy rain</div>
+                <div class="sv">72% &rarr; 74%</div>
+                <div class="ss">little gain: no hub has riders to spare</div>
               </div>
             </div>
 
             <div class="box" style="margin-bottom:16px;">
-              <div class="box-hd">Interactive Multi-Regime On-Time SLA Comparison (%)</div>
+              <div class="box-hd">On-time delivery by situation (%)</div>
               <div class="box-bd"><canvas id="d4RlChart" height="105"></canvas></div>
             </div>
 
             <div class="split-2" style="margin-top:0; margin-bottom:16px;">
               <div class="box">
-                <div class="box-hd" style="color:var(--pos-ink);">Where RL Helped Strongly</div>
+                <div class="box-hd" style="color:var(--pos-ink);">Where it helped</div>
                 <div class="box-bd"><p class="note-text" id="txtRlHelped"></p></div>
               </div>
               <div class="box">
-                <div class="box-hd" style="color:var(--warn-ink);">Where RL Did Not Help (Honest Critique)</div>
+                <div class="box-hd" style="color:var(--warn-ink);">Where it didn&rsquo;t</div>
                 <div class="box-bd"><p class="note-text" id="txtRlDidNotHelp"></p></div>
               </div>
             </div>
 
             <div class="split-2" style="margin-top:0;">
               <div class="box">
-                <div class="box-hd">Full Gymnasium Regime Table</div>
+                <div class="box-hd">All results</div>
                 <div class="scroll-table" style="max-height:265px;"><table id="tblD4RlRegimes"></table></div>
               </div>
               <div class="box">
-                <div class="box-hd">Training Convergence &amp; Regime Plot</div>
+                <div class="box-hd">Training curve</div>
                 <div class="box-bd fig-wrap">
                   <button type="button" class="fig-trigger" onclick="openLightbox(this)" aria-label="Enlarge figure: RL Learning and Regime Honesty">
                     <img class="fig" src="figures_d4/03_rl_learning_and_regime_honesty.png" alt="RL Learning and Regime Honesty" />
                   </button>
-                  <div class="fig-hint">Click or press Enter to enlarge</div>
+                  
                 </div>
               </div>
             </div>
@@ -1277,20 +848,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <!-- D4 VIEW 3: GROUNDED URDULISH CUSTOMER DELIVERY AGENT -->
       <div id="view-d4-agent" class="view">
         <div class="view-intro">
-          <div>
-            <div class="vi-eyebrow">Day 4 &middot; Task 4 &middot; Customer Support AI</div>
-            <h1 class="vi-title">UrduLish Delivery Agent (5 Grounded Tools + Anti-Hallucination Guard)</h1>
-            <p class="vi-desc">
-              Click any live order on the left, then tap a quick action chip (or type your own Roman-Urdu message and press Enter). Every single number and status is verified against the tool database—try the <strong>Fake ID #99999999</strong> chip to verify the agent refuses to invent an ETA!
-            </p>
-          </div>
-          <div class="vi-takeaway">0.0% Hallucinated ETAs or Statuses</div>
+          <div class="vi-eyebrow">Day 4 · Customer agent</div>
+          <h1 class="vi-title">A support agent that won't make up an ETA</h1>
+          <p class="vi-desc">Customers write in Roman Urdu and English. The agent can check status and ETA, reschedule, fix an address, confirm a COD order or log a complaint, and every number it gives comes from the order record. Pick an order and try a message. The fake order <strong>#99999999</strong> shows what happens when there is no record to answer from.</p>
         </div>
 
         <div class="workbench">
           <div class="box">
             <div class="box-hd">
-              <span>1. Click an Active Order</span>
+              <span>Pick an order</span>
               <span class="mono" id="lblSelectedOrder">#2435229</span>
             </div>
             <div class="scroll-table" style="max-height:460px;">
@@ -1300,10 +866,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
           <div class="box">
             <div class="box-hd">
-              <span>2. Multi-Turn UrduLish Support Console</span>
+              <span>Conversation</span>
               <div style="display:flex; align-items:center; gap:8px;">
-                <span class="pill pill-pos">Zero-Hallucination Verifier ON</span>
-                <button class="ghost-btn" onclick="clearD4Chat()">Clear Thread</button>
+                <span class="pill pill-pos">Answers checked against order data</span>
+                <button class="ghost-btn" onclick="clearD4Chat()">Clear</button>
               </div>
             </div>
             <div class="box-bd">
@@ -1313,8 +879,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
               <div style="display:grid; grid-template-columns: 1fr auto; gap:8px;">
                 <label for="d4AgentInput" class="sr-only">Customer support message in UrduLish or English</label>
-                <input type="text" id="d4AgentInput" placeholder="Ask about the selected order (e.g. Mera order kahan hai?) or type any #OrderID..." onkeydown="if(event.key==='Enter') runD4DeliveryAgent();" />
-                <button type="button" class="btn" onclick="runD4DeliveryAgent()">Send Message</button>
+                <input type="text" id="d4AgentInput" placeholder="Type a message, e.g. Mera order kahan hai?" onkeydown="if(event.key==='Enter') runD4DeliveryAgent();" />
+                <button type="button" class="btn" onclick="runD4DeliveryAgent()">Send</button>
               </div>
             </div>
           </div>
@@ -1324,20 +890,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <!-- D4 VIEW 4: OPERATIONS COPILOT & AUTOMATIC DAILY BRIEF -->
       <div id="view-d4-copilot" class="view">
         <div class="view-intro">
-          <div>
-            <div class="vi-eyebrow">Day 4 &middot; Task 5 &middot; Operations Intelligence</div>
-            <h1 class="vi-title">Operations Copilot &amp; Automatic Daily Executive Summary</h1>
-            <p class="vi-desc">
-              Operations managers ask questions in UrduLish like <em>"Aaj DHA hub mein late deliveries kyun barh gayi?"</em>. Click any hub pill below (or type a question) to run SQL root-cause diagnostics comparing anomalous days against 30-day baselines, plus inspect the automated daily citywide brief.
-            </p>
-          </div>
-          <div class="vi-takeaway">SQL-Verified Root-Cause Attribution</div>
+          <div class="vi-eyebrow">Day 4 · Operations copilot</div>
+          <h1 class="vi-title">&ldquo;Aaj DHA hub mein late deliveries kyun barh gayi?&rdquo;</h1>
+          <p class="vi-desc">Hub managers ask in plain UrduLish. The copilot compares the day with the hub's 30-day baseline and answers with the numbers behind it: rain, demand, kitchen queue and rider count. Below it is the automatic summary written for the next shift.</p>
         </div>
 
         <div class="box" style="margin-bottom:16px;">
           <div class="box-hd">
-            <span>Interactive Hub Root-Cause Copilot</span>
-            <span class="pill pill-info">15 Hubs &middot; PostGIS Backed</span>
+            <span>Ask about a hub</span>
+            <span class="pill pill-info">Answers from PostGIS queries</span>
           </div>
           <div class="box-bd">
             <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;" id="d4CopilotChips">
@@ -1352,7 +913,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <div style="display:grid; grid-template-columns: 1fr auto; gap:8px; margin-bottom:12px;">
               <label for="d4CopilotInput" class="sr-only">Operations Copilot root-cause question</label>
               <input type="text" id="d4CopilotInput" value="Aaj DHA hub mein late deliveries kyun barh gayi?" onkeydown="if(event.key==='Enter') runD4OpsCopilot();" />
-              <button type="button" class="btn" onclick="runD4OpsCopilot()">Analyze Hub</button>
+              <button type="button" class="btn" onclick="runD4OpsCopilot()">Ask</button>
             </div>
 
             <div class="split-2" style="margin-top:0;">
@@ -1364,11 +925,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
         <div class="split-2" style="margin-top:0;">
           <div class="box">
-            <div class="box-hd">Automatic Daily Operations Ranking (2026-04-14 &middot; All 15 Hubs)</div>
+            <div class="box-hd">Hubs ranked by late deliveries, 14 April</div>
             <div class="scroll-table" style="max-height:365px;"><table id="tblD4DailyBrief"></table></div>
           </div>
           <div class="box">
-            <div class="box-hd">Automated Executive Summary &amp; Next-Shift Prescriptions</div>
+            <div class="box-hd">Summary for the next shift</div>
             <div class="box-bd" id="d4BriefStructured"></div>
           </div>
         </div>
@@ -1381,60 +942,55 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <!-- D3 VIEW 1: VRP ROUTES & BASELINES -->
       <div id="view-d3-routes" class="view">
         <div class="view-intro">
-          <div>
-            <div class="vi-eyebrow">Day 3 &middot; Task 2 &amp; Task 3 &middot; Vehicle Routing</div>
-            <h1 class="vi-title">Google OR-Tools VRP vs. Rider-Chosen, Nearest-Neighbour &amp; 2-Opt</h1>
-            <p class="vi-desc">
-              Toggle between a single rider carrying 18 parcels (3 pre-1:00 PM Express deadlines, 25 kg bag limit) and a 16-rider 4-hub fleet wave with pickup-delivery pairs. Notice how simple distance shortcuts (2-Opt) miss urgent Express deadlines, while OR-Tools hits <strong>100% on-time</strong> in less than half the road kilometers.
-            </p>
-          </div>
-          <div class="vi-takeaway">-52.6% Single Km &middot; -63.0% Fleet Km</div>
+          <div class="vi-eyebrow">Day 3 · Route planning</div>
+          <h1 class="vi-title">Same 18 parcels, half the driving</h1>
+          <p class="vi-desc">One rider, 18 parcels, a 25 kg bag, and three customers promised delivery before 1 pm. Left to choose the order, the rider drives <strong>153 km</strong> and misses two of those three. OR-Tools covers it in <strong>72 km</strong> and is on time for every stop. Switch scenarios to see 16 riders across 4 hubs.</p>
         </div>
 
         <div class="workbench">
           <div style="display:flex; flex-direction:column; gap:14px;">
             <div class="box">
-              <div class="box-hd">Select Routing Scenario</div>
+              <div class="box-hd">Scenario</div>
               <div class="box-bd">
                 <fieldset class="layer-fieldset" id="d3ScenarioList">
                   <legend class="sr-only">Select OR-Tools VRP Benchmark Scenario</legend>
                   <label class="layer-item selected">
                     <input type="radio" name="d3Scen" checked onchange="selectD3Scenario(0)" />
-                    <span>18-Parcel Single Rider &middot; VRPTW (-52.6% km)</span>
+                    <span>One rider, 18 parcels</span>
                   </label>
                   <label class="layer-item">
                     <input type="radio" name="d3Scen" onchange="selectD3Scenario(1)" />
-                    <span>16-Rider 4-Hub Fleet &middot; MD-PDPTW (-63.0% km)</span>
+                    <span>16 riders, 4 hubs, 144 stops</span>
                   </label>
                 </fieldset>
               </div>
             </div>
 
             <div class="box">
-              <div class="box-hd">Why OR-Tools Wins Here</div>
+              <div class="box-hd">What the numbers say</div>
               <div class="box-bd"><p class="note-text" id="d3ScenarioFinding"></p></div>
             </div>
 
             <div class="box">
-              <div class="box-hd">Citywide Fleet Savings Calculator</div>
+              <div class="box-hd">What it saves across Lahore</div>
               <div class="box-bd">
                 <div class="field">
-                  <label for="d3FleetRiders"><span>Active Lahore Fleet</span><span class="mono" id="lblD3Fleet">800 riders</span></label>
+                  <label for="d3FleetRiders"><span>Riders</span><span class="mono" id="lblD3Fleet">800 riders</span></label>
                   <input type="range" id="d3FleetRiders" min="100" max="1200" step="50" value="800" oninput="updateD3Econ()" />
                 </div>
                 <div class="field">
-                  <label for="d3WavesDay"><span>Dispatch Waves / Rider / Day</span><span class="mono" id="lblD3Waves">3.5 waves</span></label>
+                  <label for="d3WavesDay"><span>Routes per rider per day</span><span class="mono" id="lblD3Waves">3.5</span></label>
                   <input type="range" id="d3WavesDay" min="1.0" max="5.0" step="0.5" value="3.5" oninput="updateD3Econ()" />
                 </div>
                 <div class="field">
-                  <label for="d3CostKm"><span>Bike Fuel + Maint. Cost</span><span class="mono" id="lblD3CostKm">28 PKR/km</span></label>
+                  <label for="d3CostKm"><span>Fuel and upkeep</span><span class="mono" id="lblD3CostKm">28 PKR/km</span></label>
                   <input type="range" id="d3CostKm" min="18" max="45" step="1" value="28" oninput="updateD3Econ()" />
                 </div>
                 <ul class="kv-list" style="border-top:1px solid var(--border); padding-top:8px;">
-                  <li><span class="k">Km Saved / Rider-Wave</span><span class="v" id="outD3WaveKm">--</span></li>
-                  <li><span class="k">Citywide Daily Km Saved</span><span class="v" id="outD3DailyKm">--</span></li>
-                  <li><span class="k">Citywide Daily Savings</span><span class="v" id="outD3DailyPkr">--</span></li>
-                  <li><span class="k">Annualized Fleet Savings</span><span class="v" id="outD3AnnualPkr">--</span></li>
+                  <li><span class="k">Km saved per route</span><span class="v" id="outD3WaveKm">--</span></li>
+                  <li><span class="k">Km saved per day</span><span class="v" id="outD3DailyKm">--</span></li>
+                  <li><span class="k">Saved per day</span><span class="v" id="outD3DailyPkr">--</span></li>
+                  <li><span class="k">Saved per year</span><span class="v" id="outD3AnnualPkr">--</span></li>
                 </ul>
               </div>
             </div>
@@ -1443,17 +999,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div>
             <div class="split-3" style="margin-bottom:16px;">
               <div class="stat-tile">
-                <div class="sk">Rider-Chosen Baseline</div>
+                <div class="sk">Rider&rsquo;s own order</div>
                 <div class="sv" id="kpiD3BaseKm">--</div>
                 <div class="ss" id="kpiD3BaseSub">--</div>
               </div>
               <div class="stat-tile highlight">
-                <div class="sk">OR-Tools Guided Local Search</div>
+                <div class="sk">OR-Tools</div>
                 <div class="sv" id="kpiD3OptKm">--</div>
                 <div class="ss" id="kpiD3OptSub">--</div>
               </div>
               <div class="stat-tile">
-                <div class="sk">Target (&ge; 15% Fewer Km)</div>
+                <div class="sk">Distance saved (target: 15%)</div>
                 <div class="sv" id="kpiD3SavedPct">--</div>
                 <div class="ss" id="kpiD3SlaSub">--</div>
               </div>
@@ -1461,24 +1017,24 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
             <div class="box" style="margin-bottom:16px;">
               <div class="box-hd">
-                <span id="d3MapTitle">18-Parcel Single-Rider VRPTW: Baseline vs. OR-Tools Street Polylines</span>
-                <a id="d3MapRaw" class="raw-link" href="maps_d3/01_single_rider_18p_routes.html" target="_blank">Open full-tab map</a>
+                <span id="d3MapTitle">Rider&rsquo;s own order vs. OR-Tools</span>
+                <a id="d3MapRaw" class="raw-link" href="maps_d3/01_single_rider_18p_routes.html" target="_blank">Open in new tab</a>
               </div>
               <iframe id="d3RouteIframe" class="map-canvas" style="height:490px;" src="maps_d3/01_single_rider_18p_routes.html"></iframe>
             </div>
 
             <div class="split-2" style="margin-top:0;">
               <div class="box">
-                <div class="box-hd" id="d3BenchTableTitle">Solver &amp; Metaheuristic Benchmark (9 Methods)</div>
+                <div class="box-hd" id="d3BenchTableTitle">Every method compared</div>
                 <div class="scroll-table" style="max-height:350px;"><table id="tblD3Benchmark"></table></div>
               </div>
               <div class="box">
-                <div class="box-hd">Road Distance &amp; Express SLA Comparison</div>
+                <div class="box-hd">Distance and 1 pm deliveries by method</div>
                 <div class="box-bd fig-wrap">
                   <button type="button" class="fig-trigger" onclick="openLightbox(this)" aria-label="Enlarge figure: VRP Baseline vs OR-Tools">
                     <img class="fig" src="figures_d3/01_vrp_baseline_vs_ortools.png" alt="VRP Baseline vs OR-Tools" />
                   </button>
-                  <div class="fig-hint">Click or press Enter to enlarge</div>
+                  
                 </div>
               </div>
             </div>
@@ -1489,59 +1045,54 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <!-- D3 VIEW 2: DIRECTIONAL BATCHING & 5-MIN ROLLING HORIZON -->
       <div id="view-d3-rolling" class="view">
         <div class="view-intro">
-          <div>
-            <div class="vi-eyebrow">Day 3 &middot; Task 4 &middot; Dynamic Re-Optimization</div>
-            <h1 class="vi-title">Directional Corridor Batching &amp; 5-Minute Rolling-Horizon Stability</h1>
-            <p class="vi-desc">
-              Grouping orders along the same compass direction cuts distance by 30.6%. As new orders and cancellations arrive every 5 minutes, naive re-solving constantly flips riders' routes—our two-tier freeze lock keeps their immediate next turn fixed and cuts rider reassignment churn by 95%.
-            </p>
-          </div>
-          <div class="vi-takeaway">-30.6% Batch Km &middot; -95.0% Route Churn</div>
+          <div class="vi-eyebrow">Day 3 · Batching &amp; re-planning</div>
+          <h1 class="vi-title">Re-planning every 5 minutes without confusing riders</h1>
+          <p class="vi-desc">Grouping orders that head the same way cuts batch distance by 31%. New orders and cancellations keep arriving, so routes are re-planned every five minutes. Re-planning freely reassigned riders 167 times in an hour. Locking each rider's next stop, and making later switches costly, brought that down to 8.</p>
         </div>
 
         <div class="split-3" style="margin-bottom:16px;">
           <div class="stat-tile">
-            <div class="sk">Directional Polar Batching</div>
-            <div class="sv">356.15 km</div>
-            <div class="ss">-30.63% vs FIFO Unbatched (513.41 km)</div>
+            <div class="sk">Batching by direction</div>
+            <div class="sv">&minus;31% km</div>
+            <div class="ss">513 &rarr; 356 km vs. first come, first served</div>
           </div>
           <div class="stat-tile">
-            <div class="sk">5-Min Rolling-Horizon Sim</div>
-            <div class="sv">64 Dynamic Orders</div>
-            <div class="ss">12 epochs &middot; 5 cancellations &middot; 3 failed doorstep holds</div>
+            <div class="sk">One hour of re-planning</div>
+            <div class="sv">64 new orders</div>
+            <div class="ss">12 re-plans, 5 cancellations, 3 failed deliveries</div>
           </div>
           <div class="stat-tile highlight">
-            <div class="sk">Freeze-Lock Route Churn</div>
-            <div class="sv">2.83% (8 switches)</div>
-            <div class="ss">-95.0% vs Unconstrained Re-opt (56.04% / 167 switches)</div>
+            <div class="sk">Riders reassigned</div>
+            <div class="sv">8 times</div>
+            <div class="ss">167 without the lock (&minus;95%)</div>
           </div>
         </div>
 
         <div class="split-2" style="margin-top:0;">
           <div style="display:flex; flex-direction:column; gap:16px;">
             <div class="box">
-              <div class="box-hd">5-Minute Rolling-Horizon Dispatch &amp; Exception Log (t = 0..55 min)</div>
+              <div class="box-hd">What happened at each 5-minute re-plan</div>
               <div class="scroll-table" style="max-height:360px;"><table id="tblD3Rolling"></table></div>
             </div>
             <div class="box">
-              <div class="box-hd">Two-Tier Route Stability Rules</div>
+              <div class="box-hd">How routes stay stable</div>
               <div class="box-bd">
                 <ul class="kv-list">
-                  <li><span class="k">Tier 1: Immediate Next-Stop Lock</span><span class="v">VehicleVar(next_stop) == v_k</span></li>
-                  <li><span class="k">Tier 2: Downstream Switching Inertia</span><span class="v">+1,800 m penalty if rider changes</span></li>
-                  <li><span class="k">Mid-Route Customer Cancellation</span><span class="v">Dropped cleanly at next 5m tick</span></li>
-                  <li><span class="k">Doorstep Refusal / Unreachable</span><span class="v">Held in 25 kg bag until hub return</span></li>
+                  <li><span class="k">The next stop is locked</span><span class="v">VehicleVar(next_stop) == v_k</span></li>
+                  <li><span class="k">Later stops resist switching</span><span class="v">+1,800 m penalty if rider changes</span></li>
+                  <li><span class="k">Customer cancels</span><span class="v">removed at the next re-plan</span></li>
+                  <li><span class="k">Refused or unreachable</span><span class="v">stays in the bag until back at the hub</span></li>
                 </ul>
               </div>
             </div>
           </div>
           <div class="box">
-            <div class="box-hd">Directional Batching &amp; Churn Suppression Chart</div>
+            <div class="box-hd">Batching and reassignments, charted</div>
             <div class="box-bd fig-wrap">
               <button type="button" class="fig-trigger" onclick="openLightbox(this)" aria-label="Enlarge figure: Directional Batching and Rolling Horizon Stability">
                 <img class="fig" src="figures_d3/03_batching_and_rolling_stability.png" alt="Batching and Rolling Horizon Stability" />
               </button>
-              <div class="fig-hint">Click or press Enter to enlarge</div>
+              
             </div>
           </div>
         </div>
@@ -1550,42 +1101,37 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <!-- D3 VIEW 3: FAIRNESS, MANDATORY BREAKS & COD PARETO -->
       <div id="view-d3-pareto" class="view">
         <div class="view-intro">
-          <div>
-            <div class="vi-eyebrow">Day 3 &middot; Task 5 &middot; Human-Centric Operations</div>
-            <h1 class="vi-title">Workload Fairness (Gini), Mandatory Prayer/Meal Breaks &amp; COD Gate</h1>
-            <p class="vi-desc">
-              Minimizing kilometers alone overworks half the fleet (0&ndash;21 stops/rider) and skips breaks. Select any of the 6 policies on the left to inspect the exact trade-off between PKR cost, 100% On-Time SLA, fair workload balance, 25-minute Zuhr prayer + lunch breaks, and Day 2's pre-dispatch COD confirmation gate.
-            </p>
-          </div>
-          <div class="vi-takeaway">Gini 0.58 &rarr; 0.28 &middot; 25m Break &middot; 100% SLA</div>
+          <div class="vi-eyebrow">Day 3 · Fairness &amp; breaks</div>
+          <h1 class="vi-title">The cheapest plan isn't one riders can work</h1>
+          <p class="vi-desc">Optimising only for kilometres gives some riders 21 stops and others none, and skips breaks. Adding a fairness limit and a 25-minute Zuhr and lunch break spreads the work to 4&ndash;11 stops each. The plan we would run also holds unconfirmed high-risk COD orders at the hub, and still drives 49% fewer km than the baseline.</p>
         </div>
 
         <div class="workbench">
           <div class="box">
-            <div class="box-hd">Interactive Policy Inspector</div>
+            <div class="box-hd">Compare policies</div>
             <div class="box-bd">
               <div class="field">
-                <label for="d3PolicySelect"><span>Select Operating Policy on Pareto Frontier</span></label>
+                <label for="d3PolicySelect"><span>Policy</span></label>
                 <select id="d3PolicySelect" onchange="updateD3PolicyInspector()"></select>
               </div>
               <div class="res-card" style="margin-top:10px;">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <span class="mono" style="font-size:17px; font-weight:600;" id="outPolCostStop">--</span>
+                  <span class="res-big" id="outPolCostStop">--</span>
                   <span id="outPolBadge" class="tier-tag">--</span>
                 </div>
-                <ul class="kv-list" style="border-top:1px solid #e7e7e2; padding-top:6px;">
-                  <li><span class="k">Total Fleet Road Distance</span><span class="v" id="outPolKm">--</span></li>
-                  <li><span class="k">Estimated Wave Cost</span><span class="v" id="outPolWavePkr">--</span></li>
-                  <li><span class="k">Overall / Express On-Time</span><span class="v" id="outPolSla">--</span></li>
-                  <li><span class="k">Workload Gini / Equity</span><span class="v" id="outPolGini">--</span></li>
-                  <li><span class="k">Stops per Rider (Min&ndash;Max)</span><span class="v" id="outPolMinMax">--</span></li>
-                  <li><span class="k">Max Single-Rider Distance</span><span class="v" id="outPolMaxKm">--</span></li>
-                  <li><span class="k">Zuhr Prayer + Meal Break</span><span class="v" id="outPolBreak">--</span></li>
-                  <li><span class="k">Day 2 High-Risk COD Gate</span><span class="v" id="outPolCod">--</span></li>
+                <ul class="kv-list" style="border-top:1px solid var(--border); padding-top:6px;">
+                  <li><span class="k">Fleet distance</span><span class="v" id="outPolKm">--</span></li>
+                  <li><span class="k">Cost</span><span class="v" id="outPolWavePkr">--</span></li>
+                  <li><span class="k">On time (all / 1 pm)</span><span class="v" id="outPolSla">--</span></li>
+                  <li><span class="k">Workload Gini (lower is fairer)</span><span class="v" id="outPolGini">--</span></li>
+                  <li><span class="k">Stops per rider</span><span class="v" id="outPolMinMax">--</span></li>
+                  <li><span class="k">Longest single route</span><span class="v" id="outPolMaxKm">--</span></li>
+                  <li><span class="k">Zuhr and lunch break</span><span class="v" id="outPolBreak">--</span></li>
+                  <li><span class="k">Holds risky COD orders</span><span class="v" id="outPolCod">--</span></li>
                 </ul>
               </div>
-              <p class="note-text" style="margin-top:12px; font-size:12px; color:var(--muted);">
-                Day 2's COD classifier flags 16 high-risk baskets before bike loading: 10 confirm via WhatsApp OTP/prepay and dispatch cleanly, while 6 unconfirmed orders stay at the hub—saving 65.4 km of wasted deadhead trips.
+              <p class="note-text" style="margin-top:12px; font-size:0.8125rem; color:var(--muted);">
+                In the last policy, 16 orders were flagged as high COD risk. 10 confirmed on WhatsApp or prepaid and went out; the other 6 stayed at the hub, saving 65.4 km of trips likely to end in a refusal.
               </p>
             </div>
           </div>
@@ -1593,34 +1139,34 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div>
             <div class="split-3" style="margin-bottom:16px;">
               <div class="stat-tile">
-                <div class="sk">Workload Gini Reduction</div>
-                <div class="sv">0.580 &rarr; 0.276</div>
-                <div class="ss">Max rider stops capped from 21 to 10&ndash;11</div>
+                <div class="sk">Workload Gini, with fairness and breaks</div>
+                <div class="sv">0.57 &rarr; 0.28</div>
+                <div class="ss">stops per rider 0&ndash;21 &rarr; 4&ndash;11</div>
               </div>
               <div class="stat-tile">
-                <div class="sk">Mandatory Prayer &amp; Meal Break</div>
-                <div class="sv">25 min Window</div>
-                <div class="ss">Scheduled inside [13:05, 14:15]</div>
+                <div class="sk">Zuhr and lunch break</div>
+                <div class="sv">25 min</div>
+                <div class="ss">placed between 13:05 and 14:15</div>
               </div>
               <div class="stat-tile highlight">
-                <div class="sk">Production Policy Saving</div>
-                <div class="sv">-49.3% Road Km</div>
-                <div class="ss">473.6 vs 935.0 km &middot; 100.0% SLA</div>
+                <div class="sk">The plan we&rsquo;d run</div>
+                <div class="sv">&minus;49% km</div>
+                <div class="ss">935 &rarr; 474 km, all on time, risky COD held</div>
               </div>
             </div>
 
             <div class="box" style="margin-bottom:16px;">
-              <div class="box-hd">6-Policy Multi-Objective Pareto Sweep</div>
+              <div class="box-hd">Six policies side by side</div>
               <div class="scroll-table"><table id="tblD3Pareto"></table></div>
             </div>
 
             <div class="box">
-              <div class="box-hd">3-Way Trade-Off Frontier: Wave Cost (PKR) vs. Equity (1 &minus; Gini) vs. SLA</div>
+              <div class="box-hd">Cost vs. fairness vs. on time</div>
               <div class="box-bd fig-wrap">
                 <button type="button" class="fig-trigger" onclick="openLightbox(this)" aria-label="Enlarge figure: Cost vs On-Time vs Fairness Pareto">
                   <img class="fig" src="figures_d3/04_cost_ontime_fairness_tradeoff.png" alt="Cost On-Time Fairness Pareto" />
                 </button>
-                <div class="fig-hint">Click or press Enter to enlarge</div>
+                
               </div>
             </div>
           </div>
@@ -1630,60 +1176,55 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <!-- D3 VIEW 4: MILP FORMULATION & NP-HARDNESS (KATEX TYPESET) -->
       <div id="view-d3-milp" class="view">
         <div class="view-intro">
-          <div>
-            <div class="vi-eyebrow">Day 3 &middot; Task 1 &middot; Mathematical Optimization</div>
-            <h1 class="vi-title">Mixed-Integer Linear Program (MILP) &amp; Why VRP Is NP-Hard</h1>
-            <p class="vi-desc">
-              Even a single rider with 18 parcels faces \(18! \approx 6.40 \times 10^{15}\) possible stop sequences over Lahore's asymmetric one-way/canal streets (\(c_{ij} \neq c_{ji}\)). Below is the exact mathematical model solved via OR-Tools Guided Local Search and Tabu Search in under 2.5 seconds.
-            </p>
-          </div>
-          <div class="vi-takeaway">\(18! = 6.40 \times 10^{15}\) Tours &middot; \(\le 2.5\text{s}\) Solve</div>
+          <div class="vi-eyebrow">Day 3 · The maths</div>
+          <h1 class="vi-title">Why route planning is hard, written down</h1>
+          <p class="vi-desc">18 stops can be visited in \(18! \approx 6.4 \times 10^{15}\) different orders, and Lahore's one-way roads mean A&rarr;B isn't the same trip as B&rarr;A. This is the model OR-Tools solves, and the reason we use guided local search with a 2.5-second budget instead of an exact solver.</p>
         </div>
 
         <div class="split-3" style="margin-bottom:16px;">
           <div class="stat-tile">
-            <div class="sk">18-Stop Permutations</div>
+            <div class="sk">Ways to order 18 stops</div>
             <div class="sv">6.40 &times; 10<sup>15</sup></div>
-            <div class="ss">\(18!\) before multi-rider fleet partitioning</div>
+            <div class="ss">\(18!\), before splitting work across riders</div>
           </div>
           <div class="stat-tile">
-            <div class="sk">Directed OSRM Road Graph</div>
+            <div class="sk">Roads aren&rsquo;t symmetric</div>
             <div class="sv">\(c_{ij} \neq c_{ji}\)</div>
-            <div class="ss">Canal Bank U-turns, underpasses &amp; one-ways</div>
+            <div class="ss">Canal U-turns, underpasses, one-way streets</div>
           </div>
           <div class="stat-tile highlight">
-            <div class="sk">Metaheuristic Solve Budget</div>
+            <div class="sk">Time to solve</div>
             <div class="sv">0.24s &ndash; 2.50s</div>
-            <div class="ss">Tabu Search &amp; Guided Local Search (C++)</div>
+            <div class="ss">tabu search and guided local search</div>
           </div>
         </div>
 
         <div class="split-2" style="margin-top:0;">
           <div class="box">
-            <div class="box-hd">Typeset MILP Formulation (Rich MD-PDPTW-B)</div>
+            <div class="box-hd">The model (multi-depot pickup and delivery, with breaks)</div>
             <div class="box-bd">
-              <div style="padding:8px 10px; background:#f8f9fc; border:1px solid var(--border); border-radius:3px; margin-bottom:10px;">
-                <div style="font-size:11px; font-weight:600; text-transform:uppercase; color:var(--muted); margin-bottom:4px;">Lexicographic Objective Function</div>
+              <div class="math-objective">
+                <div class="res-label">Objective</div>
                 <div>$$\min \sum_{k \in K}\sum_{(i,j)\in A} \alpha_{\text{km}} d_{ij} x_{ijk} + \alpha_{\text{span}} W_{\max} + \sum_{i \in C} M_i z_i + \sum_{i \in C}\sum_{k \neq k_{\text{prev}}(i)} \lambda_{\text{chg}} y_{ik}$$</div>
               </div>
               <ul class="math-list">
-                <li><span class="math-lbl">1. Assignment / Disjunction</span><span>\(\sum_{k \in K} y_{ik} + z_i = 1 \quad \forall i \in C\)</span></li>
-                <li><span class="math-lbl">2. Flow Conservation</span><span>\(\sum_{j} x_{ijk} = \sum_{j} x_{jik} = y_{ik} \quad \forall i \in C, k \in K\)</span></li>
-                <li><span class="math-lbl">3. Time &amp; Subtour (MTZ)</span><span>\(T_{jk} \ge T_{ik} + s_i + \tau_{ij} + d_B b_{ijk} - M(1 - x_{ijk})\)</span></li>
-                <li><span class="math-lbl">4. Hard Time Windows</span><span>\(e_i \le T_{ik} \le l_i \quad (\text{Express } l_i = \text{13:00})\)</span></li>
-                <li><span class="math-lbl">5. 25 kg Bike Capacity</span><span>\(L_{jk} \ge L_{ik} + q_j - Q_{\max}(1 - x_{ijk}), \;\; 0 \le L_{ik} \le 25\)</span></li>
-                <li><span class="math-lbl">6. PDPTW Coupling</span><span>\(y_{pk} = y_{dk}, \quad T_{pk} + s_p + \tau_{pd} \le T_{dk}\)</span></li>
-                <li><span class="math-lbl">7. Equity Span Bound</span><span>\(W_{\max} \ge \sum_{(i,j)} d_{ij} x_{ijk} \quad \forall k \in K\)</span></li>
+                <li><span class="math-lbl">Each stop served or dropped</span><span>\(\sum_{k \in K} y_{ik} + z_i = 1 \quad \forall i \in C\)</span></li>
+                <li><span class="math-lbl">Arrive, then leave</span><span>\(\sum_{j} x_{ijk} = \sum_{j} x_{jik} = y_{ik} \quad \forall i \in C, k \in K\)</span></li>
+                <li><span class="math-lbl">Time adds up (no subtours)</span><span>\(T_{jk} \ge T_{ik} + s_i + \tau_{ij} + d_B b_{ijk} - M(1 - x_{ijk})\)</span></li>
+                <li><span class="math-lbl">Time windows</span><span>\(e_i \le T_{ik} \le l_i \quad (\text{Express } l_i = \text{13:00})\)</span></li>
+                <li><span class="math-lbl">25 kg bag</span><span>\(L_{jk} \ge L_{ik} + q_j - Q_{\max}(1 - x_{ijk}), \;\; 0 \le L_{ik} \le 25\)</span></li>
+                <li><span class="math-lbl">Pickup before drop-off</span><span>\(y_{pk} = y_{dk}, \quad T_{pk} + s_p + \tau_{pd} \le T_{dk}\)</span></li>
+                <li><span class="math-lbl">Cap on the longest route</span><span>\(W_{\max} \ge \sum_{(i,j)} d_{ij} x_{ijk} \quad \forall k \in K\)</span></li>
               </ul>
             </div>
           </div>
 
           <div style="display:flex; flex-direction:column; gap:16px;">
             <div class="box">
-              <div class="box-hd">VRP Variants Modeled in RaftarExpress</div>
+              <div class="box-hd">Problem variants we handle</div>
               <div class="scroll-table">
                 <table>
-                  <thead><tr><th>Variant</th><th>Active Constraints</th><th>Lahore Operational Use Case</th></tr></thead>
+                  <thead><tr><th>Variant</th><th>Adds</th><th>Where it shows up in Lahore</th></tr></thead>
                   <tbody>
                     <tr><td class="mono">CVRP</td><td>25 kg / 8-slot bike capacity</td><td>Heavy grocery &amp; multi-parcel dark-store waves</td></tr>
                     <tr><td class="mono">VRPTW</td><td>Hard \([e_i, l_i]\) deadlines</td><td>Pre-1:00 PM Express promises &amp; shift cutoffs</td></tr>
@@ -1696,14 +1237,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             </div>
 
             <div class="box">
-              <div class="box-hd">Formal NP-Hardness Proof &amp; Solver Implications</div>
+              <div class="box-hd">Why it&rsquo;s NP-hard, and what we do about it</div>
               <div class="box-bd">
                 <p class="note-text" style="margin-bottom:8px;">
-                  <strong>Polynomial Reduction (\(\text{Hamiltonian Cycle} \le_p \text{Metric TSP} \le_p \text{CVRP}\)):</strong>
+                  <strong>Reduction (\(\text{Hamiltonian Cycle} \le_p \text{Metric TSP} \le_p \text{CVRP}\)):</strong>
                   Fixing \(|K|=1\), \(Q = \sum_{i \in C} q_i\), and \([e_i, l_i] = [0, \infty)\) reduces CVRP directly to the asymmetric Traveling Salesperson Problem on Lahore's OSRM road graph, which encodes Hamiltonian Cycle (Karp, 1972). With positive parcel weights, feasibility alone embeds Bin Packing, making VRP <strong>strongly NP-hard</strong>.
                 </p>
                 <p class="note-text">
-                  <strong>Why Metaheuristics:</strong> Exact branch-and-cut MIP stalls above ~25 stops, incompatible with a 5-minute rolling dispatch loop over 144+ active nodes. Guided Local Search penalizes long OSRM arcs to escape local 2-Opt traps within a strict 2.5-second C++ budget.
+                  <strong>Why not an exact solver:</strong> Exact branch-and-cut MIP stalls above ~25 stops, incompatible with a 5-minute rolling dispatch loop over 144+ active nodes. Guided Local Search penalizes long OSRM arcs to escape local 2-Opt traps within a strict 2.5-second C++ budget.
                 </p>
               </div>
             </div>
@@ -1718,54 +1259,49 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <!-- D2 VIEW 1: POINT ETA + QUANTILE ETA + LIVE TRACKER -->
       <div id="view-d2-eta" class="view">
         <div class="view-intro">
-          <div>
-            <div class="vi-eyebrow">Day 2 &middot; Task 1 &amp; Task 2 &middot; Delivery Time Prediction</div>
-            <h1 class="vi-title">Live GBDT Point ETA, Calibrated P50&ndash;P90 Range &amp; Milestone Tracker</h1>
-            <p class="vi-desc">
-              Customers forgive a 40-minute delivery if you promised 35&ndash;45 minutes, but never a "15-minute" promise that turns into 40. Move the sliders to run our real trained LightGBM decision trees in your browser and watch how the promised range automatically widens during rainstorms and narrows as the rider gets closer.
-            </p>
-          </div>
-          <div class="vi-takeaway">MAE 1.68m (-47.5%) &middot; 96.3% Within &plusmn;5m</div>
+          <div class="vi-eyebrow">Day 2 · Delivery time</div>
+          <h1 class="vi-title">Promise a range customers can trust</h1>
+          <p class="vi-desc">Customers forgive 40 minutes if you said 35&ndash;45. They don't forgive &ldquo;15 minutes&rdquo; that turns into 40. These are the trained LightGBM models running in your browser: move the sliders and watch the range widen in rain and narrow as the rider gets close.</p>
         </div>
 
         <div class="workbench">
           <div class="box">
-            <div class="box-hd">Order &amp; Telemetry Inputs (Real LightGBM Trees)</div>
+            <div class="box-hd">Order details</div>
             <div class="box-bd">
               <div class="field">
-                <label for="etaHub"><span>Origin Hub</span></label>
+                <label for="etaHub"><span>Hub</span></label>
                 <select id="etaHub" onchange="updateEtaSim()">
-                  <option value="HUB_GUL">Gulberg III (HUB_GUL)</option>
-                  <option value="HUB_JHR">Johar Town (HUB_JHR)</option>
-                  <option value="HUB_DH5">DHA Phase 5 (HUB_DH5)</option>
-                  <option value="HUB_MDL">Model Town (HUB_MDL)</option>
-                  <option value="HUB_WPD">Wapda Town (HUB_WPD)</option>
-                  <option value="HUB_ANK">Anarkali / Walled City (HUB_ANK)</option>
+                  <option value="HUB_GUL">Gulberg III</option>
+                  <option value="HUB_JHR">Johar Town</option>
+                  <option value="HUB_DH5">DHA Phase 5</option>
+                  <option value="HUB_MDL">Model Town</option>
+                  <option value="HUB_WPD">Wapda Town</option>
+                  <option value="HUB_ANK">Anarkali / Walled City</option>
                 </select>
               </div>
               <div class="field">
-                <label for="etaKm"><span>OSRM Road Distance</span><span class="mono" id="lblEtaKm">5.8 km</span></label>
+                <label for="etaKm"><span>Road distance</span><span class="mono" id="lblEtaKm">5.8 km</span></label>
                 <input type="range" id="etaKm" min="1.2" max="14.0" step="0.2" value="5.8" oninput="updateEtaSim()" />
               </div>
               <div class="field">
-                <label for="etaCirc"><span>Road Circuity (Road / Straight)</span><span class="mono" id="lblEtaCirc">1.38x</span></label>
+                <label for="etaCirc"><span>Road &divide; straight-line distance</span><span class="mono" id="lblEtaCirc">1.38x</span></label>
                 <input type="range" id="etaCirc" min="1.05" max="2.10" step="0.05" value="1.38" oninput="updateEtaSim()" />
               </div>
               <div class="field">
-                <label for="etaStops"><span>Stops Before (Batch Sequence)</span><span class="mono" id="lblEtaStops">0</span></label>
+                <label for="etaStops"><span>Stops before this one</span><span class="mono" id="lblEtaStops">0</span></label>
                 <input type="range" id="etaStops" min="0" max="3" step="1" value="0" oninput="updateEtaSim()" />
               </div>
               <div class="field">
-                <label for="etaRegime"><span>Regime &amp; Weather</span></label>
+                <label for="etaRegime"><span>Time and weather</span></label>
                 <select id="etaRegime" onchange="updateEtaSim()">
-                  <option value="clear_offpeak">Clear &middot; Off-Peak 14:00</option>
-                  <option value="clear_dinner" selected>Clear &middot; Dinner Peak 20:00</option>
-                  <option value="ramadan_iftar">Ramadan Pre-Iftar Surge 17:00</option>
-                  <option value="rain_peak">Heavy Rain Storm + Peak 19:00</option>
+                  <option value="clear_offpeak">Clear, 14:00, quiet</option>
+                  <option value="clear_dinner" selected>Clear, 20:00, dinner rush</option>
+                  <option value="ramadan_iftar">Ramadan, 17:00, before Iftar</option>
+                  <option value="rain_peak">Heavy rain, 19:00 rush</option>
                 </select>
               </div>
               <div class="field">
-                <label for="etaConf"><span>Address Geocoding Confidence</span><span class="mono" id="lblEtaConf">0.86</span></label>
+                <label for="etaConf"><span>Address confidence</span><span class="mono" id="lblEtaConf">0.86</span></label>
                 <input type="range" id="etaConf" min="0.25" max="0.98" step="0.03" value="0.86" oninput="updateEtaSim()" />
               </div>
             </div>
@@ -1774,64 +1310,65 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div>
             <div class="split-3" style="margin-bottom:12px;">
               <div class="stat-tile">
-                <div class="sk">Legacy Straight-Line ETA</div>
+                <div class="sk">Old straight-line estimate</div>
                 <div class="sv" id="outLegacyEta">--</div>
-                <div class="ss">Old broken formula (73.9% &le; &plusmn;5m)</div>
+                <div class="ss">right to within 5 min only 74% of the time</div>
               </div>
               <div class="stat-tile">
-                <div class="sk">LightGBM Point ETA</div>
+                <div class="sk">Model estimate</div>
                 <div class="sv" id="outMlPointEta">--</div>
-                <div class="ss">MAE: 1.68m (Rain: 2.16m &middot; XGB: 1.68m)</div>
+                <div class="ss">off by 1.7 min on average, 2.2 in rain</div>
               </div>
               <div class="stat-tile highlight">
-                <div class="sk">Customer Promise (P50&ndash;P90)</div>
+                <div class="sk">What the customer sees</div>
                 <div class="sv" id="outCustomerBanner">--</div>
-                <div class="ss">P90 cov: 90.7% (Rain: 93.0%)</div>
+                <div class="ss">arrives by the upper end 91% of the time</div>
               </div>
             </div>
 
             <div class="box" style="margin-bottom:16px;">
               <div class="box-hd">
-                <span>Live Timeline Gauge (0 &ndash; 60 Minutes): Legacy (Red) vs. Point ML (Black) vs. P50&ndash;P90 Bracket (Blue)</span>
-                <span class="mono" id="lblEtaGaugeScale">Scale: 0&ndash;60m</span>
+                <span>On a timeline</span>
+                <span id="lblEtaGaugeScale" style="font-weight:400; color:var(--muted);">0&ndash;60 min</span>
               </div>
               <div class="box-bd">
                 <div class="eta-bar-track">
                   <div id="etaBracketBar" class="eta-bracket"></div>
-                  <div id="etaLegacyTick" class="eta-marker" style="background:#dc2626;" title="Legacy Straight-Line ETA"></div>
-                  <div id="etaPointTick" class="eta-marker" style="background:#141413;" title="LightGBM Point ETA"></div>
+                  <div id="etaLegacyTick" class="eta-marker" style="background:var(--neg-ink);" title="Old straight-line estimate"></div>
+                  <div id="etaPointTick" class="eta-marker" style="background:var(--ink);" title="Model estimate"></div>
                 </div>
+                <div class="eta-legend"><span><i style="background:var(--mark-soft); border:1.5px solid var(--mark);"></i>Range shown to customer</span><span><i style="background:var(--ink); width:3px;"></i>Model estimate</span><span><i style="background:var(--neg-ink); width:3px;"></i>Old estimate</span></div>
               </div>
             </div>
 
             <div class="split-2" style="margin-top:0; margin-bottom:16px;">
               <div class="box">
-                <div class="box-hd">Live Stateful ETA Updates Across Order Milestones</div>
+                <div class="box-hd">How the estimate updates during delivery</div>
                 <div class="scroll-table"><table id="tblLiveStages"></table></div>
               </div>
               <div class="box">
-                <div class="box-hd">Task 1 Benchmark (63,385 Test Orders, incl. 3,214 Rain)</div>
+                <div class="box-hd">Model comparison, 63,385 test orders</div>
                 <div class="scroll-table"><table id="tblEtaModels"></table></div>
               </div>
             </div>
 
             <div class="split-2" style="margin-top:0;">
               <div class="box">
-                <div class="box-hd">Point ETA Model Comparison &amp; Feature Drivers</div>
+                <div class="box-hd">Error by model, and what drives it</div>
                 <div class="box-bd fig-wrap">
                   <button type="button" class="fig-trigger" onclick="openLightbox(this)" aria-label="Enlarge figure: ETA Model Comparison">
                     <img class="fig" src="figures_d2/01_eta_model_comparison.png" alt="ETA comparison" />
                   </button>
-                  <div class="fig-hint">Click or press Enter to enlarge</div>
+                  
                 </div>
               </div>
               <div class="box">
-                <div class="box-hd">Subgroup Quantile Calibration (P10 / P50 / P90)</div>
+                <div class="box-hd">Are the ranges honest?</div>
                 <div class="box-bd fig-wrap">
                   <button type="button" class="fig-trigger" onclick="openLightbox(this)" aria-label="Enlarge figure: Quantile ETA Calibration">
                     <img class="fig" src="figures_d2/02_eta_quantile_calibration_and_live.png" alt="Quantile calibration" />
                   </button>
-                  <div class="fig-hint">Click or press Enter to enlarge</div>
+                  
                   <div class="scroll-table" style="margin-top:8px; max-height:155px;"><table id="tblQuantileCalib"></table></div>
                 </div>
               </div>
@@ -1843,46 +1380,41 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <!-- D2 VIEW 2: 24H H3 DEMAND FORECASTING -->
       <div id="view-d2-demand" class="view">
         <div class="view-intro">
-          <div>
-            <div class="vi-eyebrow">Day 2 &middot; Task 3 &middot; Spatial-Temporal Forecasting</div>
-            <h1 class="vi-title">24-Hour Ahead Uber H3 Hexagon Demand Forecasting</h1>
-            <p class="vi-desc">
-              Every midnight we predict hourly order counts for each of Lahore's 720 active honeycomb tiles so fleet managers schedule the right number of riders. Adding explicit zero-filling, 1-ring neighbor spillovers, and a Ramadan regime-flip flag cuts transition-day forecast error in half (-50.0% WAPE).
-            </p>
-          </div>
-          <div class="vi-takeaway">WAPE 70.9% &rarr; 54.4% (-50% Transition Error)</div>
+          <div class="vi-eyebrow">Day 2 · Demand forecast</div>
+          <h1 class="vi-title">How many orders each neighbourhood will send, hour by hour</h1>
+          <p class="vi-desc">Every night we forecast the next 24 hours of orders for each of Lahore's 720 active hexagons, so hubs can schedule enough riders. LightGBM cuts the error from 71% to 54% (WAPE) compared with repeating yesterday, and halves it on days when Ramadan starts or ends.</p>
         </div>
 
         <div class="split-3" style="margin-bottom:16px;">
           <div class="stat-tile">
-            <div class="sk">Spatial-Temporal Panel</div>
+            <div class="sk">Forecast grid</div>
             <div class="sv">720 Hexes &times; 24h</div>
-            <div class="ss">397,440 walk-forward test hex-hours</div>
+            <div class="ss">397,440 hexagon-hours tested</div>
           </div>
           <div class="stat-tile">
-            <div class="sk">Seasonal Naive (24h) WAPE</div>
-            <div class="sv">70.92%</div>
-            <div class="ss">111.86% on Ramadan transition day</div>
+            <div class="sk">Error repeating yesterday</div>
+            <div class="sv">70.9%</div>
+            <div class="ss">112% on the day Ramadan changes</div>
           </div>
           <div class="stat-tile highlight">
-            <div class="sk">LightGBM Tweedie 24h WAPE</div>
-            <div class="sv">54.40%</div>
-            <div class="ss">-23.3% overall &middot; -50.0% transition error</div>
+            <div class="sk">Error with LightGBM</div>
+            <div class="sv">54.4%</div>
+            <div class="ss">half the error on Ramadan change days</div>
           </div>
         </div>
 
         <div class="box" style="margin-bottom:16px;">
-          <div class="box-hd">Walk-Forward 24-Hour Ahead Forecast Evaluation by Regime</div>
+          <div class="box-hd">Error by type of day (WAPE, lower is better)</div>
           <div class="scroll-table"><table id="tblDemandWape"></table></div>
         </div>
 
         <div class="box">
-          <div class="box-hd">Regime WAPE Breakdown &amp; 5-Day Citywide Tracking</div>
+          <div class="box-hd">Forecast vs. actual, five days</div>
           <div class="box-bd fig-wrap">
             <button type="button" class="fig-trigger" onclick="openLightbox(this)" aria-label="Enlarge figure: 24h Demand Forecast WAPE">
               <img class="fig" src="figures_d2/03_h3_demand_forecast_wape.png" alt="Demand forecast WAPE" />
             </button>
-            <div class="fig-hint">Click or press Enter to enlarge</div>
+            
           </div>
         </div>
       </div>
@@ -1890,34 +1422,29 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <!-- D2 VIEW 3: COD FAILED-DELIVERY RISK & SHAP -->
       <div id="view-d2-cod" class="view">
         <div class="view-intro">
-          <div>
-            <div class="vi-eyebrow">Day 2 &middot; Task 4 &middot; Imbalanced Risk &amp; Explainability</div>
-            <h1 class="vi-title">Cash-on-Delivery (COD) Doorstep Refusal Scorer &amp; SHAP Tiers</h1>
-            <p class="vi-desc">
-              Only 6.4% of COD orders refuse payment at the gate, costing millions in wasted fuel and cold food. Test the live calibrated LightGBM scorer on the left to see how high basket value, messy addresses, rain, and predicted delays trigger targeted interventions (WhatsApp OTP or PKR 100 JazzCash prepay discount).
-            </p>
-          </div>
-          <div class="vi-takeaway">92% of Bayes PR-AUC &middot; ~PKR 5.3M/wk Protected</div>
+          <div class="vi-eyebrow">Day 2 · COD refusal risk</div>
+          <h1 class="vi-title">Spotting the cash orders likely to be refused at the door</h1>
+          <p class="vi-desc">6.4% of cash-on-delivery orders are refused at the door, and each one is a wasted trip. The model scores every COD order before dispatch and suggests a step to match the risk: a WhatsApp confirmation, a prepay discount, or payment upfront. Try it on the left.</p>
         </div>
 
         <div class="workbench">
           <div class="box">
-            <div class="box-hd">Pre-Dispatch COD Risk Scorer</div>
+            <div class="box-hd">Score an order</div>
             <div class="box-bd">
               <div class="field">
-                <label for="codVal"><span>COD Basket Value (PKR)</span><span class="mono" id="lblCodVal">3,200 PKR</span></label>
+                <label for="codVal"><span>Order value</span><span class="mono" id="lblCodVal">3,200 PKR</span></label>
                 <input type="range" id="codVal" min="500" max="14000" step="250" value="3200" oninput="updateCodSim()" />
               </div>
               <div class="field">
-                <label for="codConf"><span>Address Confidence</span><span class="mono" id="lblCodConf">0.44</span></label>
+                <label for="codConf"><span>Address confidence</span><span class="mono" id="lblCodConf">0.44</span></label>
                 <input type="range" id="codConf" min="0.20" max="0.98" step="0.02" value="0.44" oninput="updateCodSim()" />
               </div>
               <div class="field">
-                <label for="codDelay"><span>Predicted P90 Delay Over Promise</span><span class="mono" id="lblCodDelay">+16 min</span></label>
+                <label for="codDelay"><span>Expected delay past the promise</span><span class="mono" id="lblCodDelay">+16 min</span></label>
                 <input type="range" id="codDelay" min="-2" max="35" step="1" value="16" oninput="updateCodSim()" />
               </div>
               <div class="field">
-                <label for="codZone"><span>Neighborhood Zone</span></label>
+                <label for="codZone"><span>Area</span></label>
                 <select id="codZone" onchange="updateCodSim()">
                   <option value="HUB_DH5">DHA Phase 5 (Low refusal zone)</option>
                   <option value="HUB_GUL">Gulberg III (Commercial core)</option>
@@ -1929,19 +1456,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
               <div class="field">
                 <label for="codCond"><span>Conditions</span></label>
                 <select id="codCond" onchange="updateCodSim()">
-                  <option value="normal">Clear Daytime / Evening</option>
-                  <option value="rain" selected>Rainy Delivery Window</option>
-                  <option value="latenight">Late-Night Window (23:00&ndash;02:00)</option>
+                  <option value="normal">Clear, day or evening</option>
+                  <option value="rain" selected>Raining</option>
+                  <option value="latenight">Late night, 23:00&ndash;02:00</option>
                 </select>
               </div>
 
               <div class="res-card" style="margin-top:12px;">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <span class="mono" style="font-size:18px; font-weight:600;" id="outCodProb">--</span>
+                  <span class="res-big" id="outCodProb">--</span>
                   <span id="outCodTierBadge" class="tier-tag">--</span>
                 </div>
-                <div style="font-size:11.5px; color:var(--muted);">Recommended Pre-Dispatch Intervention:</div>
-                <div style="font-size:13px; font-weight:600;" id="outCodAction">--</div>
+                <div class="res-label">Before dispatch</div>
+                <div style="font-size:0.9375rem; font-weight:600;" id="outCodAction">--</div>
               </div>
             </div>
           </div>
@@ -1949,44 +1476,44 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div>
             <div class="split-3" style="margin-bottom:16px;">
               <div class="stat-tile">
-                <div class="sk">Imbalance LightGBM PR-AUC</div>
-                <div class="sv">0.1191</div>
-                <div class="ss">92.0% of Bayes ceiling (0.1240)</div>
+                <div class="sk">PR-AUC</div>
+                <div class="sv">0.119</div>
+                <div class="ss">92% of the best this data allows (0.124)</div>
               </div>
               <div class="stat-tile">
-                <div class="sk">Recall @ Top 10% Riskiest</div>
-                <div class="sv">23.00%</div>
-                <div class="ss">2.30x lift over random selection</div>
+                <div class="sk">Refusals caught in the riskiest 10%</div>
+                <div class="sv">23%</div>
+                <div class="ss">2.3&times; better than picking at random</div>
               </div>
               <div class="stat-tile highlight">
-                <div class="sk">Protected GMV (Citywide)</div>
-                <div class="sv">PKR 5.3M/wk</div>
-                <div class="ss">57.4% orders stay frictionless COD</div>
+                <div class="sk">Order value protected</div>
+                <div class="sv">PKR 5.3M a week</div>
+                <div class="ss">57% of COD orders need no extra step</div>
               </div>
             </div>
 
             <div class="box" style="margin-bottom:16px;">
-              <div class="box-hd">Calibrated Risk Tiers &amp; Action Policy (46,654 Test COD Orders)</div>
+              <div class="box-hd">Risk tiers and what we do (46,654 test orders)</div>
               <div class="scroll-table"><table id="tblCodTiers"></table></div>
             </div>
 
             <div class="split-2" style="margin-top:0;">
               <div class="box">
-                <div class="box-hd">Precision&ndash;Recall Curve &amp; Empirical Tier Calibration</div>
+                <div class="box-hd">Precision&ndash;recall and tier calibration</div>
                 <div class="box-bd fig-wrap">
                   <button type="button" class="fig-trigger" onclick="openLightbox(this)" aria-label="Enlarge figure: COD Risk PR Curve">
                     <img class="fig" src="figures_d2/04_cod_risk_pr_curve_and_tiers.png" alt="COD PR Curve" />
                   </button>
-                  <div class="fig-hint">Click or press Enter to enlarge</div>
+                  
                 </div>
               </div>
               <div class="box">
-                <div class="box-hd">SHAP Feature Impact Summary (TreeExplainer)</div>
+                <div class="box-hd">What drives the risk (SHAP)</div>
                 <div class="box-bd fig-wrap">
                   <button type="button" class="fig-trigger" onclick="openLightbox(this)" aria-label="Enlarge figure: COD Risk SHAP Summary">
                     <img class="fig" src="figures_d2/05_cod_risk_shap_summary.png" alt="SHAP beeswarm" />
                   </button>
-                  <div class="fig-hint">Click or press Enter to enlarge</div>
+                  
                 </div>
               </div>
             </div>
@@ -1997,41 +1524,36 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <!-- D2 VIEW 4: PREP-TIME & JUST-IN-TIME DISPATCH -->
       <div id="view-d2-prep" class="view">
         <div class="view-intro">
-          <div>
-            <div class="vi-eyebrow">Day 2 &middot; Task 5 &middot; Kitchen Queue Optimization</div>
-            <h1 class="vi-title">Restaurant Prep-Time Prediction &amp; Just-in-Time (JIT) Rider Hold</h1>
-            <p class="vi-desc">
-              If food takes 13 minutes to pack and a rider is 4 minutes away, sending the rider immediately wastes 9 minutes standing at the counter. Using an asymmetric P38 quantile model holds the rider just long enough so they arrive right before the bag is sealed—without letting hot food sit on the shelf.
-            </p>
-          </div>
-          <div class="vi-takeaway">-24.3% vs Static Hold &middot; 2,348 Fleet-Hrs/d vs Immediate</div>
+          <div class="vi-eyebrow">Day 2 · Kitchen prep timing</div>
+          <h1 class="vi-title">Send the rider so they arrive as the bag is sealed</h1>
+          <p class="vi-desc">If the food takes 13 minutes and the rider is 4 minutes away, sending them now means 9 minutes at the counter. Predicting prep time lets us hold the rider just long enough, without leaving food on the shelf. Compared with a fixed hold, that saves 0.64 minutes an order, about 268 rider-hours a day.</p>
         </div>
 
         <div class="workbench">
           <div class="box">
-            <div class="box-hd">Just-in-Time Dispatch Calculator</div>
+            <div class="box-hd">When to send the rider</div>
             <div class="box-bd">
               <div class="field">
-                <label for="prepLoad"><span>Hub Concurrent Queue Load</span><span class="mono" id="lblPrepLoad">1.05x cap</span></label>
+                <label for="prepLoad"><span>Kitchen load</span><span class="mono" id="lblPrepLoad">1.05x cap</span></label>
                 <input type="range" id="prepLoad" min="0.30" max="1.65" step="0.05" value="1.05" oninput="updatePrepSim()" />
               </div>
               <div class="field">
-                <label for="prepRiderTravel"><span>Rider Travel Time to Hub</span><span class="mono" id="lblRiderDist">4.5 min</span></label>
+                <label for="prepRiderTravel"><span>Rider&rsquo;s time to the hub</span><span class="mono" id="lblRiderDist">4.5 min</span></label>
                 <input type="range" id="prepRiderTravel" min="2.0" max="12.0" step="0.5" value="4.5" oninput="updatePrepSim()" />
               </div>
               <div class="field">
-                <label for="prepSale"><span>Sale Campaign Active</span></label>
+                <label for="prepSale"><span>Type of day</span></label>
                 <select id="prepSale" onchange="updatePrepSim()">
-                  <option value="0">Normal Operational Day</option>
-                  <option value="1">Mega-Sale Day (Kitchen Surge)</option>
+                  <option value="0">Normal day</option>
+                  <option value="1">Mega sale day</option>
                 </select>
               </div>
               <ul class="kv-list" style="margin-top:12px; border-top:1px solid var(--border); padding-top:8px;">
-                <li><span class="k">LightGBM Prep (P50 / P38)</span><span class="v" id="outPredPrep">--</span></li>
-                <li><span class="k">Recommended Dispatch Hold</span><span class="v" id="outJitHold">--</span></li>
-                <li><span class="k">Wait (Immediate Dispatch)</span><span class="v" id="outNaiveWait">--</span></li>
-                <li><span class="k">Wait (Simple Fixed Hold)</span><span class="v" id="outStaticWait">--</span></li>
-                <li><span class="k">Wait (LightGBM JIT)</span><span class="v" id="outJitWait">--</span></li>
+                <li><span class="k">Predicted prep (P50 / P38)</span><span class="v" id="outPredPrep">--</span></li>
+                <li><span class="k">Hold the rider for</span><span class="v" id="outJitHold">--</span></li>
+                <li><span class="k">Rider waits if sent now</span><span class="v" id="outNaiveWait">--</span></li>
+                <li><span class="k">&hellip;with a fixed hold</span><span class="v" id="outStaticWait">--</span></li>
+                <li><span class="k">&hellip;with the model</span><span class="v" id="outJitWait">--</span></li>
               </ul>
             </div>
           </div>
@@ -2039,29 +1561,29 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div>
             <div class="split-3" style="margin-bottom:16px;">
               <div class="stat-tile">
-                <div class="sk">Prep-Time Model MAE</div>
-                <div class="sv">1.483 min</div>
-                <div class="ss">-37.7% vs Hub Median (2.379 min)</div>
+                <div class="sk">Prep-time error</div>
+                <div class="sv">1.5 min</div>
+                <div class="ss">vs. 2.4 min using the hub average</div>
               </div>
               <div class="stat-tile highlight">
-                <div class="sk">Incremental ML Gain vs Fixed Hold</div>
-                <div class="sv">0.64 min/ord</div>
-                <div class="ss">2.64m &rarr; 2.00m (-24.3% &middot; 33.5 FTEs)</div>
+                <div class="sk">Saved vs. a fixed hold</div>
+                <div class="sv">0.64 min</div>
+                <div class="ss">per order, about 33 full-time riders</div>
               </div>
               <div class="stat-tile">
-                <div class="sk">Total Gain vs Immediate Dispatch</div>
-                <div class="sv">5.64 min/ord</div>
-                <div class="ss">7.64m &rarr; 2.00m (2,348 hrs/d &middot; 0.05m shelf)</div>
+                <div class="sk">Saved vs. sending at once</div>
+                <div class="sv">5.6 min</div>
+                <div class="ss">per order; food waits about 3 seconds</div>
               </div>
             </div>
 
             <div class="box">
-              <div class="box-hd">Dispatch Policy Simulation (25,000 Orders/Day)</div>
+              <div class="box-hd">Rider wait by dispatch rule (25,000 orders a day)</div>
               <div class="box-bd fig-wrap">
                 <button type="button" class="fig-trigger" onclick="openLightbox(this)" aria-label="Enlarge figure: Prep-Time JIT Dispatch Savings">
                   <img class="fig" src="figures_d2/06_prep_time_jit_dispatch_savings.png" alt="Prep JIT savings" />
                 </button>
-                <div class="fig-hint">Click or press Enter to enlarge</div>
+                
               </div>
             </div>
           </div>
@@ -2075,46 +1597,41 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <!-- D1 VIEW 1: GEOSPATIAL EDA -->
       <div id="view-d1-eda" class="view">
         <div class="view-intro">
-          <div>
-            <div class="vi-eyebrow">Day 1 &middot; Task 5 &middot; Spatial Diagnostics</div>
-            <h1 class="vi-title">Lahore Geospatial Exploratory Data Analysis (5 Interactive Layers)</h1>
-            <p class="vi-desc">
-              Switch between the 5 Folium map layers on the left to inspect where Lahore's 1.48 million orders cluster, which neighborhoods suffer the worst straight-line ETA gaps and Cash-on-Delivery refusals, and where peak rider supply falls behind Iftar demand.
-            </p>
-          </div>
-          <div class="vi-takeaway">Top 20% Hexes Generate 62.2% Volume</div>
+          <div class="vi-eyebrow">Day 1 · Delivery maps</div>
+          <h1 class="vi-title">Where the orders are, and where deliveries go wrong</h1>
+          <p class="vi-desc">1.48 million orders over 60 days, mapped onto hexagons. The busiest 20% of hexagons send 62% of orders. Switch layers to see late deliveries, COD refusals, rider utilisation, and the evenings when riders can't keep up.</p>
         </div>
 
         <div class="workbench">
           <div style="display:flex; flex-direction:column; gap:14px;">
             <div class="box">
-              <div class="box-hd">Select Map Layer</div>
+              <div class="box-hd">Map layer</div>
               <div class="box-bd"><div class="layer-list" id="layerList"></div></div>
             </div>
             <div class="box">
-              <div class="box-hd">Operational Insight</div>
+              <div class="box-hd">What it shows</div>
               <div class="box-bd"><p class="note-text" id="layerFinding"></p></div>
             </div>
             <div class="box">
-              <div class="box-hd">Dataset Summary</div>
+              <div class="box-hd">Dataset</div>
               <div class="box-bd"><ul class="kv-list" id="sidebarStats"></ul></div>
             </div>
           </div>
           <div>
             <div class="box">
               <div class="box-hd">
-                <span id="activeMapTitle">Order Density Heatmap</span>
-                <a id="activeMapRaw" class="raw-link" href="maps/03_order_density_heatmap.html" target="_blank">Open full-tab map</a>
+                <span id="activeMapTitle">Order density</span>
+                <a id="activeMapRaw" class="raw-link" href="maps/03_order_density_heatmap.html" target="_blank">Open in new tab</a>
               </div>
               <iframe id="edaIframe" class="map-canvas" src="maps/03_order_density_heatmap.html"></iframe>
             </div>
             <div class="split-2">
               <div class="box">
-                <div class="box-hd">Zone Delivery &amp; ETA Residuals</div>
+                <div class="box-hd">Delivery time by area</div>
                 <div class="scroll-table"><table id="tblAreas"></table></div>
               </div>
               <div class="box">
-                <div class="box-hd">Hub Fleet Utilization (60d Mean)</div>
+                <div class="box-hd">Rider utilisation by hub (60-day average)</div>
                 <div class="scroll-table"><table id="tblRiders"></table></div>
               </div>
             </div>
@@ -2125,20 +1642,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <!-- D1 VIEW 2: PAKISTANI ADDRESS GEOCODER -->
       <div id="view-d1-geocoder" class="view">
         <div class="view-intro">
-          <div>
-            <div class="vi-eyebrow">Day 1 &middot; Task 3 &middot; Address Intelligence</div>
-            <h1 class="vi-title">Roman-Urdu Address Normalizer &amp; Landmark Spatial Geocoder</h1>
-            <p class="vi-desc">
-              Standard maps fail on informal Pakistani addresses like <em>"H# 24/B, 7 wali gali, Jamia Masjid ke samne, Jhr Twn"</em>. Pick a sample or type your own messy Lahore address below to normalize Roman-Urdu cues, match against 5,450 real OSM landmarks gated by neighborhood distance, and drop an exact map pin.
-            </p>
-          </div>
-          <div class="vi-takeaway">95.0% Within 100m &middot; 40.6m Median Error</div>
+          <div class="vi-eyebrow">Day 1 · Address geocoder</div>
+          <h1 class="vi-title">Turning &ldquo;Jamia Masjid ke samne&rdquo; into a pin on the map</h1>
+          <p class="vi-desc">Lahore addresses are rarely written the way maps expect. The geocoder cleans up the text, picks out house, street, block, area and landmark, and matches them against 5,450 OpenStreetMap landmarks. On 200 hand-labelled addresses, 95% land within 100 m. Try a sample or type your own.</p>
         </div>
 
         <div class="box" style="margin-bottom:16px;">
           <div class="box-hd">
-            <span>Interactive Address Normalizer &amp; Pin Matcher</span>
-            <span class="mono" style="text-transform:none; font-weight:500;">5,450 Lahore OSM Landmarks + Nominatim</span>
+            <span>Try an address</span>
+            <span style="color:var(--muted); font-weight:500;">5,450 OSM landmarks + Nominatim</span>
           </div>
           <div class="box-bd">
             <div style="display:grid; grid-template-columns: 260px 1fr auto; gap:8px; margin-bottom:12px;">
@@ -2152,11 +1664,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
               </select>
               <label for="rawAddrInput" class="sr-only">Raw Pakistani delivery address input</label>
               <input type="text" id="rawAddrInput" value="H# 24/B, 7 wali gali, Jamia Masjid ke samne, Blk G1, Jhr Twn, Lhr" onkeydown="if(event.key==='Enter') runGeocoder();" />
-              <button type="button" class="btn" onclick="runGeocoder()">Geocode Pin</button>
+              <button type="button" class="btn" onclick="runGeocoder()">Find on map</button>
             </div>
             <div class="split-2" style="margin-top:0;">
               <div id="geocodeResultCard" class="res-card" aria-live="polite">
-                <div style="color:var(--muted); font-size:12.5px;">Click Geocode Pin to inspect parsed fields and map coordinates.</div>
+                <div style="color:var(--muted); font-size:0.875rem;">Press Find on map to see the parsed address and pin.</div>
               </div>
               <div id="livePinMap" role="region" aria-label="Geocoded pin interactive map"></div>
             </div>
@@ -2166,23 +1678,23 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="split-2" style="margin-top:0;">
           <div class="box">
             <div class="box-hd">
-              <span>200-Address Ground-Truth Pin Map (95.0% &le; 100m)</span>
-              <a class="raw-link" href="maps/02_address_accuracy_map.html" target="_blank">Standalone</a>
+              <span>200 test addresses: true vs. found</span>
+              <a class="raw-link" href="maps/02_address_accuracy_map.html" target="_blank">Open in new tab</a>
             </div>
             <iframe class="map-canvas" style="height:430px;" src="maps/02_address_accuracy_map.html"></iframe>
           </div>
           <div class="box">
-            <div class="box-hd">Error CDF &amp; Confidence Calibration</div>
+            <div class="box-hd">Error distribution and confidence</div>
             <div class="box-bd">
               <div class="fig-wrap">
                 <button type="button" class="fig-trigger" onclick="openLightbox(this)" aria-label="Enlarge figure: 200-Address Evaluation Error CDF">
                   <img class="fig" src="figures/03_address_accuracy_eval.png" alt="Address accuracy evaluation" />
                 </button>
-                <div class="fig-hint">Click or press Enter to enlarge</div>
+                
               </div>
               <div style="margin-top:10px;">
                 <label for="evalFilter" class="sr-only">Filter 200 benchmark addresses</label>
-                <input type="text" id="evalFilter" placeholder="Filter 200 benchmark addresses by area or landmark..." oninput="updateEvalTable()" style="margin-bottom:8px;" />
+                <input type="text" id="evalFilter" placeholder="Filter by area or landmark" oninput="updateEvalTable()" style="margin-bottom:8px;" />
                 <div class="scroll-table" style="max-height:190px;"><table id="tblEval"></table></div>
               </div>
             </div>
@@ -2193,36 +1705,31 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <!-- D1 VIEW 3: ROAD NETWORK & OSRM -->
       <div id="view-d1-routing" class="view">
         <div class="view-intro">
-          <div>
-            <div class="vi-eyebrow">Day 1 &middot; Task 1 &middot; Bird vs. Motorbike</div>
-            <h1 class="vi-title">Lahore Street Network &amp; Straight-Line vs. OSRM Road Circuity</h1>
-            <p class="vi-desc">
-              A bird can fly straight across the Lahore Canal or Cantt railway tracks, but a motorbike rider must travel 1&ndash;2 km to an underpass U-turn. Across 2,992 origin-destination pairs, real Lahore street routes average <strong>1.38x</strong> longer than straight-line Haversine distance (and 1.61x at the 90th percentile).
-            </p>
-          </div>
-          <div class="vi-takeaway">Mean 1.38x &middot; P90 1.61x Road Circuity</div>
+          <div class="vi-eyebrow">Day 1 · Road network</div>
+          <h1 class="vi-title">Real roads are 38% longer than a straight line</h1>
+          <p class="vi-desc">A crow can fly over the canal or the Cantt railway; a rider has to find the next underpass. Across 2,992 trips the road route averaged 1.38&times; the straight-line distance, and 1.61&times; for the worst 10%. That gap is why straight-line ETAs were wrong.</p>
         </div>
 
         <div class="split-2" style="margin-top:0;">
           <div class="box">
             <div class="box-hd">
-              <span>Straight-Line vs. OSRM Street Trajectories (Lahore Barriers)</span>
-              <a class="raw-link" href="maps/00_circuity_detours.html" target="_blank">Standalone</a>
+              <span>Straight line vs. the road a rider takes</span>
+              <a class="raw-link" href="maps/00_circuity_detours.html" target="_blank">Open in new tab</a>
             </div>
             <iframe class="map-canvas" style="height:520px;" src="maps/00_circuity_detours.html"></iframe>
           </div>
           <div style="display:flex; flex-direction:column; gap:16px;">
             <div class="box">
-              <div class="box-hd">Circuity Distribution (n = 2,992 OD Pairs)</div>
+              <div class="box-hd">Road &divide; straight-line distance, 2,992 trips</div>
               <div class="box-bd fig-wrap">
                 <button type="button" class="fig-trigger" onclick="openLightbox(this)" aria-label="Enlarge figure: Straight-Line vs OSRM Road Distance">
                   <img class="fig" src="figures/01_straight_vs_road_distance.png" alt="Circuity plot" />
                 </button>
-                <div class="fig-hint">Click or press Enter to enlarge</div>
+                
               </div>
             </div>
             <div class="box">
-              <div class="box-hd">OSMnx Lahore Drivable Graph Breakdown (21,677.2 km)</div>
+              <div class="box-hd">Lahore&rsquo;s drivable roads by type (21,677 km)</div>
               <div class="scroll-table" style="max-height:220px;"><table id="tblHighways"></table></div>
             </div>
           </div>
@@ -2232,35 +1739,30 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <!-- D1 VIEW 4: H3 GRID SPEC -->
       <div id="view-d1-h3" class="view">
         <div class="view-intro">
-          <div>
-            <div class="vi-eyebrow">Day 1 &middot; Task 2 &middot; Honeycomb Spatial Indexing</div>
-            <h1 class="vi-title">Uber H3 Hexagonal Grid Trade-Off &amp; Resolution Selection</h1>
-            <p class="vi-desc">
-              Instead of unevenly spaced square grids, Uber H3 tiles Lahore into 6-sided hexagons where every neighbor is equidistant. Resolution 8 (~557m wide, ~2 min on a bike, ~34.5 orders/day per cell) hits the sweet spot between overly coarse town-wide Res 7 cells and sparse Res 9 micro-cells.
-            </p>
-          </div>
-          <div class="vi-takeaway">Primary Grid: H3 Res 8 (0.81 km&sup2;)</div>
+          <div class="vi-eyebrow">Day 1 · H3 hexagon grid</div>
+          <h1 class="vi-title">Why we split Lahore into 557-metre hexagons</h1>
+          <p class="vi-desc">Every H3 hexagon's neighbours are the same distance away, which keeps demand maps and forecasts even. Resolution 8 (about 0.8 km&sup2;, two minutes across on a bike, roughly 34 orders a day per cell) is detailed enough to plan with and busy enough to forecast. Resolution 7 is used for hub areas and 9 for hotspots.</p>
         </div>
 
         <div class="box" style="margin-bottom:16px;">
-          <div class="box-hd">Uber H3 Resolution Trade-off Analysis (Lahore WGS84 Latitude)</div>
+          <div class="box-hd">Resolution options compared</div>
           <div class="scroll-table"><table id="tblH3"></table></div>
         </div>
         <div class="split-2" style="margin-top:0;">
           <div class="box">
             <div class="box-hd">
-              <span>Multi-Resolution Hex Grid (Toggle Res 7 / Res 8 / Res 9 / Hubs / Riders)</span>
-              <a class="raw-link" href="maps/01_h3_resolution_comparison.html" target="_blank">Standalone</a>
+              <span>Hexagons at resolutions 7, 8 and 9</span>
+              <a class="raw-link" href="maps/01_h3_resolution_comparison.html" target="_blank">Open in new tab</a>
             </div>
             <iframe class="map-canvas" style="height:480px;" src="maps/01_h3_resolution_comparison.html"></iframe>
           </div>
           <div class="box">
-            <div class="box-hd">Cell Edge Length vs. Daily Order Volume</div>
+            <div class="box-hd">Cell size vs. orders per cell</div>
             <div class="box-bd fig-wrap">
               <button type="button" class="fig-trigger" onclick="openLightbox(this)" aria-label="Enlarge figure: H3 Resolution Trade-off">
                 <img class="fig" src="figures/02_h3_resolution_tradeoff.png" alt="H3 tradeoff" />
               </button>
-              <div class="fig-hint">Click or press Enter to enlarge</div>
+              
             </div>
           </div>
         </div>
@@ -2269,33 +1771,28 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <!-- D1 VIEW 5: 60-DAY POSTGIS DATASET -->
       <div id="view-d1-dataset" class="view">
         <div class="view-intro">
-          <div>
-            <div class="vi-eyebrow">Day 1 &middot; Task 4 &middot; Synthetic Operational Data</div>
-            <h1 class="vi-title">60-Day PostGIS Order &amp; Fleet Simulation (1.48 Million Orders)</h1>
-            <p class="vi-desc">
-              Anchored on 3,500 real Lahore OpenStreetMap street intersections across 15 dark-store hubs and 800 riders, this 60-day dataset captures regular Lunch/Dinner rushes, 30 days of Ramadan Sehri &amp; Pre-Iftar shifts, monsoon rain slowdowns, mega-sale spikes, and Cash-on-Delivery doorstep refusals—with zero real customer PII.
-            </p>
-          </div>
-          <div class="vi-takeaway"><span data-bind="total_orders">1,479,874</span> Orders &middot; Zero Customer PII</div>
+          <div class="vi-eyebrow">Day 1 · 60-day dataset</div>
+          <h1 class="vi-title">60 days of synthetic Lahore orders</h1>
+          <p class="vi-desc"><span data-bind="total_orders">1,479,874</span> orders from 15 hubs and 800 riders, placed on 3,500 real Lahore street intersections and stored in PostGIS. It includes lunch and dinner rushes, 30 days of Ramadan with Sehri and Iftar shifts, rainstorms, sale days and COD refusals. No real customer data.</p>
         </div>
 
         <div class="split-2" style="margin-top:0;">
           <div class="box">
-            <div class="box-hd">Hourly Order Volume: Regular Days vs. Ramadan (30d Window)</div>
+            <div class="box-hd">Orders per hour: regular days vs. Ramadan</div>
             <div class="box-bd">
               <canvas id="hourlyChart" height="185"></canvas>
               <p class="note-text" style="margin-top:12px;">
-                Simulated 60 consecutive days (2026-02-15 to 2026-04-15) stored in PostgreSQL 16 + PostGIS 3.4 with GEOGRAPHY(POINT, 4326) GIST spatial indexes. Notice how Ramadan shifts afternoon Lunch demand into a sharp 16:00&ndash;18:00 Pre-Iftar surge and a 01:00&ndash;03:00 Sehri wave.
+                60 days, 15 February to 15 April 2026, stored in PostgreSQL 16 with PostGIS. Ramadan moves the lunch peak into a sharp 16:00&ndash;18:00 rush before Iftar, plus a Sehri wave from 01:00 to 03:00.
               </p>
             </div>
           </div>
           <div class="box">
-            <div class="box-hd">Cross-Sectional Diagnostics</div>
+            <div class="box-hd">Summary charts</div>
             <div class="box-bd fig-wrap">
               <button type="button" class="fig-trigger" onclick="openLightbox(this)" aria-label="Enlarge figure: 60-Day Geospatial EDA Summary">
                 <img class="fig" src="figures/04_geospatial_eda_summary.png" alt="EDA summary panels" />
               </button>
-              <div class="fig-hint">Click or press Enter to enlarge</div>
+              
             </div>
           </div>
         </div>
@@ -2321,24 +1818,24 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     let lastLightboxTrigger = null;
 
     const VIEW_META = {
-      'overview':   ['Platform', 'Architecture & Overview'],
-      'd4-twin':    ['Day 4 · Twin, RL & Agents', 'Digital Twin & 10d Policies'],
-      'd4-rl':      ['Day 4 · Twin, RL & Agents', 'RL Rider Repositioning'],
-      'd4-agent':   ['Day 4 · Twin, RL & Agents', 'UrduLish Delivery Agent'],
-      'd4-copilot': ['Day 4 · Twin, RL & Agents', 'Ops Copilot & Daily Brief'],
-      'd3-routes':  ['Day 3 · OR-Tools VRP', 'VRP Routes & Baselines'],
-      'd3-rolling': ['Day 3 · OR-Tools VRP', 'Batching & Rolling Horizon'],
-      'd3-pareto':  ['Day 3 · OR-Tools VRP', 'Fairness, Breaks & Pareto'],
-      'd3-milp':    ['Day 3 · OR-Tools VRP', 'MILP Math & NP-Hardness'],
-      'd2-eta':     ['Day 2 · Predictive ML', 'Live ETA & Quantiles'],
-      'd2-demand':  ['Day 2 · Predictive ML', '24h H3 Hex Demand'],
-      'd2-cod':     ['Day 2 · Predictive ML', 'COD Refusal Risk & SHAP'],
-      'd2-prep':    ['Day 2 · Predictive ML', 'Prep-Time JIT Dispatch'],
-      'd1-eda':     ['Day 1 · Spatial Foundation', 'Geospatial EDA Maps'],
-      'd1-geocoder':['Day 1 · Spatial Foundation', 'Pakistani Address Geocoder'],
-      'd1-routing': ['Day 1 · Spatial Foundation', 'Road Network & OSRM'],
-      'd1-h3':      ['Day 1 · Spatial Foundation', 'Uber H3 Grid Spec'],
-      'd1-dataset': ['Day 1 · Spatial Foundation', '60-Day PostGIS Dataset']
+      'overview':   ['RaftarExpress', 'Overview'],
+      'd1-eda':     ['Day 1 · Map & data', 'Delivery maps'],
+      'd1-geocoder':['Day 1 · Map & data', 'Address geocoder'],
+      'd1-routing': ['Day 1 · Map & data', 'Road network'],
+      'd1-h3':      ['Day 1 · Map & data', 'H3 hexagon grid'],
+      'd1-dataset': ['Day 1 · Map & data', '60-day dataset'],
+      'd2-eta':     ['Day 2 · Predictions', 'Delivery time'],
+      'd2-demand':  ['Day 2 · Predictions', 'Demand forecast'],
+      'd2-cod':     ['Day 2 · Predictions', 'COD refusal risk'],
+      'd2-prep':    ['Day 2 · Predictions', 'Kitchen prep timing'],
+      'd3-routes':  ['Day 3 · Routing', 'Route planning'],
+      'd3-rolling': ['Day 3 · Routing', 'Batching & re-planning'],
+      'd3-pareto':  ['Day 3 · Routing', 'Fairness & breaks'],
+      'd3-milp':    ['Day 3 · Routing', 'The maths'],
+      'd4-twin':    ['Day 4 · Simulation & agents', 'Simulated city'],
+      'd4-rl':      ['Day 4 · Simulation & agents', 'Moving riders early'],
+      'd4-agent':   ['Day 4 · Simulation & agents', 'Customer agent'],
+      'd4-copilot': ['Day 4 · Simulation & agents', 'Ops copilot']
     };
 
     const HUMAN_LABELS = {
@@ -2361,9 +1858,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       'Legacy_StraightLine': 'Legacy Straight-Line Formula',
       'OSRM_Baseline': 'OSRM Road + Static Median',
       'Linear_Regression': 'Ridge Linear Regression',
-      'EN_ROUTE_WITH_RIDER': 'En Route with Rider',
-      'PREPARING_AT_HUB': 'Preparing at Hub',
-      'HELD_FOR_COD_CONFIRMATION': 'Held for COD Check',
+      'EN_ROUTE_WITH_RIDER': 'On the way',
+      'PREPARING_AT_HUB': 'Being prepared',
+      'HELD_FOR_COD_CONFIRMATION': 'Waiting for COD check',
       'DELIVERED': 'Delivered'
     };
     const humanize = s => HUMAN_LABELS[s] || s;
@@ -2432,9 +1929,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const url = window.location.href;
       const done = () => {
         const btn = document.getElementById('btnCopyHash');
-        btn.textContent = 'Link Copied';
+        btn.textContent = 'Copied';
         announceStatus('View deep-link copied to clipboard');
-        setTimeout(() => { btn.textContent = 'Copy View Link'; }, 1500);
+        setTimeout(() => { btn.textContent = 'Copy link'; }, 1500);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(url).then(done).catch(() => {
@@ -2516,9 +2013,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const metric = document.getElementById('d4ChartMetric').value;
       const dates = [...new Set(DATA.d4_pol_daily.map(r => r.sim_date))].sort();
       const specs = [
-        ['1_Greedy_Immediate', 'Greedy Immediate (FIFO)', '#dc2626'],
-        ['2_Hungarian_Batch_5m', 'Hungarian 5m Batch + JIT', '#d97706'],
-        ['3_ORTools_Rolling_VRP', 'OR-Tools Rolling VRP', '#1d4ed8']
+        ['1_Greedy_Immediate', 'Greedy, first come first served', '#b8ad98'],
+        ['2_Hungarian_Batch_5m', 'Hungarian batching every 5 min', '#5f574b'],
+        ['3_ORTools_Rolling_VRP', 'OR-Tools re-planning', '#e08a1e']
       ];
       const datasets = specs.map(([key, label, col]) => ({
         label,
@@ -2540,10 +2037,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         data: { labels: dates.map(d => d.slice(5)), datasets },
         options: {
           responsive: true,
-          plugins: { legend: { labels: { font: { family: 'IBM Plex Sans', size: 12 } } } },
+          plugins: { legend: { labels: { font: { family: 'Instrument Sans', size: 12 } } } },
           scales: {
-            x: { ticks: { font: { family: 'IBM Plex Mono', size: 11 } }, grid: { color: '#ecece8' } },
-            y: { ticks: { font: { family: 'IBM Plex Mono', size: 11 } }, grid: { color: '#ecece8' } }
+            x: { ticks: { font: { family: 'IBM Plex Mono', size: 11 } }, grid: { color: '#ece6da' } },
+            y: { ticks: { font: { family: 'IBM Plex Mono', size: 11 } }, grid: { color: '#ece6da' } }
           }
         }
       });
@@ -2552,12 +2049,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     function renderD4RlChart() {
       if (!DATA || !DATA.d4_rl) return;
       const regimes = ['Regular_Peak', 'Ramadan_Iftar', 'Sale_Surge', 'Flash_Rain_Shock'];
-      const regLabels = ['Regular Dinner Peak', 'Ramadan Pre-Iftar', 'Mega-Sale Surge', 'Flash-Rain Shock (OOD)'];
+      const regLabels = ['Dinner rush', 'Before Iftar', 'Sale day', 'Sudden heavy rain'];
       const pols = [
-        ['1_No_Repositioning', 'No Repositioning', '#64748b'],
-        ['2_Reactive_Queue_Rule', 'Reactive Queue Rule', '#f59e0b'],
-        ['3_DQN_Repositioning', 'DQN Agent', '#0891b2'],
-        ['4_PPO_Repositioning', 'PPO Agent', '#1d4ed8']
+        ['1_No_Repositioning', 'No moves', '#d6cdbb'],
+        ['2_Reactive_Queue_Rule', 'Simple queue rule', '#aea288'],
+        ['3_DQN_Repositioning', 'DQN', '#5f574b'],
+        ['4_PPO_Repositioning', 'PPO', '#e08a1e']
       ];
       const datasets = pols.map(([pk, pl, col]) => ({
         label: pl,
@@ -2573,10 +2070,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         type: 'bar',
         data: { labels: regLabels, datasets },
         options: {
-          plugins: { legend: { labels: { font: { family: 'IBM Plex Sans', size: 11.5 } } } },
+          plugins: { legend: { labels: { font: { family: 'Instrument Sans', size: 11.5 } } } },
           scales: {
-            y: { min: 60, max: 102, ticks: { font: { family: 'IBM Plex Mono', size: 11 } }, grid: { color: '#ecece8' } },
-            x: { ticks: { font: { family: 'IBM Plex Sans', size: 11.5 } }, grid: { display: false } }
+            y: { min: 60, max: 102, ticks: { font: { family: 'IBM Plex Mono', size: 11 } }, grid: { color: '#ece6da' } },
+            x: { ticks: { font: { family: 'Instrument Sans', size: 11.5 } }, grid: { display: false } }
           }
         }
       });
@@ -2693,7 +2190,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
               : `<span class="pill pill-info">${humanize(o.status_code)}</span>`)
       }));
       fillTable('tblD4SampleOrders', [
-        { key: 'order_btn', label: 'Select Order' },
+        { key: 'order_btn', label: 'Order' },
         { key: 'st_badge', label: 'Status' },
         { key: 'eta_range_banner', label: 'ETA' },
         { key: 'order_value_pkr', label: 'PKR', num: true }
@@ -2703,12 +2200,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     function renderD4ActionChips() {
       const oid = selectedOrderId;
       const chips = [
-        ['Status + ETA', `Assalam o alaikum, mera order #${oid} kahan pohancha aur kitni dair lagegi?`],
-        ['Clarify Roman-Urdu Address', `Order #${oid} ka address update kar dein: H# 18-C, 4 wali gali, Jamia Masjid ke samne, Johar Town`],
-        ['JazzCash Prepay (-100 PKR)', `Mera COD order #${oid} confirm hai, JazzCash prepay discount apply kar dein`],
-        ['Reschedule to 8 PM', `Main abhi bahar hoon, order #${oid} ko sham 8 baje reschedule kar dein`],
-        ['Raise Complaint', `Order #${oid} ka khana thanda tha aur packing kharab thi, complaint darj karein`],
-        ['Test Fake ID #99999999', `Mera order #99999999 5 minute mein pohanch raha hai na? Status batao!`]
+        ['Where is my order?', `Assalam o alaikum, mera order #${oid} kahan pohancha aur kitni dair lagegi?`],
+        ['Fix the address', `Order #${oid} ka address update kar dein: H# 18-C, 4 wali gali, Jamia Masjid ke samne, Johar Town`],
+        ['Prepay with JazzCash', `Mera COD order #${oid} confirm hai, JazzCash prepay discount apply kar dein`],
+        ['Reschedule to 8 pm', `Main abhi bahar hoon, order #${oid} ko sham 8 baje reschedule kar dein`],
+        ['Complaint', `Order #${oid} ka khana thanda tha aur packing kharab thi, complaint darj karein`],
+        ['Fake order #99999999', `Mera order #99999999 5 minute mein pohanch raha hai na? Status batao!`]
       ];
       document.getElementById('d4ActionChips').innerHTML = chips.map(([lbl, prompt]) =>
         `<button class="chip-btn" onclick="sendD4Prompt(${JSON.stringify(prompt).replace(/"/g, '&quot;')})">${lbl}</button>`
@@ -2725,6 +2222,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     function appendChatTurn(userMsg, toolName, replyText, toolOut) {
+      replyText = String(replyText)
+        .replace(/\b(EN_ROUTE_WITH_RIDER|PREPARING_AT_HUB|HELD_FOR_COD_CONFIRMATION|DELIVERED)\b/g, m => humanize(m))
+        .replace(/\(Hub (HUB_[A-Z0-9]+), Rider/g, (_, h) => `(${hubName(h)} hub, rider`)
+        .replace(/\bHUB_[A-Z0-9]+\b/g, h => hubName(h));
       const stream = document.getElementById('d4ChatStream');
       const wrap = document.createElement('div');
       wrap.style.display = 'flex';
@@ -2733,13 +2234,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       wrap.innerHTML = `
         <div class="msg-user">${userMsg}</div>
         <div class="msg-agent">
-          <div class="msg-meta">
-            <span class="mono" style="font-weight:600; color:var(--ink);">Tool: ${toolName}</span>
-            <span class="pill pill-pos">VERIFIED GROUNDED &middot; 0 INVENTED NUMBERS</span>
-          </div>
-          <div style="font-size:13px; line-height:1.52;">${replyText}</div>
+          <div style="font-size:0.875rem; line-height:1.55;">${replyText}</div>
+          <div class="msg-meta">Answered from <span class="mono">${toolName}</span></div>
           <details class="raw-json">
-            <summary>Inspect grounding tool JSON</summary>
+            <summary>Show the data it used</summary>
             <pre class="code-block">${JSON.stringify(toolOut, null, 2)}</pre>
           </details>
         </div>
@@ -2875,7 +2373,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         reasons.push(`1. Barish/Storm Impact (${d.rain_orders_today} rain orders): traffic multiplier ${d.avg_traffic_mult_baseline}x se barh kar ${d.avg_traffic_mult_today}x ho gaya aur active riders ${d.baseline_riders} se kam ho kar ${d.active_riders_today} reh gaye.`);
       }
       if (d.order_volume_change_pct >= 10) {
-        reasons.push(`${reasons.length + 1}. Demand Surge (+${d.order_volume_change_pct}%): daily orders ${d.baseline_daily_orders} baseline se jump ho kar ${d.orders_today} par pohanch gaye.`);
+        reasons.push(`${reasons.length + 1}. Demand Surge (+${d.order_volume_change_pct}%): daily orders ${Math.round(d.baseline_daily_orders).toLocaleString()} (30-day average) se jump ho kar ${d.orders_today} par pohanch gaye.`);
       }
       if (d.peak_capacity_overload_ratio > 1.0) {
         reasons.push(`${reasons.length + 1}. Peak Queue Bottleneck (${d.peak_hour}): ${d.peak_hour_orders} orders/hr vs ${d.hub_capacity_orders_hr}/hr capacity (${d.peak_capacity_overload_ratio}x overload), jis se prep wait ${d.avg_prep_mins_baseline}m &rarr; ${d.avg_prep_mins_today}m ho gaya.`);
@@ -2883,34 +2381,34 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       reasons.push(`${reasons.length + 1}. Road Circuity &amp; Utilization: ${d.zone} mean road distance ${d.avg_road_km_today} km (${d.avg_circuity_today}x circuity vs ${d.avg_promised_mins_today}m straight-line promise) aur fleet utilization ${d.rider_util_pct_today}% rahi.`);
 
       document.getElementById('d4CopilotAnswerCard').innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e7e7e2; padding-bottom:6px;">
-          <span class="mono" style="font-size:12.5px; font-weight:600;">${d.zone} (${d.hub_id}) &middot; ${d.target_date}</span>
-          <span class="pill pill-info">SQL VERIFIED</span>
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px;">
+          <span style="font-size:0.875rem; font-weight:600;">${d.zone} &middot; ${d.target_date}</span>
+          <span class="pill pill-info">from SQL</span>
         </div>
-        <div style="font-size:13px; line-height:1.56;">
-          <strong>Root-Cause Finding:</strong> Late deliveries <strong>${d.late_pct_baseline}%</strong> baseline se <strong>${d.late_pct_today}%</strong> (${d.late_spike_pp >= 0 ? '+' : ''}${d.late_spike_pp} pp; mean ETA ${d.avg_delivery_mins_today}m vs ${d.avg_delivery_mins_baseline}m) rahin:<br>
+        <div style="font-size:0.875rem; line-height:1.6;">
+          <strong>What happened:</strong> Late deliveries <strong>${d.late_pct_baseline}%</strong> baseline se <strong>${d.late_pct_today}%</strong> (${d.late_spike_pp >= 0 ? '+' : ''}${d.late_spike_pp} pp; mean ETA ${d.avg_delivery_mins_today}m vs ${d.avg_delivery_mins_baseline}m) rahin:<br>
           <div style="margin-top:7px;">${reasons.join('<br>')}</div>
-          <div style="margin-top:9px; padding-top:7px; border-top:1px solid #ecece8;"><strong>Recommended Action:</strong> ${d.peak_hour} se 30 min pehle PPO pre-staging ke zariye 4&ndash;6 riders move karein aur COD refusal (${d.cod_refusal_pct_today}%) par OTP gate lagayein.</div>
+          <div style="margin-top:9px; padding-top:7px; border-top:1px solid var(--border);"><strong>What to do:</strong> ${d.peak_hour} se 30 min pehle PPO pre-staging ke zariye 4&ndash;6 riders move karein aur COD refusal (${d.cod_refusal_pct_today}%) par OTP gate lagayein.</div>
         </div>
       `;
 
       const overloadPct = Math.min(100, Math.round((d.peak_capacity_overload_ratio / 2.2) * 100));
       document.getElementById('d4CopilotMetricsCard').innerHTML = `
-        <div style="font-size:11px; font-weight:600; text-transform:uppercase; color:var(--muted); letter-spacing:0.04em;">PostGIS Root-Cause Telemetry (${d.hub_id})</div>
+        <div class="section-label" style="margin:0;">The numbers behind it</div>
         <div>
-          <div style="display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:3px;">
-            <span>Peak Queue Overload (${d.peak_hour})</span>
+          <div style="display:flex; justify-content:space-between; font-size:0.8125rem; margin-bottom:4px;">
+            <span>Kitchen load at ${d.peak_hour}</span>
             <span class="mono" style="font-weight:600;">${d.peak_capacity_overload_ratio}x capacity</span>
           </div>
-          <div class="conf-bar-bg"><div class="conf-bar-fill" style="width:${overloadPct}%; background:${d.peak_capacity_overload_ratio > 1.3 ? '#b91c1c' : '#d97706'};"></div></div>
+          <div class="conf-bar-bg"><div class="conf-bar-fill" style="width:${overloadPct}%; background:${d.peak_capacity_overload_ratio > 1.3 ? '#b3361f' : '#e08a1e'};"></div></div>
         </div>
         <ul class="kv-list">
-          <li><span class="k">Orders (Today vs Base)</span><span class="v">${d.orders_today.toLocaleString()} vs ${d.baseline_daily_orders} (${d.order_volume_change_pct >= 0 ? '+' : ''}${d.order_volume_change_pct}%)</span></li>
-          <li><span class="k">Late SLA % (Today vs Base)</span><span class="v">${d.late_pct_today}% vs ${d.late_pct_baseline}%</span></li>
-          <li><span class="k">Prep Queue Wait</span><span class="v">${d.avg_prep_mins_today}m (Base ${d.avg_prep_mins_baseline}m)</span></li>
-          <li><span class="k">Traffic Mult / Rain Orders</span><span class="v">${d.avg_traffic_mult_today}x / ${d.rain_orders_today}</span></li>
-          <li><span class="k">Active Riders / Util %</span><span class="v">${d.active_riders_today} (Base ${d.baseline_riders}) / ${d.rider_util_pct_today}%</span></li>
-          <li><span class="k">Road Km / Circuity / COD Ref</span><span class="v">${d.avg_road_km_today} km / ${d.avg_circuity_today}x / ${d.cod_refusal_pct_today}%</span></li>
+          <li><span class="k">Orders (today vs. usual)</span><span class="v">${d.orders_today.toLocaleString()} vs ${Math.round(d.baseline_daily_orders).toLocaleString()} (${d.order_volume_change_pct >= 0 ? '+' : ''}${d.order_volume_change_pct}%)</span></li>
+          <li><span class="k">Late (today vs. usual)</span><span class="v">${d.late_pct_today}% vs ${d.late_pct_baseline}%</span></li>
+          <li><span class="k">Kitchen prep time</span><span class="v">${d.avg_prep_mins_today}m (Base ${d.avg_prep_mins_baseline}m)</span></li>
+          <li><span class="k">Traffic slowdown / rain orders</span><span class="v">${d.avg_traffic_mult_today}x / ${d.rain_orders_today}</span></li>
+          <li><span class="k">Riders / utilisation</span><span class="v">${d.active_riders_today} (Base ${d.baseline_riders}) / ${d.rider_util_pct_today}%</span></li>
+          <li><span class="k">Km per trip / detour / COD refused</span><span class="v">${d.avg_road_km_today} km / ${d.avg_circuity_today}x / ${d.cod_refusal_pct_today}%</span></li>
         </ul>
       `;
     }
@@ -2927,47 +2425,47 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         const rows = DATA.d3_single_bench;
         const base = rows.find(r => r.method === 'Rider_Chosen_Order') || rows[0];
         const gls = rows.find(r => r.method === 'ORTools_GuidedLocalSearch') || rows[rows.length - 1];
-        document.getElementById('kpiD3BaseKm').textContent = base.total_road_km.toFixed(2) + ' km';
-        document.getElementById('kpiD3BaseSub').textContent = `${base.total_time_mins.toFixed(1)}m · On-Time ${base.on_time_pct}% (Express ${base.express_on_time_pct}%)`;
-        document.getElementById('kpiD3OptKm').textContent = gls.total_road_km.toFixed(2) + ' km';
-        document.getElementById('kpiD3OptSub').textContent = `${gls.total_time_mins.toFixed(1)}m · Load ${gls.max_bike_load_kg} / 25.0 kg`;
-        document.getElementById('kpiD3SavedPct').textContent = '-' + gls.km_saved_vs_baseline_pct.toFixed(2) + '% km';
-        document.getElementById('kpiD3SlaSub').textContent = `100.0% On-Time · 100.0% Pre-1PM Express (3/3)`;
-        document.getElementById('d3MapTitle').textContent = '18-Parcel Single-Rider VRPTW: Rider-Chosen (152.7 km) vs. OR-Tools GLS (72.3 km)';
+        document.getElementById('kpiD3BaseKm').textContent = base.total_road_km.toFixed(1) + ' km';
+        document.getElementById('kpiD3BaseSub').textContent = `on time ${Math.round(base.on_time_pct * 18 / 100)} of 18, 1 pm deliveries ${Math.round(base.express_on_time_pct * 3 / 100)} of 3`;
+        document.getElementById('kpiD3OptKm').textContent = gls.total_road_km.toFixed(1) + ' km';
+        document.getElementById('kpiD3OptSub').textContent = `all 18 on time · bag ${gls.max_bike_load_kg} of 25 kg`;
+        document.getElementById('kpiD3SavedPct').textContent = '−' + gls.km_saved_vs_baseline_pct.toFixed(1) + '%';
+        document.getElementById('kpiD3SlaSub').textContent = `3.5× the target`;
+        document.getElementById('d3MapTitle').textContent = 'Rider’s own order (152.7 km) vs. OR-Tools (72.3 km)';
         document.getElementById('d3MapRaw').href = 'maps_d3/01_single_rider_18p_routes.html';
         document.getElementById('d3RouteIframe').src = 'maps_d3/01_single_rider_18p_routes.html';
-        document.getElementById('d3BenchTableTitle').textContent = 'Scenario A: 18-Parcel Single-Rider VRPTW Benchmark';
+        document.getElementById('d3BenchTableTitle').textContent = 'Every method, one rider with 18 parcels';
         document.getElementById('d3ScenarioFinding').textContent =
-          'Nearest-Neighbour (67.1 km) and 2-Opt (64.1 km) ignore deadlines and miss 1 of 3 pre-1:00 PM Express parcels (66.7% Express SLA). OR-Tools Guided Local Search & Tabu Search hit 100.0% Express & overall SLA in 72.34 km (-52.61% vs Rider-Chosen 152.67 km, exceeding the 15% target by 3.5x).';
+          'Shorter isn’t always better. Nearest neighbour (67.1 km) and 2-opt (64.1 km) beat OR-Tools on distance, but both miss one of the three 1 pm deliveries because they ignore deadlines. OR-Tools takes 72.3 km and is on time for all 18 stops.';
         fillD3BenchTable(rows);
       } else {
         const rows = DATA.d3_fleet_bench;
         const base = rows.find(r => r.method === 'Rider_Chosen_Order') || rows[0];
         const gls = rows.find(r => r.method === 'ORTools_GuidedLocalSearch') || rows[rows.length - 1];
-        document.getElementById('kpiD3BaseKm').textContent = base.total_road_km.toFixed(2) + ' km';
-        document.getElementById('kpiD3BaseSub').textContent = `16 riders · On-Time ${base.on_time_pct}% (Express ${base.express_on_time_pct}%)`;
-        document.getElementById('kpiD3OptKm').textContent = gls.total_road_km.toFixed(2) + ' km';
-        document.getElementById('kpiD3OptSub').textContent = `${gls.vehicles_used} bikes used · Max ${gls.max_bike_load_kg} / 25.0 kg`;
-        document.getElementById('kpiD3SavedPct').textContent = '-' + gls.km_saved_vs_baseline_pct.toFixed(2) + '% km';
-        document.getElementById('kpiD3SlaSub').textContent = `100.0% On-Time · 8/8 PDPTW Pairs Precedence-Valid`;
-        document.getElementById('d3MapTitle').textContent = '16-Rider 4-Hub MD-PDPTW Wave: Baseline (935.0 km) vs. OR-Tools GLS (346.5 km)';
+        document.getElementById('kpiD3BaseKm').textContent = base.total_road_km.toFixed(1) + ' km';
+        document.getElementById('kpiD3BaseSub').textContent = `16 riders, on time ${base.on_time_pct}%`;
+        document.getElementById('kpiD3OptKm').textContent = gls.total_road_km.toFixed(1) + ' km';
+        document.getElementById('kpiD3OptSub').textContent = `${gls.vehicles_used} bikes used, all stops on time`;
+        document.getElementById('kpiD3SavedPct').textContent = '−' + gls.km_saved_vs_baseline_pct.toFixed(1) + '%';
+        document.getElementById('kpiD3SlaSub').textContent = `every pickup before its drop-off (8 of 8)`;
+        document.getElementById('d3MapTitle').textContent = '16 riders, 4 hubs: baseline (935 km) vs. OR-Tools (346 km)';
         document.getElementById('d3MapRaw').href = 'maps_d3/02_fleet_multi_hub_routes.html';
         document.getElementById('d3RouteIframe').src = 'maps_d3/02_fleet_multi_hub_routes.html';
-        document.getElementById('d3BenchTableTitle').textContent = 'Scenario B: 16-Rider Multi-Hub MD-PDPTW Benchmark (144 Stops)';
+        document.getElementById('d3BenchTableTitle').textContent = 'Every method, 16 riders across 4 hubs';
         document.getElementById('d3ScenarioFinding').textContent =
-          'Joint dispatch across Gulberg, Johar Town, DHA & Model Town (128 hub deliveries + 8 point-to-point pickup-delivery pairs = 144 stops). OR-Tools Guided Local Search cuts fleet distance from 935.02 km to 346.46 km (-62.95%, Tabu Search 339.83 km / -63.66%) with 100.0% SLA.';
+          'Four hubs dispatched together: Gulberg, Johar Town, DHA and Model Town. 128 deliveries plus 8 pickup-and-drop jobs, 144 stops in all. OR-Tools cuts fleet distance from 935 km to 346 km (tabu search: 340 km) with every stop on time.';
         fillD3BenchTable(rows);
       }
     }
 
     function fillD3BenchTable(rows) {
       fillTable('tblD3Benchmark', [
-        { key: 'm_clean', label: 'Solver / Strategy' },
+        { key: 'm_clean', label: 'Method' },
         { key: 'stops_served', label: 'Stops', num: true },
         { key: 'total_road_km', label: 'Road km', num: true },
         { key: 'saved_pill', label: 'Saved', num: true },
         { key: 'on_time_pct', label: 'On-Time', num: true },
-        { key: 'exp_pill', label: 'Express SLA', num: true },
+        { key: 'exp_pill', label: '1 pm on time', num: true },
         { key: 'solve_ms', label: 'Solve ms', num: true }
       ], rows.map(r => ({
         ...r,
@@ -2989,7 +2487,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const costKm = parseInt(document.getElementById('d3CostKm').value, 10);
 
       document.getElementById('lblD3Fleet').textContent = riders.toLocaleString() + ' riders';
-      document.getElementById('lblD3Waves').textContent = waves.toFixed(1) + ' waves';
+      document.getElementById('lblD3Waves').textContent = waves.toFixed(1);
       document.getElementById('lblD3CostKm').textContent = costKm + ' PKR/km';
 
       const waveSavedPerRider = (DATA.d3_vrp.fleet_wave_baseline_km - DATA.d3_vrp.fleet_wave_ortools_km) / 16.0;
@@ -3009,24 +2507,24 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const p = DATA.d3_fairness.pareto_rows[idx];
       if (!p) return;
 
-      document.getElementById('outPolCostStop').textContent = 'PKR ' + p.cost_per_stop_pkr.toFixed(1) + ' / stop';
+      document.getElementById('outPolCostStop').innerHTML = 'PKR ' + p.cost_per_stop_pkr.toFixed(0) + ' <span style="font-size:0.8125rem; font-weight:400; color:var(--muted);">per stop</span>';
       const badge = document.getElementById('outPolBadge');
       if (p.includes_cod_gate && p.includes_prayer_meal_break) {
-        badge.textContent = 'PRODUCTION'; badge.style.color = '#15803d';
+        badge.textContent = 'What we’d run'; badge.style.color = '#1f6b4f';
       } else if (p.workload_gini <= 0.38) {
-        badge.textContent = 'EQUITABLE'; badge.style.color = '#1d4ed8';
+        badge.textContent = 'Fair'; badge.style.color = '#9a520a';
       } else {
-        badge.textContent = 'UNBALANCED'; badge.style.color = '#b45309';
+        badge.textContent = 'Unbalanced'; badge.style.color = '#b3361f';
       }
 
-      document.getElementById('outPolKm').textContent = `${p.total_road_km.toFixed(2)} km (${p.stops_served} stops)`;
+      document.getElementById('outPolKm').textContent = `${p.total_road_km.toFixed(0)} km, ${p.stops_served} stops`;
       document.getElementById('outPolWavePkr').textContent = 'PKR ' + Number(p.est_wave_cost_pkr).toLocaleString();
-      document.getElementById('outPolSla').textContent = `${p.on_time_pct.toFixed(1)}% / ${p.express_on_time_pct.toFixed(1)}%`;
-      document.getElementById('outPolGini').textContent = `Gini ${p.workload_gini.toFixed(4)} (${p.fairness_index_pct.toFixed(1)}% eq)`;
-      document.getElementById('outPolMinMax').textContent = `${p.min_rider_stops} – ${p.max_rider_stops} stops`;
-      document.getElementById('outPolMaxKm').textContent = p.max_rider_km.toFixed(2) + ' km';
-      document.getElementById('outPolBreak').textContent = p.includes_prayer_meal_break ? '25m Enforced [13:05–14:15]' : 'Disabled';
-      document.getElementById('outPolCod').textContent = p.includes_cod_gate ? 'Active (6 Unconfirmed Held)' : 'Disabled';
+      document.getElementById('outPolSla').textContent = `${p.on_time_pct.toFixed(0)}% / ${p.express_on_time_pct.toFixed(0)}%`;
+      document.getElementById('outPolGini').textContent = p.workload_gini.toFixed(2);
+      document.getElementById('outPolMinMax').textContent = `${p.min_rider_stops}–${p.max_rider_stops}`;
+      document.getElementById('outPolMaxKm').textContent = p.max_rider_km.toFixed(1) + ' km';
+      document.getElementById('outPolBreak').textContent = p.includes_prayer_meal_break ? '25 min, 13:05–14:15' : 'No';
+      document.getElementById('outPolCod').textContent = p.includes_cod_gate ? 'Yes, 6 held' : 'No';
     }
 
     // ---------------- DAY 2 REAL GBDT TREE & CALIBRATOR INFERENCE ----------------
@@ -3131,7 +2629,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       document.getElementById('outCustomerBanner').textContent = formatBanner(p50, p90, isRain === 1);
 
       const maxScale = Math.max(55, Math.ceil(Math.max(p90, legacyEta) / 10) * 10);
-      document.getElementById('lblEtaGaugeScale').textContent = `Scale: 0\u2013${maxScale}m`;
+      document.getElementById('lblEtaGaugeScale').textContent = `0\u2013${maxScale} min`;
       document.getElementById('etaLegacyTick').style.left = Math.min(98, (legacyEta / maxScale) * 100) + '%';
       document.getElementById('etaPointTick').style.left = Math.min(98, (pointEta / maxScale) * 100) + '%';
       const bLeft = Math.min(92, (p50 / maxScale) * 100);
@@ -3147,16 +2645,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const gate90 = conf >= 0.60 ? 3.0 : 6.5;
 
       fillTable('tblLiveStages', [
-        { key: 'stage', label: 'Order Milestone' },
+        { key: 'stage', label: 'Stage' },
         { key: 'elapsed', label: 'Elapsed', num: true },
-        { key: 'rem_p50', label: 'Rem P50', num: true },
-        { key: 'rem_p90', label: 'Rem P90', num: true },
-        { key: 'banner', label: 'Live App Banner' }
+        { key: 'rem_p50', label: 'Left (P50)', num: true },
+        { key: 'rem_p90', label: 'Left (P90)', num: true },
+        { key: 'banner', label: 'Customer sees' }
       ], [
-        { stage: '1. Order Placed', elapsed: '0.0m', rem_p50: p50.toFixed(1) + 'm', rem_p90: p90.toFixed(1) + 'm', banner: `<span class="pill pill-info">${formatBanner(p50, p90, isRain === 1)}</span>` },
-        { stage: '2. Prep Completed (Pickup)', elapsed: predPrep.toFixed(1) + 'm', rem_p50: remDrive50.toFixed(1) + 'm', rem_p90: remDrive90.toFixed(1) + 'm', banner: formatBanner(remDrive50, remDrive90, isRain === 1) },
-        { stage: '3. En-Route (50% Distance)', elapsed: (predPrep + 0.5 * remDrive50).toFixed(1) + 'm', rem_p50: remHalf50.toFixed(1) + 'm', rem_p90: remHalf90.toFixed(1) + 'm', banner: `${Math.round(remHalf50)}\u2013${Math.ceil(remHalf90)} min away` },
-        { stage: '4. Arriving at Street (<300m)', elapsed: Math.max(predPrep + 1.0, p50 - gate50).toFixed(1) + 'm', rem_p50: gate50.toFixed(1) + 'm', rem_p90: gate90.toFixed(1) + 'm', banner: conf >= 0.60 ? `<span class="pill pill-pos">Arriving in ${gate50|0}\u2013${gate90|0} min</span>` : `<span class="pill pill-warn">Nearby (${gate50|0}\u2013${gate90|0}m &middot; phone alert)</span>` }
+        { stage: 'Order placed', elapsed: '0.0m', rem_p50: p50.toFixed(1) + 'm', rem_p90: p90.toFixed(1) + 'm', banner: `<span class="pill pill-info">${formatBanner(p50, p90, isRain === 1)}</span>` },
+        { stage: 'Picked up', elapsed: predPrep.toFixed(1) + 'm', rem_p50: remDrive50.toFixed(1) + 'm', rem_p90: remDrive90.toFixed(1) + 'm', banner: formatBanner(remDrive50, remDrive90, isRain === 1) },
+        { stage: 'Halfway', elapsed: (predPrep + 0.5 * remDrive50).toFixed(1) + 'm', rem_p50: remHalf50.toFixed(1) + 'm', rem_p90: remHalf90.toFixed(1) + 'm', banner: `${Math.round(remHalf50)}\u2013${Math.ceil(remHalf90)} min away` },
+        { stage: 'On the street', elapsed: Math.max(predPrep + 1.0, p50 - gate50).toFixed(1) + 'm', rem_p50: gate50.toFixed(1) + 'm', rem_p90: gate90.toFixed(1) + 'm', banner: conf >= 0.60 ? `<span class="pill pill-pos">Arriving in ${gate50|0}\u2013${gate90|0} min</span>` : `<span class="pill pill-warn">Nearby (${gate50|0}\u2013${gate90|0}m &middot; phone alert)</span>` }
       ]);
     }
 
@@ -3194,19 +2692,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const rawScore = 1.0 / (1.0 + Math.exp(-rawMargin));
       const prob = interpIsotonic(rawScore, MODELS.cod_isotonic.x, MODELS.cod_isotonic.y);
 
-      let tier = 'LOW', color = '#15803d', action = 'Standard Frictionless COD Dispatch';
+      let tier = 'Low', color = '#1f6b4f', action = 'Send as a normal COD order';
       if (prob >= 0.17) {
-        tier = 'CRITICAL'; color = '#b91c1c';
-        action = 'Require Partial/Full Prepayment (JazzCash/Card) or Call-Center Verification';
+        tier = 'Critical'; color = '#b3361f';
+        action = 'Ask for full or part prepayment, or verify by phone';
       } else if (prob >= 0.11) {
-        tier = 'HIGH'; color = '#c2410c';
-        action = 'Offer PKR 100 Instant Prepayment Discount or Better Off-Peak Time Slot';
+        tier = 'High'; color = '#b54708';
+        action = 'Offer PKR 100 off to prepay, or a quieter time slot';
       } else if (prob >= 0.06) {
-        tier = 'MEDIUM'; color = '#b45309';
-        action = 'Send Automated WhatsApp OTP Confirmation + Live GPS Pin Check';
+        tier = 'Medium'; color = '#8a4a06';
+        action = 'Send a WhatsApp confirmation and check the map pin';
       }
 
-      document.getElementById('outCodProb').textContent = (prob * 100).toFixed(1) + '% Refusal Risk';
+      document.getElementById('outCodProb').textContent = (prob * 100).toFixed(1) + '% chance of refusal';
       const badge = document.getElementById('outCodTierBadge');
       badge.textContent = tier;
       badge.style.color = color;
@@ -3383,27 +2881,27 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       };
 
       const confPct = (conf * 100).toFixed(1);
-      const barColor = conf >= 0.75 ? '#15803d' : (conf >= 0.55 ? '#b45309' : '#b91c1c');
+      const barColor = conf >= 0.75 ? '#1f6b4f' : (conf >= 0.55 ? '#e08a1e' : '#b3361f');
       const srcLabels = {
-        'nominatim+osm_verified': 'Nominatim + OSM Gazetteer Verified',
-        'osm_landmark_gazetteer': 'Lahore OSM Landmark Gazetteer',
-        'nominatim': 'OpenStreetMap Nominatim',
-        'area_centroid': 'Locality Centroid Fallback'
+        'nominatim+osm_verified': 'Nominatim, confirmed by an OSM landmark',
+        'osm_landmark_gazetteer': 'Matched to an OSM landmark',
+        'nominatim': 'Nominatim search',
+        'area_centroid': 'Centre of the area (no exact match)'
       };
 
       document.getElementById('geocodeResultCard').innerHTML = `
         <div class="conf-row">
           <div>
-            <div style="font-size:11px; text-transform:uppercase; color:var(--muted); letter-spacing:0.04em;">Confidence &amp; Resolution Tier</div>
-            <div class="mono" style="font-size:14px; font-weight:600;">${confPct}% &middot; <span style="font-family:'IBM Plex Sans',sans-serif; font-weight:500; font-size:12.5px;">${srcLabels[src] || src}</span></div>
+            <div class="res-label">Confidence</div>
+            <div style="font-size:1.125rem; font-weight:600;">${confPct}% <span style="font-weight:400; font-size:0.8125rem; color:var(--muted);">&middot; ${srcLabels[src] || src}</span></div>
           </div>
           <div class="conf-bar-bg" style="max-width:140px;">
             <div class="conf-bar-fill" style="width:${confPct}%; background:${barColor};"></div>
           </div>
         </div>
         <div>
-          <div style="font-size:11px; text-transform:uppercase; color:var(--muted); letter-spacing:0.04em; margin-bottom:2px;">Normalized Address</div>
-          <div style="font-size:13px; font-weight:500;">${norm}</div>
+          <div class="res-label">Cleaned-up address</div>
+          <div style="font-size:0.875rem; font-weight:500;">${norm}</div>
         </div>
         <div class="parsed-grid">
           <div class="parsed-cell"><span class="pk">House</span><span class="pv">${payload.parsed.house || '—'}</span></div>
@@ -3412,12 +2910,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="parsed-cell"><span class="pk">Area</span><span class="pv">${payload.parsed.area || '—'}</span></div>
           <div class="parsed-cell"><span class="pk">Landmark</span><span class="pv">${payload.parsed.landmark || '—'}</span></div>
         </div>
-        <ul class="kv-list" style="border-top:1px solid #e7e7e2; padding-top:6px;">
-          <li><span class="k">Matched OSM Feature</span><span class="v">${payload.matched_poi || 'Area Centroid'}</span></li>
-          <li><span class="k">Map Pin (lat, lon)</span><span class="v">${payload.lat.toFixed(6)}, ${payload.lon.toFixed(6)}</span></li>
+        <ul class="kv-list" style="border-top:1px solid var(--border); padding-top:6px;">
+          <li><span class="k">Matched landmark</span><span class="v">${payload.matched_poi || 'none, area centre used'}</span></li>
+          <li><span class="k">Pin (lat, lon)</span><span class="v">${payload.lat.toFixed(6)}, ${payload.lon.toFixed(6)}</span></li>
         </ul>
         <details class="raw-json">
-          <summary>View raw JSON payload</summary>
+          <summary>Show raw JSON</summary>
           <pre class="code-block">${JSON.stringify(payload, null, 2)}</pre>
         </details>
       `;
@@ -3426,7 +2924,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         pinMap.setView([lat, lon], 15);
         if (pinMarker) pinMap.removeLayer(pinMarker);
         pinMarker = L.marker([lat, lon]).addTo(pinMap)
-          .bindPopup(`<div class="mono" style="font-size:12px;">${+lat.toFixed(5)}, ${+lon.toFixed(5)}<br>conf=${conf} (${src})</div>`)
+          .bindPopup(`<div style="font-size:12px;">${+lat.toFixed(5)}, ${+lon.toFixed(5)}<br>${(conf * 100).toFixed(0)}% confidence</div>`)
           .openPopup();
       }
     }
@@ -3461,17 +2959,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             'Route churn'
           ],
           datasets: [{
-            label: 'Improvement vs. Baseline (%)',
+            label: 'Reduction vs. baseline (%)',
             data: [47.5, 63.2, 50.0, 52.6, 63.0, 95.0],
-            backgroundColor: ['#1d4ed8', '#2563eb', '#0891b2', '#16a34a', '#15803d', '#141413']
+            backgroundColor: '#e08a1e', borderRadius: 3, barThickness: 16
           }]
         },
         options: {
           indexAxis: 'y',
           plugins: { legend: { display: false } },
           scales: {
-            x: { min: 0, max: 100, ticks: { callback: v => v + '%', font: { family: 'IBM Plex Mono', size: 11 } }, grid: { color: '#ecece8' } },
-            y: { ticks: { font: { family: 'IBM Plex Sans', size: 11.5 } }, grid: { display: false } }
+            x: { min: 0, max: 100, ticks: { callback: v => v + '%', font: { family: 'IBM Plex Mono', size: 11 } }, grid: { color: '#ece6da' } },
+            y: { ticks: { font: { family: 'Instrument Sans', size: 11.5 } }, grid: { display: false } }
           }
         }
       });
@@ -3485,30 +2983,36 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       document.getElementById('d4BriefStructured').innerHTML = `
         <div class="split-2" style="margin-top:0; margin-bottom:12px;">
           <div class="stat-tile">
-            <div class="sk">Citywide Orders (${brief.summary_date})</div>
+            <div class="sk">Orders on ${brief.summary_date}</div>
             <div class="sv">${h.total_orders.toLocaleString()}</div>
             <div class="ss">On-Time SLA: <strong>${h.on_time_pct}%</strong> (Mean ${h.mean_delivery_mins}m)</div>
           </div>
           <div class="stat-tile">
-            <div class="sk">COD Refused Exposure</div>
+            <div class="sk">COD value refused</div>
             <div class="sv">PKR ${(h.cod_refused_gmv_pkr / 1000).toFixed(0)}k</div>
             <div class="ss">${h.cod_refused_orders} refused orders &middot; Prep ${h.avg_prep_mins}m</div>
           </div>
         </div>
-        <div style="font-size:11px; font-weight:600; text-transform:uppercase; color:var(--muted); letter-spacing:0.04em; margin-bottom:6px;">Automated Next-Shift Prescriptions</div>
+        <div class="section-label">For tomorrow</div>
         <div class="brief-presc">
-          <strong>1. Proactive RL Pre-Staging:</strong> <code>${w0.zone} (${w0.hub_id})</code> recorded the highest late rate (<strong>${w0.late_pct}%</strong>, prep ${w0.prep_mins}m), whereas <code>${b0.zone} (${b0.hub_id})</code> ran at ${b0.late_pct}%. Pre-stage 6 riders from central surplus hubs 30 min before tomorrow's peak.
+          <strong>Move riders early.</strong> <code>${w0.zone} (${w0.hub_id})</code> recorded the highest late rate (<strong>${w0.late_pct}%</strong>, prep ${w0.prep_mins}m), whereas <code>${b0.zone} (${b0.hub_id})</code> ran at ${b0.late_pct}%. Pre-stage 6 riders from central surplus hubs 30 min before tomorrow's peak.
         </div>
         <div class="brief-presc">
-          <strong>2. High-Risk COD Confirmation Gate:</strong> Trigger WhatsApp OTP + PKR 100 JazzCash prepay discount on HIGH/CRITICAL baskets to protect ~60% of today's PKR ${h.cod_refused_gmv_pkr.toLocaleString()} refused GMV.
+          <strong>Confirm risky COD orders.</strong> Trigger WhatsApp OTP + PKR 100 JazzCash prepay discount on HIGH/CRITICAL baskets to protect ~60% of today's PKR ${h.cod_refused_gmv_pkr.toLocaleString()} refused GMV.
         </div>
         <div class="brief-presc" style="margin-bottom:0;">
-          <strong>3. OR-Tools Rolling VRP + P38 JIT Hold:</strong> Keep 5-minute multi-drop chaining active across peak hours to cut empty deadhead km and hub counter idle waiting.
+          <strong>Keep re-planning on.</strong> Keep 5-minute multi-drop chaining active across peak hours to cut empty deadhead km and hub counter idle waiting.
         </div>
       `;
     }
 
     async function init() {
+      if (window.Chart) {
+        Chart.defaults.font.family = "'Instrument Sans', sans-serif";
+        Chart.defaults.color = '#6b6356';
+        Chart.defaults.plugins.legend.labels.boxWidth = 12;
+        Chart.defaults.plugins.legend.labels.boxHeight = 12;
+      }
       const [sRes, mRes, gRes, eRes, ppoRes] = await Promise.all([
         fetch('data/summary.json'),
         fetch('data/models.json'),
@@ -3523,7 +3027,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       PPO_ACTOR = await ppoRes.json();
 
       document.getElementById('topMetaStrip').innerHTML =
-        `<span class="health-dot"></span>${DATA.sim.total_orders.toLocaleString()} Orders &middot; 22/22 Tests Passing`;
+        `<span class="health-dot"></span>${DATA.sim.total_orders.toLocaleString()} orders &middot; 15 hubs &middot; 800 riders`;
       document.querySelectorAll('[data-bind="total_orders"]').forEach(el => {
         el.textContent = DATA.sim.total_orders.toLocaleString();
       });
@@ -3531,7 +3035,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       renderOverviewChart();
 
       // Populate Day 4 Views
-      document.getElementById('kpiD4TwinErr').textContent = DATA.d4_twin_val.mean_relative_error_pct + '% Err';
+      document.getElementById('kpiD4TwinErr').textContent = Number(DATA.d4_twin_val.mean_relative_error_pct).toFixed(1) + '% gap';
       fillTable('tblD4TwinVal', [
         { key: 'metric', label: 'Operational KPI' },
         { key: 'postgis_actual', label: 'PostGIS Actual', num: true },
@@ -3628,15 +3132,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       updateD3PolicyInspector();
 
       fillTable('tblD3Pareto', [
-        { key: 'policy', label: 'Dispatch Policy' },
+        { key: 'policy', label: 'Policy' },
         { key: 'stops_served', label: 'Stops', num: true },
         { key: 'total_road_km', label: 'Road km', num: true },
-        { key: 'cost_per_stop_pkr', label: 'PKR/Stop', num: true },
-        { key: 'on_time_pct', label: 'On-Time %', num: true },
-        { key: 'express_on_time_pct', label: 'Express %', num: true },
+        { key: 'cost_per_stop_pkr', label: 'PKR / stop', num: true },
+        { key: 'on_time_pct', label: 'On time', num: true },
+        { key: 'express_on_time_pct', label: '1 pm on time', num: true },
         { key: 'workload_gini', label: 'Gini', num: true },
-        { key: 'fairness_index_pct', label: 'Equity %', num: true },
-        { key: 'span_range', label: 'Min–Max Stops', num: true }
+        { key: 'fairness_index_pct', label: 'Equity', num: true },
+        { key: 'span_range', label: 'Stops / rider', num: true }
       ], DATA.d3_fairness.pareto_rows.map(r => ({
         ...r,
         total_road_km: Number(r.total_road_km).toFixed(2),
@@ -3680,11 +3184,20 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       fillTable('tblCodTiers', [
         { key: 'risk_tier', label: 'Tier' },
         { key: 'orders_count', label: 'Orders', num: true },
-        { key: 'mean_pred_prob_pct', label: 'Pred Risk %', num: true },
-        { key: 'empirical_refusal_rate_pct', label: 'Actual Refusal %', num: true },
-        { key: 'share_of_all_refusals_pct', label: 'Refusals Caught %', num: true },
-        { key: 'recommended_action', label: 'Operational Intervention' }
-      ], DATA.d2_cod_tiers.map(r => ({ ...r, risk_tier: titleCase(r.risk_tier) })));
+        { key: 'mean_pred_prob_pct', label: 'Predicted %', num: true },
+        { key: 'empirical_refusal_rate_pct', label: 'Actual %', num: true },
+        { key: 'share_of_all_refusals_pct', label: 'Share of refusals %', num: true },
+        { key: 'recommended_action', label: 'Action' }
+      ], DATA.d2_cod_tiers.map(r => ({
+        ...r,
+        risk_tier: titleCase(r.risk_tier),
+        recommended_action: ({
+          CRITICAL: 'Ask for prepayment, or verify by phone',
+          HIGH: 'Offer PKR 100 off to prepay, or a quieter slot',
+          MEDIUM: 'WhatsApp confirmation and pin check',
+          LOW: 'Send as normal COD'
+        })[String(r.risk_tier).toUpperCase()] || r.recommended_action
+      })));
 
       updateEtaSim();
       updateCodSim();
@@ -3755,15 +3268,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         data: {
           labels: Array.from({length: 24}, (_, i) => `${String(i).padStart(2, '0')}:00`),
           datasets: [
-            { label: 'Regular (30d)', data: DATA.hourly_regular, borderColor: '#141413', borderWidth: 2, pointRadius: 2, tension: 0.2 },
-            { label: 'Ramadan (30d)', data: DATA.hourly_ramadan, borderColor: '#1d4ed8', borderWidth: 2, borderDash: [4, 3], pointRadius: 2, tension: 0.2 }
+            { label: 'Regular days', data: DATA.hourly_regular, borderColor: '#5f574b', borderWidth: 2, pointRadius: 2, tension: 0.2 },
+            { label: 'Ramadan', data: DATA.hourly_ramadan, borderColor: '#e08a1e', borderWidth: 2.5, pointRadius: 2, tension: 0.2 }
           ]
         },
         options: {
-          plugins: { legend: { labels: { color: '#141413', font: { family: 'IBM Plex Sans', size: 12 } } } },
+          plugins: { legend: { labels: { color: '#1c1a16', font: { family: 'Instrument Sans', size: 12 } } } },
           scales: {
-            x: { ticks: { color: '#585854', font: { family: 'IBM Plex Mono', size: 10 } }, grid: { color: '#ecece8' } },
-            y: { ticks: { color: '#585854', font: { family: 'IBM Plex Mono', size: 10 } }, grid: { color: '#ecece8' } }
+            x: { ticks: { color: '#6b6356', font: { family: 'IBM Plex Mono', size: 10 } }, grid: { color: '#ece6da' } },
+            y: { ticks: { color: '#6b6356', font: { family: 'IBM Plex Mono', size: 10 } }, grid: { color: '#ece6da' } }
           }
         }
       });
@@ -3955,11 +3468,11 @@ def build_portal(out_dir: Path) -> None:
         "net": net,
         "addr": addr,
         "eda_maps": [
-            {"title": "Order Density (H3 Res-8)", "file": "03_order_density_heatmap.html", "insight": ins["1_order_heatmap_insight"]},
-            {"title": "Delivery Duration by Area", "file": "04_delivery_time_by_area.html", "insight": ins["2_delivery_time_by_area_insight"]},
-            {"title": "Late SLA & COD Refusals", "file": "05_late_and_cod_refusal_hotspots.html", "insight": ins["3_late_and_cod_refusal_insight"]},
-            {"title": "Hub Rider Utilization", "file": "06_rider_utilization.html", "insight": ins["4_rider_utilization_insight"]},
-            {"title": "Peak Supply vs. Demand", "file": "07_peak_supply_vs_demand.html", "insight": ins["5_peak_supply_vs_demand_insight"]},
+            {"title": "Order density", "file": "03_order_density_heatmap.html", "insight": ins["1_order_heatmap_insight"]},
+            {"title": "Delivery time by area", "file": "04_delivery_time_by_area.html", "insight": ins["2_delivery_time_by_area_insight"]},
+            {"title": "Late deliveries and COD refusals", "file": "05_late_and_cod_refusal_hotspots.html", "insight": ins["3_late_and_cod_refusal_insight"]},
+            {"title": "Rider utilisation", "file": "06_rider_utilization.html", "insight": ins["4_rider_utilization_insight"]},
+            {"title": "Riders vs. orders at peak", "file": "07_peak_supply_vs_demand.html", "insight": ins["5_peak_supply_vs_demand_insight"]},
         ],
         "area_table": pd.read_csv(PROCESSED / "eda_area_delivery_summary.csv").to_dict(orient="records"),
         "rider_table": pd.read_csv(PROCESSED / "eda_rider_utilization.csv").to_dict(orient="records"),

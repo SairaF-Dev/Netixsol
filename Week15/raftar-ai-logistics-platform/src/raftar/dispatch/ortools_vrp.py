@@ -313,7 +313,9 @@ def build_route_comparison_map(
     center_lat = float(np.mean([n.lat for n in scenario.nodes]))
     center_lon = float(np.mean([n.lon for n in scenario.nodes]))
 
-    m = folium.Map(location=[center_lat, center_lon], zoom_start=13, tiles="OpenStreetMap")
+    from raftar.viz import theme as T
+
+    m = T.new_map([center_lat, center_lon], zoom_start=13)
 
     fg_base = folium.FeatureGroup(
         name=f"Baseline: {baseline_sol.method_name} ({baseline_sol.total_road_km:.1f} km, On-Time {baseline_sol.on_time_pct:.0f}%)",
@@ -324,7 +326,7 @@ def build_route_comparison_map(
         show=True,
     )
 
-    palette = ["#2563eb", "#16a34a", "#9333ea", "#0891b2", "#ea580c", "#db2777", "#4f46e5", "#0d9488"]
+    palette = T.ROUTE_PALETTE
 
     # Draw Baseline routes in dashed muted red/gray
     for r in baseline_sol.routes:
@@ -340,9 +342,9 @@ def build_route_comparison_map(
                 pts = [(u.lat, u.lon), (v.lat, v.lon)]
             folium.PolyLine(
                 pts,
-                color="#dc2626",
-                weight=2.6,
-                opacity=0.55,
+                color=T.GREY_DARK,
+                weight=2.4,
+                opacity=0.6,
                 dash_array="6, 6",
                 tooltip=f"Baseline {r.rider_id}: {u.node_idx} -> {v.node_idx}",
             ).add_to(fg_base)
@@ -373,11 +375,11 @@ def build_route_comparison_map(
             start=1,
         ):
             nd = scenario.nodes[node_id]
-            marker_col = "#b91c1c" if nd.is_express else col
+            marker_col = T.INK if nd.is_express else col
             folium.CircleMarker(
                 location=[nd.lat, nd.lon],
                 radius=7 if nd.is_express else 5,
-                color="#ffffff",
+                color=T.SURFACE,
                 weight=1.5,
                 fill=True,
                 fill_color=marker_col,
@@ -400,6 +402,8 @@ def build_route_comparison_map(
 
     fg_base.add_to(m)
     fg_opt.add_to(m)
+    T.add_key(m, "Map key", [("dash", T.GREY_DARK, "Rider's own order"), ("line", T.MARK, "Planned route (one colour per rider)"),
+                             ("dot", T.INK, "Express stop, due by 1 pm")])
     folium.LayerControl(collapsed=False).add_to(m)
 
     out_path = settings.maps_day3_dir / filename

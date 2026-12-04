@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from gymnasium.utils.env_checker import check_env
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from stable_baselines3 import DQN, PPO
@@ -281,47 +280,10 @@ def train_and_evaluate_rl_repositioning(
     )
     overall_df.to_csv(settings.processed_dir / "day4_rl_overall_summary.csv", index=False)
 
-    # Plot 2-panel RL Learning Curve + Regime-by-Regime On-Time % (highlighting Where RL Helped vs Didn't)
-    fig, axes = plt.subplots(1, 2, figsize=(14.0, 4.9), dpi=160)
+    # Plot RL learning curve + regime breakdown (shared style in raftar.viz)
+    from raftar.viz.figures import rl_learning
 
-    for algo, col in [("DQN", "#d97706"), ("PPO", "#1d4ed8")]:
-        sub_c = curve_df[curve_df["algorithm"] == algo].copy()
-        sub_c["smooth_rew"] = sub_c["total_reward"].rolling(25, min_periods=3).mean()
-        axes[0].plot(sub_c["timestep"], sub_c["smooth_rew"], color=col, lw=2.1, label=f"{algo} (25-ep Rolling Mean)")
-    axes[0].set_title("RL Training Convergence on LahoreRepositioningEnv", fontsize=10.5, fontweight="bold")
-    axes[0].set_xlabel("Environment Timesteps (72 steps = 1 Simulated Day)")
-    axes[0].set_ylabel("Episode Cumulative Reward")
-    axes[0].grid(True, alpha=0.25)
-    axes[0].legend(fontsize=8.5)
-
-    reg_order = ["Ramadan_Iftar", "Regular_Peak", "Sale_Surge", "Flash_Rain_Shock"]
-    reg_labels = ["Ramadan Pre-Iftar\n(RL Strongest)", "Regular Dinner\n(RL Strong)", "Mega-Sale Surge\n(Moderate Gain)", "Flash-Rain Shock\n(OOD: Minimal Gain)"]
-    pol_specs = [
-        ("1_No_Repositioning", "No Repositioning", "#64748b"),
-        ("2_Reactive_Queue_Rule", "Reactive Queue Rule", "#f59e0b"),
-        ("3_DQN_Repositioning", "DQN Agent", "#0891b2"),
-        ("4_PPO_Repositioning", "PPO Agent", "#1d4ed8"),
-    ]
-    x = np.arange(len(reg_order))
-    w = 0.20
-    for idx_p, (p_key, p_lbl, p_col) in enumerate(pol_specs):
-        vals = [
-            float(eval_df[(eval_df["policy_name"] == p_key) & (eval_df["regime"] == rg)]["on_time_pct"].iloc[0])
-            for rg in reg_order
-        ]
-        axes[1].bar(x + (idx_p - 1.5) * w, vals, width=w, color=p_col, label=p_lbl)
-    axes[1].set_xticks(x)
-    axes[1].set_xticklabels(reg_labels, fontsize=8.3)
-    axes[1].set_ylabel("On-Time Delivery %")
-    axes[1].set_ylim(50, 103)
-    axes[1].set_title("Honest Regime Breakdown: Where RL Helped vs. Struggled", fontsize=10.5, fontweight="bold")
-    axes[1].grid(True, axis="y", alpha=0.25)
-    axes[1].legend(fontsize=8, loc="lower left")
-
-    fig.tight_layout()
-    fig_path = settings.figures_day4_dir / "03_rl_learning_and_regime_honesty.png"
-    fig.savefig(fig_path)
-    plt.close(fig)
+    fig_path = rl_learning(curve_df, eval_df)
 
     iftar_no = eval_df[(eval_df["policy_name"] == "1_No_Repositioning") & (eval_df["regime"] == "Ramadan_Iftar")].iloc[0]
     iftar_ppo = eval_df[(eval_df["policy_name"] == "4_PPO_Repositioning") & (eval_df["regime"] == "Ramadan_Iftar")].iloc[0]

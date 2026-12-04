@@ -47,7 +47,8 @@ Production-grade monorepo for **RaftarExpress** (Lahore, ~25,000 orders/day, 800
   - Polar angular corridor clustering cuts batch road distance by **`30.63%`** (`513.41 km` → **`356.15 km`**).
   - Across `12` rolling 5-minute epochs (`64` dynamic orders, `5` mid-route cancellations, `3` failed doorstep holds retained in bike capacity), our two-tier freeze lock (`VehicleVar` next-stop lock + `+1,800 m` switching inertia) cuts rider reassignment churn by **`95.0%`** (`56.04%` / `167` switches → **`2.83%` / `8` switches**).
 - **Task 5 — Workload Fairness (`Gini`), Prayer/Meal Breaks & Day 2 COD Gate**:
-  - Linearized workload span & route caps cut fleet stop `Gini` from `0.5804` (`0–20` stops/rider) to **`0.2763`** (`4–11` stops/rider) while enforcing mandatory **25-minute Zuhr prayer + lunch breaks** (`FixedDurationIntervalVar` inside `[13:05, 14:15]`) and holding `6` unconfirmed High/Critical COD orders pre-dispatch via Day 2's calibrated classifier (`473.64 km`, `-49.3%` vs baseline, `100.0%` SLA).
+  - Linearized workload span & route caps plus mandatory **25-minute Zuhr prayer + lunch breaks** (`FixedDurationIntervalVar` inside `[13:05, 14:15]`) cut fleet stop `Gini` from `0.5804` (`0–20` stops/rider, express-priority policy) to **`0.2763`** (`4–11` stops/rider) at `539.0 km` (policy 5, Fair + Breaks).
+  - The **full production policy** adds the Day 2 COD gate on top, holding `6` unconfirmed High/Critical COD orders pre-dispatch via the calibrated classifier: **`473.64 km`** (`-49.3%` vs the `935.02 km` baseline) for `138` dispatched stops, `Gini` `0.3777` (`0–11` stops/rider), `100.0%` SLA.
 
 
 ---

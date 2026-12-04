@@ -8,7 +8,6 @@ from pathlib import Path
 import h3
 import joblib
 import lightgbm as lgb
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from sqlalchemy import text
@@ -304,44 +303,15 @@ def train_and_evaluate_h3_demand_forecast() -> tuple[pd.DataFrame, dict, Path]:
     register_model_metrics("task3_h3_demand_24h", "LightGBM_Tweedie_24h", metrics)
     (settings.processed_dir / "day2_demand_metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
 
-    # Plot Regime WAPE Comparison + Citywide Aggregated 7-Day Hourly Forecast Trajectory
-    fig, axes = plt.subplots(1, 2, figsize=(14.0, 5.2), dpi=140)
-    ax1, ax2 = axes
+    # Plot regime WAPE + citywide series for the persisted last two days (shared style in raftar.viz)
+    from raftar.viz.figures import demand_wape
 
-    r_plot = wape_df.iloc[:5]
-    y_p = np.arange(len(r_plot))
-    ax1.barh(y_p - 0.18, r_plot["seasonal_naive_24h_wape_pct"], height=0.35, color="#94a3b8", label="Seasonal Naive (24h Lag)")
-    ax1.barh(y_p + 0.18, r_plot["lightgbm_wape_pct"], height=0.35, color="#16a34a", label="LightGBM 24h Forecaster")
-    ax1.set_yticks(y_p)
-    ax1.set_yticklabels(r_plot["regime"], fontsize=8.5)
-    ax1.set_xlabel("WAPE (%) — Lower is Better")
-    ax1.set_title("Task 3: H3 Hex-Hour Demand WAPE by Regime")
-    ax1.legend()
-    ax1.grid(alpha=0.25, axis="x")
-
-    # Panel 2: Citywide sum over 96 hours spanning Sale + Rain + Regular peaks
     city_ts = (
-        eval_df.groupby("target_ts", as_index=False)
-        .agg(
-            actual=("order_count", "sum"),
-            naive=("seasonal_naive_24h", "sum"),
-            lgbm=("lgbm_pred", "sum"),
-        )
-        .tail(120)
+        eval_df[eval_df["day_idx"].isin(last_2_days)]
+        .groupby("target_ts", as_index=False)
+        .agg(actual=("order_count", "sum"), naive=("seasonal_naive_24h", "sum"), lgbm=("lgbm_pred", "sum"))
     )
-    ax2.plot(city_ts["target_ts"], city_ts["actual"], color="#111827", lw=2.0, label="Actual Hourly Orders")
-    ax2.plot(city_ts["target_ts"], city_ts["naive"], color="#94a3b8", linestyle="--", lw=1.5, label="Seasonal Naive (24h)")
-    ax2.plot(city_ts["target_ts"], city_ts["lgbm"], color="#16a34a", lw=1.9, label="LightGBM Sum of 724 Hexes")
-    ax2.set_title("24h-Ahead Forecast Tracking Across Last 5 Unseen Days")
-    ax2.set_ylabel("Lahore Orders / Hour")
-    ax2.tick_params(axis="x", rotation=22)
-    ax2.legend(fontsize=8.5)
-    ax2.grid(alpha=0.25)
-
-    plt.tight_layout()
-    fig_path = settings.figures_day2_dir / "03_h3_demand_forecast_wape.png"
-    fig.savefig(fig_path)
-    plt.close(fig)
+    fig_path = demand_wape(wape_df, city_ts)
 
     return wape_df, metrics, fig_path
 

@@ -6,7 +6,6 @@ from pathlib import Path
 import branca.colormap as cm
 import folium
 import h3
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
@@ -122,49 +121,10 @@ def build_resolution_justification(
     csv_path = settings.processed_dir / "day1_h3_resolution_justification.csv"
     summary_df.to_csv(csv_path, index=False)
 
-    # Save tradeoff figure
-    fig, ax1 = plt.subplots(figsize=(9.5, 4.8), dpi=140)
-    ax2 = ax1.twinx()
+    # Save tradeoff figure (shared style in raftar.viz)
+    from raftar.viz.figures import h3_tradeoff
 
-    x = summary_df["h3_resolution"].astype(str)
-    bars = ax1.bar(
-        x,
-        summary_df["mean_daily_orders_per_cell"],
-        color=["#9ecae1", "#6baed6", "#e6550d", "#9ecae1", "#c6dbef"],
-        width=0.52,
-        label="Mean Daily Orders / Active Cell",
-    )
-    ax2.plot(
-        x,
-        summary_df["edge_length_m"],
-        color="#2b2b2b",
-        marker="o",
-        lw=2.2,
-        label="Hex Edge Length (m)",
-    )
-    ax1.set_yscale("log")
-    ax2.set_yscale("log")
-    ax1.set_xlabel("Uber H3 Resolution ( Highlighted: Res 8 Selected )")
-    ax1.set_ylabel("Mean Daily Orders per Active Cell (log scale)")
-    ax2.set_ylabel("Hexagon Edge Length in Meters (log scale)")
-    ax1.set_title("H3 Resolution Trade-off for Lahore (25,000 Orders/Day, 800 Riders)")
-    ax1.grid(alpha=0.25, axis="y")
-
-    for bar, val in zip(bars, summary_df["mean_daily_orders_per_cell"]):
-        ax1.text(
-            bar.get_x() + bar.get_width() / 2,
-            max(val * 1.15, 1.2),
-            f"{val:.1f}/day",
-            ha="center",
-            va="bottom",
-            fontsize=8.5,
-            fontweight="bold",
-        )
-
-    plt.tight_layout()
-    fig_path = settings.figures_day1_dir / "02_h3_resolution_tradeoff.png"
-    fig.savefig(fig_path)
-    plt.close(fig)
+    fig_path = h3_tradeoff(summary_df)
 
     return summary_df, fig_path
 
@@ -175,11 +135,9 @@ def build_h3_hex_heatmap(
     riders_df: pd.DataFrame,
 ) -> Path:
     """Build multi-layer interactive H3 heatmap (Res 7, Res 8, Res 9 + Hubs + Riders)."""
-    m = folium.Map(
-        location=[settings.lahore_center_lat, settings.lahore_center_lon],
-        zoom_start=11,
-        tiles="OpenStreetMap",
-    )
+    from raftar.viz import theme as T
+
+    m = T.new_map([settings.lahore_center_lat, settings.lahore_center_lon], zoom_start=11)
 
     for res, show_default in [(7, False), (8, True), (9, False)]:
         col = f"h3_res{res}"
@@ -197,10 +155,10 @@ def build_h3_hex_heatmap(
 
         vmax = float(agg["order_count"].quantile(0.97))
         colormap = cm.LinearColormap(
-            colors=["#2b83ba", "#abdda4", "#ffffbf", "#fdae61", "#d7191c"],
+            colors=T.SEQ_AMBER,
             vmin=float(agg["order_count"].min()),
             vmax=max(vmax, 2.0),
-            caption=f"Order Volume per H3 Res {res} Hexagon",
+            caption=f"Orders per hexagon (resolution {res})",
         )
         if res == 8:
             colormap.add_to(m)
@@ -222,47 +180,49 @@ def build_h3_hex_heatmap(
                 }
             )
 
-        fg = folium.FeatureGroup(name=f"Orders H3 Res {res} Heatmap", show=show_default)
+        fg = folium.FeatureGroup(name=f"Orders, resolution {res}", show=show_default)
         folium.GeoJson(
             {"type": "FeatureCollection", "features": features},
             style_function=lambda feat: {
                 "fillColor": feat["properties"]["fill_color"],
-                "color": "#222222",
+                "color": T.SURFACE,
                 "weight": 0.5,
-                "fillOpacity": 0.68,
+                "fillOpacity": 0.75,
             },
+            highlight_function=lambda feat: {"weight": 2, "color": T.INK},
             tooltip=folium.GeoJsonTooltip(
-                fields=["h3_cell", "orders", "avg_mins", "late_pct"],
-                aliases=["H3 Index:", "Orders:", "Avg Delivery (min):", "Late SLA (%):"],
+                fields=["orders", "avg_mins", "late_pct", "h3_cell"],
+                aliases=["Orders", "Average delivery (min)", "Delivered late (%)", "Hexagon"],
             ),
         ).add_to(fg)
         fg.add_to(m)
 
     # Rider base distribution layer (H3 Res 8)
-    rider_fg = folium.FeatureGroup(name="800 Riders Base Positions", show=False)
+    rider_fg = folium.FeatureGroup(name="Where the 800 riders start", show=False)
     for r in riders_df.itertuples(index=False):
         folium.CircleMarker(
             location=[r.base_lat, r.base_lon],
             radius=2.5,
-            color="#00e5ff",
+            color=T.GREY_DARK,
+            weight=1,
             fill=True,
-            fill_opacity=0.75,
-            tooltip=f"Rider {r.rider_id} ({r.shift_pattern}) | H3: {r.h3_res8}",
+            fill_opacity=0.7,
+            tooltip=f"Rider {r.rider_id}, {str(r.shift_pattern).replace('_', ' ').lower()} shift",
         ).add_to(rider_fg)
     rider_fg.add_to(m)
 
     # 15 Hubs layer
-    hub_fg = folium.FeatureGroup(name="15 RaftarExpress Hubs", show=True)
+    hub_fg = folium.FeatureGroup(name="15 hubs", show=True)
     for h in hubs_df.itertuples(index=False):
         folium.CircleMarker(
             location=[h.lat, h.lon],
-            radius=7,
-            color="#ffffff",
+            radius=6,
+            color=T.SURFACE,
             weight=2,
             fill=True,
-            fill_color="#00ff88",
-            fill_opacity=0.95,
-            tooltip=f"<b>{h.name}</b> ({h.hub_id})<br>H3 Res8: {h.h3_res8}<br>Cap: {h.capacity_orders_hr}/hr",
+            fill_color=T.INK,
+            fill_opacity=1.0,
+            tooltip=f"<b>{h.name}</b><br>Handles up to {h.capacity_orders_hr} orders an hour",
         ).add_to(hub_fg)
     hub_fg.add_to(m)
 

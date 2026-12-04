@@ -6,7 +6,6 @@ import json
 from pathlib import Path
 import joblib
 import lightgbm as lgb
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import KFold
@@ -181,43 +180,10 @@ def train_prep_time_and_simulate_jit(df: pd.DataFrame) -> tuple[pd.DataFrame, di
     register_model_metrics("task5_prep_time", "LightGBM_Prep_JIT", metrics)
     (settings.processed_dir / "day2_prep_time_metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
 
-    # Plot Prep-Time & JIT Rider Wait Savings
-    fig, axes = plt.subplots(1, 2, figsize=(12.8, 5.0), dpi=140)
-    ax1, ax2 = axes
+    # Plot prep-time & JIT rider wait savings (shared style in raftar.viz)
+    from raftar.viz.figures import prep_jit
 
-    policies = ["Immediate\nDispatch", "Static Median\nHold", "LightGBM JIT\nDispatch"]
-    r_waits = [float(np.mean(naive_rider_wait)), float(np.mean(static_rider_wait)), float(np.mean(ml_rider_wait))]
-    f_waits = [float(np.mean(naive_food_wait)), float(np.mean(static_food_wait)), float(np.mean(ml_food_wait))]
-
-    x = np.arange(len(policies))
-    b1 = ax1.bar(x - 0.18, r_waits, width=0.35, color="#ea580c", label="Rider Idle Wait at Hub (min)")
-    b2 = ax1.bar(x + 0.18, f_waits, width=0.35, color="#0284c7", label="Food Shelf Wait for Rider (min)")
-    ax1.set_xticks(x)
-    ax1.set_xticklabels(policies)
-    ax1.set_ylabel("Mean Minutes per Order")
-    ax1.set_title(
-        f"ML JIT Saves {wait_saved_vs_static:.2f}m/ord vs Fixed Hold ({fleet_hours_saved_vs_static / 8.0:.1f} FTEs; {wait_saved_vs_immediate:.2f}m vs Immediate)",
-        fontsize=9.5,
-    )
-    ax1.legend()
-    ax1.grid(alpha=0.25, axis="y")
-    for bar in list(b1) + list(b2):
-        ax1.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.08, f"{bar.get_height():.2f}m", ha="center", fontsize=8.5)
-
-    # Distribution of Rider Wait: Naive vs ML JIT
-    bins = np.linspace(0, 22, 36)
-    ax2.hist(np.clip(naive_rider_wait, 0, 22), bins=bins, alpha=0.55, color="#ea580c", label=f"Immediate Dispatch (Mean {np.mean(naive_rider_wait):.1f}m)", density=True)
-    ax2.hist(np.clip(ml_rider_wait, 0, 22), bins=bins, alpha=0.65, color="#16a34a", label=f"ML JIT Dispatch (Mean {np.mean(ml_rider_wait):.1f}m)", density=True)
-    ax2.set_xlabel("Rider Waiting Time at Hub Counter (mins)")
-    ax2.set_ylabel("Density")
-    ax2.set_title("Shift in Rider Counter Waiting Time Distribution")
-    ax2.legend()
-    ax2.grid(alpha=0.25)
-
-    plt.tight_layout()
-    fig_path = settings.figures_day2_dir / "06_prep_time_jit_dispatch_savings.png"
-    fig.savefig(fig_path)
-    plt.close(fig)
+    fig_path = prep_jit(naive_rider_wait, static_rider_wait, ml_rider_wait, naive_food_wait, static_food_wait, ml_food_wait)
 
     # Persist updated feature store with `pred_prep_mins` column for Tasks 1 & 2!
     df.to_parquet(settings.processed_dir / "day2_order_features.parquet", index=False)

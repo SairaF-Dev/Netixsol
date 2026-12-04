@@ -5,8 +5,6 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-import matplotlib.pyplot as plt
-import numpy as np
 import pandas as pd
 
 from raftar.config import settings
@@ -157,37 +155,9 @@ def run_baselines_and_ortools() -> dict:
 
 
 def _plot_vrp_benchmarks(df_18: pd.DataFrame, df_fleet: pd.DataFrame) -> None:
-    # Figure 1: Single-Rider 18-Parcel Comparison
-    keep_methods = ["Rider_Chosen_Order", "Nearest_Neighbour", "Two_Opt_Local_Search", "ORTools_Savings_Greedy", "ORTools_GuidedLocalSearch"]
-    s1 = df_18[df_18["method"].isin(keep_methods)].copy()
+    from raftar.viz.figures import vrp_benchmarks
 
-    fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.0), dpi=140)
-    ax1, ax2 = axes
-    x = np.arange(len(s1))
-    cols = ["#dc2626", "#f59e0b", "#0284c7", "#6366f1", "#16a34a"]
-    bars = ax1.bar(x, s1["total_road_km"], width=0.5, color=cols)
-    ax1.axhline(float(s1.iloc[0]["total_road_km"]) * 0.85, color="#111827", linestyle="--", lw=1.6, label="-15% Target Threshold")
-    ax1.set_xticks(x)
-    ax1.set_xticklabels(s1["method"].str.replace("_", "\n"), fontsize=8)
-    ax1.set_ylabel("Total OSRM Road Distance (km)")
-    ax1.set_title("Scenario A: Single Rider (18 Parcels, 3 Pre-1PM, 25kg)")
-    ax1.legend()
-    ax1.grid(alpha=0.25, axis="y")
-    for b, pct in zip(bars, s1["km_saved_vs_baseline_pct"]):
-        lbl = f"{b.get_height():.1f}km" if pct == 0 else f"{b.get_height():.1f}km\n(-{pct:.1f}%)"
-        ax1.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.6, lbl, ha="center", fontsize=8, fontweight="bold")
-
-    # Panel 2: Multi-Hub Fleet Search Strategies Comparison
-    ax2.barh(df_fleet["method"], df_fleet["total_road_km"], color="#2563eb", height=0.55)
-    ax2.axvline(float(df_fleet.iloc[0]["total_road_km"]) * 0.85, color="#dc2626", linestyle="--", lw=1.6, label="-15% Target")
-    ax2.set_xlabel("Total Multi-Hub Fleet Distance (km)")
-    ax2.set_title("Scenario B: Multi-Hub Fleet (CVRP + VRPTW + PDPTW)")
-    ax2.legend(loc="lower right")
-    ax2.grid(alpha=0.25, axis="x")
-
-    plt.tight_layout()
-    fig.savefig(settings.figures_day3_dir / "01_vrp_baseline_vs_ortools.png")
-    plt.close(fig)
+    vrp_benchmarks(df_18, df_fleet)
 
 
 def main() -> int:

@@ -4,10 +4,8 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-import branca.colormap as cm
 import folium
 import h3
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from sqlalchemy import text
@@ -15,6 +13,7 @@ from sqlalchemy import text
 from raftar.config import settings
 from raftar.db import get_sqlalchemy_engine
 from raftar.spatial.h3_grid import cell_to_geojson_polygon
+from raftar.viz import theme as T
 
 
 def generate_all_day1_eda() -> dict:
@@ -267,10 +266,18 @@ def generate_all_day1_eda() -> dict:
     return insights
 
 
+def _hub_dots(m, hubs_df: pd.DataFrame) -> None:
+    for h in hubs_df.itertuples(index=False):
+        folium.CircleMarker(
+            [h.lat, h.lon], radius=5, color=T.SURFACE, weight=2, fill=True, fill_color=T.INK, fill_opacity=1.0,
+            tooltip=f"<b>{h.name}</b>",
+        ).add_to(m)
+
+
 def _map_order_density(hex_df: pd.DataFrame, hubs_df: pd.DataFrame) -> Path:
-    m = folium.Map(location=[settings.lahore_center_lat, settings.lahore_center_lon], zoom_start=11, tiles="OpenStreetMap")
+    m = T.new_map([settings.lahore_center_lat, settings.lahore_center_lon], zoom_start=11)
     vmax = float(hex_df["total_orders"].quantile(0.97))
-    cmap = cm.LinearColormap(["#1d4ed8", "#10b981", "#facc15", "#f97316", "#ef4444"], vmin=20, vmax=vmax, caption="60-Day Orders per H3 Res-8 Cell")
+    cmap = T.linear_colormap(20, vmax, "Orders per hexagon, 60 days")
     cmap.add_to(m)
 
     features = [
@@ -279,7 +286,7 @@ def _map_order_density(hex_df: pd.DataFrame, hubs_df: pd.DataFrame) -> Path:
             "geometry": cell_to_geojson_polygon(r.h3_res8),
             "properties": {
                 "h3": r.h3_res8,
-                "orders": int(r.total_orders),
+                "orders": f"{int(r.total_orders):,}",
                 "daily": round(int(r.total_orders) / 60.0, 1),
                 "color": cmap(min(float(r.total_orders), vmax)),
             },
@@ -288,12 +295,12 @@ def _map_order_density(hex_df: pd.DataFrame, hubs_df: pd.DataFrame) -> Path:
     ]
     folium.GeoJson(
         {"type": "FeatureCollection", "features": features},
-        style_function=lambda f: {"fillColor": f["properties"]["color"], "color": "#111", "weight": 0.4, "fillOpacity": 0.72},
-        tooltip=folium.GeoJsonTooltip(["h3", "orders", "daily"], ["H3 Res-8:", "60d Orders:", "Orders/Day:"]),
+        style_function=lambda f: {"fillColor": f["properties"]["color"], "color": T.SURFACE, "weight": 0.5, "fillOpacity": 0.78},
+        highlight_function=lambda f: {"weight": 2, "color": T.INK},
+        tooltip=folium.GeoJsonTooltip(["orders", "daily", "h3"], ["Orders in 60 days", "Per day", "Hexagon"]),
     ).add_to(m)
-
-    for h in hubs_df.itertuples(index=False):
-        folium.CircleMarker([h.lat, h.lon], radius=6, color="#ffffff", weight=2, fill=True, fill_color="#22c55e", fill_opacity=1.0, tooltip=f"Hub: {h.name}").add_to(m)
+    _hub_dots(m, hubs_df)
+    T.add_key(m, "Map key", [("dot", T.INK, "Hub")])
 
     out = settings.maps_day1_dir / "03_order_density_heatmap.html"
     m.save(str(out))
@@ -301,10 +308,10 @@ def _map_order_density(hex_df: pd.DataFrame, hubs_df: pd.DataFrame) -> Path:
 
 
 def _map_delivery_time_by_area(area_df: pd.DataFrame, hex_df: pd.DataFrame) -> Path:
-    m = folium.Map(location=[settings.lahore_center_lat, settings.lahore_center_lon], zoom_start=12, tiles="OpenStreetMap")
+    m = T.new_map([settings.lahore_center_lat, settings.lahore_center_lon], zoom_start=12)
     vmin = float(hex_df["avg_delivery_mins"].quantile(0.05))
     vmax = float(hex_df["avg_delivery_mins"].quantile(0.95))
-    cmap = cm.LinearColormap(["#2b83ba", "#abdda4", "#ffffbf", "#fdae61", "#d7191c"], vmin=vmin, vmax=vmax, caption="Mean Actual Delivery Time (mins)")
+    cmap = T.linear_colormap(vmin, vmax, "Average delivery time (min)")
     cmap.add_to(m)
 
     features = [
@@ -322,26 +329,28 @@ def _map_delivery_time_by_area(area_df: pd.DataFrame, hex_df: pd.DataFrame) -> P
     ]
     folium.GeoJson(
         {"type": "FeatureCollection", "features": features},
-        style_function=lambda f: {"fillColor": f["properties"]["color"], "color": "#444", "weight": 0.35, "fillOpacity": 0.62},
-        tooltip=folium.GeoJsonTooltip(["h3", "avg_mins", "eta_err"], ["H3 Cell:", "Avg Delivery (min):", "Mean ETA Error (min):"]),
+        style_function=lambda f: {"fillColor": f["properties"]["color"], "color": T.SURFACE, "weight": 0.5, "fillOpacity": 0.7},
+        highlight_function=lambda f: {"weight": 2, "color": T.INK},
+        tooltip=folium.GeoJsonTooltip(["avg_mins", "eta_err", "h3"], ["Average delivery (min)", "Late against promise (min)", "Hexagon"]),
     ).add_to(m)
 
     for a in area_df.itertuples(index=False):
         folium.CircleMarker(
             location=[a.hub_lat, a.hub_lon],
-            radius=10,
-            color="#111111",
+            radius=9,
+            color=T.INK,
             weight=2,
             fill=True,
             fill_color=cmap(float(np.clip(a.avg_actual_mins, vmin, vmax))),
-            fill_opacity=0.95,
+            fill_opacity=1.0,
             tooltip=(
                 f"<b>{a.area_name}</b><br>"
-                f"Avg Actual: <b>{a.avg_actual_mins} min</b> (P90: {a.p90_actual_mins} min)<br>"
-                f"Promised ETA: {a.avg_promised_mins} min | ETA Error: +{a.avg_eta_error_mins} min<br>"
-                f"Avg Circuity: {a.avg_circuity}x"
+                f"Average delivery: <b>{a.avg_actual_mins} min</b> (slowest 10%: {a.p90_actual_mins} min)<br>"
+                f"Promised: {a.avg_promised_mins} min, late by {a.avg_eta_error_mins} min on average<br>"
+                f"Road is {a.avg_circuity}× the straight line"
             ),
         ).add_to(m)
+    T.add_key(m, "Map key", [("dot", T.INK, "Area hub, coloured by its average")])
 
     out = settings.maps_day1_dir / "04_delivery_time_by_area.html"
     m.save(str(out))
@@ -349,12 +358,12 @@ def _map_delivery_time_by_area(area_df: pd.DataFrame, hex_df: pd.DataFrame) -> P
 
 
 def _map_late_and_cod_hotspots(hex_df: pd.DataFrame, hubs_df: pd.DataFrame) -> Path:
-    m = folium.Map(location=[settings.lahore_center_lat, settings.lahore_center_lon], zoom_start=12, tiles="OpenStreetMap")
+    m = T.new_map([settings.lahore_center_lat, settings.lahore_center_lon], zoom_start=12)
     vmax = float(hex_df["cod_refusal_pct"].quantile(0.96))
-    cmap = cm.LinearColormap(["#fef0d9", "#fdcc8a", "#fc8d59", "#e34a33", "#b30000"], vmin=2.0, vmax=max(vmax, 8.0), caption="COD Refusal Rate (%)")
+    cmap = T.linear_colormap(2.0, max(vmax, 8.0), "COD orders refused at the door (%)")
     cmap.add_to(m)
 
-    fg_cod = folium.FeatureGroup(name="COD Refusal Rate (%) Hotspots", show=True)
+    fg_cod = folium.FeatureGroup(name="COD refusal rate", show=True)
     features = [
         {
             "type": "Feature",
@@ -372,10 +381,11 @@ def _map_late_and_cod_hotspots(hex_df: pd.DataFrame, hubs_df: pd.DataFrame) -> P
     ]
     folium.GeoJson(
         {"type": "FeatureCollection", "features": features},
-        style_function=lambda f: {"fillColor": f["properties"]["color"], "color": "#222", "weight": 0.45, "fillOpacity": 0.72},
+        style_function=lambda f: {"fillColor": f["properties"]["color"], "color": T.SURFACE, "weight": 0.5, "fillOpacity": 0.78},
+        highlight_function=lambda f: {"weight": 2, "color": T.INK},
         tooltip=folium.GeoJsonTooltip(
-            ["h3", "cod_ref_pct", "late_pct", "addr_conf", "gmv_lost"],
-            ["H3 Cell:", "COD Refusal (%):", "Late SLA (%):", "Avg Addr Confidence:", "Refused GMV:"],
+            ["cod_ref_pct", "late_pct", "addr_conf", "gmv_lost", "h3"],
+            ["COD refused (%)", "Delivered late (%)", "Address confidence", "Refused order value", "Hexagon"],
         ),
     ).add_to(fg_cod)
     fg_cod.add_to(m)
@@ -387,26 +397,30 @@ def _map_late_and_cod_hotspots(hex_df: pd.DataFrame, hubs_df: pd.DataFrame) -> P
 
 
 def _map_rider_utilization(rider_hub_df: pd.DataFrame) -> Path:
-    m = folium.Map(location=[settings.lahore_center_lat, settings.lahore_center_lon], zoom_start=12, tiles="OpenStreetMap")
-    cmap = cm.LinearColormap(["#2b83ba", "#abdda4", "#fdae61", "#d7191c"], vmin=45.0, vmax=88.0, caption="Mean Rider Shift Utilization (%)")
+    m = T.new_map([settings.lahore_center_lat, settings.lahore_center_lon], zoom_start=12)
+    lo = float(np.floor(rider_hub_df["avg_utilization_pct"].min()))
+    hi = float(np.ceil(rider_hub_df["avg_utilization_pct"].max()))
+    hi = hi if hi > lo else lo + 1.0
+    cmap = T.linear_colormap(lo, hi, "Rider shift utilisation (%)")
     cmap.add_to(m)
 
     for r in rider_hub_df.itertuples(index=False):
         folium.CircleMarker(
             location=[r.lat, r.lon],
             radius=float(8 + r.fleet_riders * 0.14),
-            color="#1f2937",
-            weight=2,
+            color=T.INK,
+            weight=1.5,
             fill=True,
-            fill_color=cmap(float(np.clip(r.avg_utilization_pct, 45.0, 88.0))),
-            fill_opacity=0.9,
+            fill_color=cmap(float(np.clip(r.avg_utilization_pct, lo, hi))),
+            fill_opacity=0.92,
             tooltip=(
-                f"<b>{r.hub_name}</b> ({r.zone})<br>"
-                f"Assigned Riders: <b>{r.fleet_riders}</b> | Orders/Rider/Day: {r.avg_daily_orders_per_rider}<br>"
-                f"Utilization: <b>{r.avg_utilization_pct}%</b><br>"
-                f"Active: {r.avg_active_mins}m | Deadhead: {r.avg_deadhead_mins}m | Idle: {r.avg_idle_mins}m"
+                f"<b>{r.hub_name}</b><br>"
+                f"{r.fleet_riders} riders, {r.avg_daily_orders_per_rider} orders each a day<br>"
+                f"Utilisation: <b>{r.avg_utilization_pct}%</b><br>"
+                f"Delivering {r.avg_active_mins} min, riding empty {r.avg_deadhead_mins} min, idle {r.avg_idle_mins} min"
             ),
         ).add_to(m)
+    T.add_key(m, "Map key", [("dot", T.GREY_MID, "Hub; bigger circle, more riders")])
 
     out = settings.maps_day1_dir / "06_rider_utilization.html"
     m.save(str(out))
@@ -414,17 +428,21 @@ def _map_rider_utilization(rider_hub_df: pd.DataFrame) -> Path:
 
 
 def _map_peak_supply_vs_demand(peak_hex_df: pd.DataFrame, hubs_df: pd.DataFrame) -> Path:
-    m = folium.Map(location=[settings.lahore_center_lat, settings.lahore_center_lon], zoom_start=11, tiles="OpenStreetMap")
+    import branca.colormap as cm
+
+    m = T.new_map([settings.lahore_center_lat, settings.lahore_center_lon], zoom_start=11)
     peak_hex_df = peak_hex_df.copy()
     peak_hex_df["dinner_ratio"] = peak_hex_df["dinner_orders_hr"] / peak_hex_df["effective_riders_per_cell"].clip(lower=0.25)
     peak_hex_df["iftar_ratio"] = peak_hex_df["iftar_orders_hr"] / peak_hex_df["effective_riders_per_cell"].clip(lower=0.25)
 
-    cmap = cm.LinearColormap(["#2563eb", "#10b981", "#facc15", "#f97316", "#dc2626"], vmin=0.5, vmax=4.5, caption="Peak Orders per Effective Rider-Hour (>2.8 = Deficit)")
+    # green = riders to spare, sand = balanced, red = short of riders (above 2.8 orders per rider-hour)
+    cmap = cm.LinearColormap(T.DIV_GREEN_AMBER, index=[0.5, 1.6, 2.8, 3.6, 4.5], vmin=0.5, vmax=4.5,
+                             caption="Orders per available rider-hour (above 2.8 = short of riders)")
     cmap.add_to(m)
 
     for label, col, show_flag in [
-        ("Ramadan Pre-Iftar Peak (16:00-18:00)", "iftar_ratio", True),
-        ("Regular Dinner Peak (19:00-22:00)", "dinner_ratio", False),
+        ("Ramadan, before iftar (16:00–18:00)", "iftar_ratio", True),
+        ("Regular dinner peak (19:00–22:00)", "dinner_ratio", False),
     ]:
         fg = folium.FeatureGroup(name=label, show=show_flag)
         features = [
@@ -445,10 +463,11 @@ def _map_peak_supply_vs_demand(peak_hex_df: pd.DataFrame, hubs_df: pd.DataFrame)
         ]
         folium.GeoJson(
             {"type": "FeatureCollection", "features": features},
-            style_function=lambda f: {"fillColor": f["properties"]["color"], "color": "#1f2937", "weight": 0.4, "fillOpacity": 0.74},
+            style_function=lambda f: {"fillColor": f["properties"]["color"], "color": T.SURFACE, "weight": 0.5, "fillOpacity": 0.78},
+            highlight_function=lambda f: {"weight": 2, "color": T.INK},
             tooltip=folium.GeoJsonTooltip(
-                ["h3", "hub", "iftar_hr", "dinner_hr", "eff_riders", "ratio"],
-                ["H3 Cell:", "Hub:", "Pre-Iftar Orders/hr:", "Dinner Orders/hr:", "Eff Riders:", "Demand/Supply Ratio:"],
+                ["ratio", "iftar_hr", "dinner_hr", "eff_riders", "hub", "h3"],
+                ["Orders per rider-hour", "Orders/hr before iftar", "Orders/hr at dinner", "Riders available", "Hub", "Hexagon"],
             ),
         ).add_to(fg)
         fg.add_to(m)
@@ -465,62 +484,6 @@ def _plot_eda_dashboard_figures(
     rider_hub_df: pd.DataFrame,
     hourly_regime_df: pd.DataFrame,
 ) -> Path:
-    fig, axes = plt.subplots(2, 2, figsize=(15, 10.5), dpi=140)
-    ax1, ax2, ax3, ax4 = axes.ravel()
+    from raftar.viz.figures import eda_summary
 
-    # Panel 1: Regular vs Ramadan Hourly Demand Profile
-    reg = hourly_regime_df[~hourly_regime_df["is_ramadan"]]
-    ram = hourly_regime_df[hourly_regime_df["is_ramadan"]]
-    ax1.plot(reg["order_hour"], reg["avg_orders_per_hour"], marker="o", lw=2.2, color="#2563eb", label="Regular Days (Lunch & Dinner Peaks)")
-    ax1.plot(ram["order_hour"], ram["avg_orders_per_hour"], marker="s", lw=2.2, color="#dc2626", label="Ramadan Days (Sehri & Pre-Iftar Surge)")
-    ax1.set_title("1. Intraday Demand Shift: Regular vs. Ramadan")
-    ax1.set_xlabel("Hour of Day (00:00 - 23:00)")
-    ax1.set_ylabel("Mean Lahore Orders / Hour")
-    ax1.legend()
-    ax1.grid(alpha=0.25)
-
-    # Panel 2: Promised ETA vs Actual Delivery Time by Area
-    top_areas = area_df.sort_values("avg_actual_mins", ascending=True)
-    y_pos = np.arange(len(top_areas))
-    ax2.barh(y_pos - 0.18, top_areas["avg_promised_mins"], height=0.35, color="#93c5fd", label="Naive Straight-Line ETA")
-    ax2.barh(y_pos + 0.18, top_areas["avg_actual_mins"], height=0.35, color="#ea580c", label="Actual Road + Queue Time")
-    ax2.set_yticks(y_pos)
-    ax2.set_yticklabels(top_areas["area_name"], fontsize=8.5)
-    ax2.set_xlabel("Minutes")
-    ax2.set_title("2. Delivery Time & Broken ETA Gap by Lahore Area")
-    ax2.legend(loc="lower right")
-    ax2.grid(alpha=0.25, axis="x")
-
-    # Panel 3: COD Refusal Rate by Delay & Address Confidence
-    order_buckets = ["On-Time (<= +5m)", "Mild Delay (+5..15m)", "Late (+15..25m)", "Severe Late (> +25m)"]
-    piv = refusal_diag_df.pivot(index="delay_bucket", columns="addr_tier", values="refusal_rate_pct").reindex(order_buckets)
-    x_b = np.arange(len(order_buckets))
-    if "Good Conf (>=0.50)" in piv.columns:
-        ax3.bar(x_b - 0.18, piv["Good Conf (>=0.50)"], width=0.35, color="#0284c7", label="Clear Address (Conf >= 0.50)")
-    if "Low Conf (<0.50)" in piv.columns:
-        ax3.bar(x_b + 0.18, piv["Low Conf (<0.50)"], width=0.35, color="#dc2626", label="Messy Address (Conf < 0.50)")
-    ax3.set_xticks(x_b)
-    ax3.set_xticklabels(order_buckets, rotation=15, fontsize=8.5)
-    ax3.set_ylabel("COD Refusal Rate (%)")
-    ax3.set_title("3. COD Refusal Drivers: Delivery Delay x Messy Addresses")
-    ax3.legend()
-    ax3.grid(alpha=0.25, axis="y")
-
-    # Panel 4: Rider Shift Time Breakdown by Hub
-    rh = rider_hub_df.sort_values("avg_utilization_pct", ascending=True)
-    y_h = np.arange(len(rh))
-    ax4.barh(y_h, rh["avg_active_mins"], color="#16a34a", label="Active Delivery")
-    ax4.barh(y_h, rh["avg_deadhead_mins"], left=rh["avg_active_mins"], color="#f59e0b", label="Deadhead Repositioning")
-    ax4.barh(y_h, rh["avg_idle_mins"], left=rh["avg_active_mins"] + rh["avg_deadhead_mins"], color="#cbd5e1", label="Idle / Waiting")
-    ax4.set_yticks(y_h)
-    ax4.set_yticklabels(rh["zone"], fontsize=8.5)
-    ax4.set_xlabel("Minutes per Shift")
-    ax4.set_title("4. Fleet Utilization Breakdown Across 15 Lahore Hubs")
-    ax4.legend(loc="lower right", fontsize=8)
-    ax4.grid(alpha=0.25, axis="x")
-
-    plt.tight_layout()
-    out_path = settings.figures_day1_dir / "04_geospatial_eda_summary.png"
-    fig.savefig(out_path)
-    plt.close(fig)
-    return out_path
+    return eda_summary(area_df, refusal_diag_df, rider_hub_df, hourly_regime_df)

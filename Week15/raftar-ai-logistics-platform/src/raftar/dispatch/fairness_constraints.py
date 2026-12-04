@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
@@ -211,51 +210,9 @@ def run_fairness_and_pareto_sweep(fleet_scenario: VRPScenario) -> tuple[pd.DataF
         json.dumps(summary, indent=2), encoding="utf-8"
     )
 
-    # 3-Way Trade-Off Chart: Cost per Stop (PKR) vs On-Time % vs Fairness (1 - Gini)
-    fig, axes = plt.subplots(1, 2, figsize=(13.8, 5.2), dpi=140)
-    ax1, ax2 = axes
+    # Cost vs fairness trade-off chart (shared style in raftar.viz)
+    from raftar.viz.figures import pareto
 
-    sc = ax1.scatter(
-        pareto_df["cost_per_stop_pkr"],
-        pareto_df["on_time_pct"],
-        c=pareto_df["fairness_index_pct"],
-        s=190,
-        cmap="viridis",
-        edgecolors="#111827",
-        linewidths=1.4,
-        zorder=4,
-    )
-    for _, r in pareto_df.iterrows():
-        short_lbl = r["policy"].split(".")[0] + "." + r["policy"].split(".")[1][:16]
-        ax1.annotate(
-            short_lbl,
-            (r["cost_per_stop_pkr"], r["on_time_pct"]),
-            xytext=(6, 5),
-            textcoords="offset points",
-            fontsize=8,
-            fontweight="bold",
-        )
-    ax1.set_xlabel("Routing Cost per Delivered Stop (PKR — Lower is Cheaper)")
-    ax1.set_ylabel("On-Time SLA Compliance (%)")
-    ax1.set_title("Task 5: 3-Way Pareto Trade-Off (Cost vs. On-Time % vs. Fairness)")
-    ax1.grid(alpha=0.25)
-    plt.colorbar(sc, ax=ax1, label="Workload Fairness Score (1 - Gini) %")
-
-    # Panel 2: Rider Workload Equity (Gini) & Max Rider Km Across Policies
-    y_p = np.arange(len(pareto_df))
-    ax2.barh(y_p - 0.18, pareto_df["fairness_index_pct"], height=0.35, color="#16a34a", label="Fairness Score (1 - Gini %)")
-    ax2.barh(y_p + 0.18, pareto_df["express_on_time_pct"], height=0.35, color="#2563eb", label="Express Pre-1PM On-Time (%)")
-    ax2.set_yticks(y_p)
-    ax2.set_yticklabels([p[:28] for p in pareto_df["policy"]], fontsize=8)
-    ax2.set_xlim(0, 108)
-    ax2.set_xlabel("Percentage (%)")
-    ax2.set_title("Workload Equity & Express SLA Under Breaks and COD Gate")
-    ax2.legend(loc="lower right", fontsize=8)
-    ax2.grid(alpha=0.25, axis="x")
-
-    plt.tight_layout()
-    fig_path = settings.figures_day3_dir / "04_cost_ontime_fairness_tradeoff.png"
-    fig.savefig(fig_path)
-    plt.close(fig)
+    fig_path = pareto(pareto_df)
 
     return pareto_df, summary, fig_path
