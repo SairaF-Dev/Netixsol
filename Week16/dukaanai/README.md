@@ -3,6 +3,18 @@
 A multi-tenant AI SaaS for Pakistani small shops (boutique, mobile shop, bakery/grocery).
 Week 16 final capstone. All data is synthetic; payments are in test mode; no real phone numbers.
 
+## Day 1 status
+
+| Brief task | Done | Evidence |
+|---|---|---|
+| 1. PRD + 3 personas | yes | [PRD](docs/PRD.md) (18 user stories, MoSCoW), [personas](docs/personas.md) |
+| 2. Architecture | yes | [system diagram + RLS vs schema-per-tenant](docs/architecture.md), [5 ADRs](docs/adr/README.md), [ER diagram](docs/er_diagram.md), [cost per shop](docs/cost_per_business.md) |
+| 3. Setup + CI | yes | Docker Compose, ruff + pre-commit, GitHub Actions (lint, tests on Postgres, Docker `/health`), PR per step (#1 to #6) |
+| 4. Auth + multi-tenancy | yes | JWT + roles, PostgreSQL RLS, isolation tests through the API and the database |
+| 5. Synthetic data + onboarding | yes | 3 shops, 126 products, 550 customers, 24,653 sales (10 months), 36 bill images; onboarding median **2 min 38 s** (target under 10 min) |
+
+Tests: 53 pass (`pytest`), all run in CI.
+
 ## Documents
 
 | Document | What it covers |
@@ -23,6 +35,15 @@ cp .env.example .env            # then set JWT_SECRET to a long random value
 docker compose up -d --build    # starts Postgres (localhost:5433) and the app (http://localhost:8016)
 curl localhost:8016/health      # {"status":"ok","database":"ok"}
 ```
+
+Load the demo shops (runs from your machine, so do the local setup below first):
+
+```bash
+.venv/Scripts/python -m seed    # Windows; on Linux/macOS: .venv/bin/python -m seed
+```
+
+Then log in at http://localhost:8016/login, for example as `ayesha@noor-boutique.example`
+(Noor Boutique owner), password `demo-pass-123`. All demo logins: [docs/synthetic_data.md](docs/synthetic_data.md).
 
 Local development without Docker for the app (Postgres still from Docker):
 
@@ -87,6 +108,18 @@ Times are measured on the server (start time inside a signed ticket, so it canno
 Report: `python -m tools.onboarding_report --write` writes [docs/onboarding_time.md](docs/onboarding_time.md).
 
 The web pages log in with an `httponly`, `samesite=lax` cookie; the JSON API also accepts it.
+
+Screens (phone width):
+
+| Landing | 1. Shop | 2. Account |
+|---|---|---|
+| ![landing](docs/screenshots/1-landing.png) | ![shop step](docs/screenshots/2-shop.png) | ![account step](docs/screenshots/3-account.png) |
+
+| 3. Products | 4. Done | Shop home |
+|---|---|---|
+| ![products step](docs/screenshots/4-products.png) | ![done step](docs/screenshots/5-done.png) | ![home](docs/screenshots/6-home.png) |
+
+The "Done" screen is from a quick scripted run (8 s), not one of the measured runs.
 
 ## Synthetic data
 
