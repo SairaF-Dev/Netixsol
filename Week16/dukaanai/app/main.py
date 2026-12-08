@@ -5,8 +5,11 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.db import get_session
+from app.routes import auth, shop
 
 app = FastAPI(title="DukaanAI", version="0.1.0")
+app.include_router(auth.router)
+app.include_router(shop.router)
 
 
 @app.get("/health")

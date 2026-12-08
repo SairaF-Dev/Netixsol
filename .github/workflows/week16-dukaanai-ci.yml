@@ -55,11 +55,9 @@ jobs:
       - run: pip install -e ".[dev]"
       - name: Lint
         run: ruff check . && ruff format --check .
-      - name: Create the limited app database user
-        # The service container can't mount our init script, so run the same SQL here.
-        run: psql "postgresql://dukaan_admin:admin_dev_password@localhost:5433/dukaanai" -v ON_ERROR_STOP=1 -f docker/initdb/01_roles.sql
-      - name: Tests
-        run: pytest
+      - name: Tests (auth, roles, tenant isolation)
+        # tests/conftest.py creates a test database, the limited app user and all tables itself.
+        run: pytest -v
 
   image:
     name: Docker image

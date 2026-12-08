@@ -1,0 +1,129 @@
+"""Test setup.
+
+Tests use their OWN database (dukaanai_test), so running them never deletes your dev data.
+Before the tests start we:
+  1. create dukaanai_test if it does not exist,
+  2. run docker/initdb/01_roles.sql in it (the limited app user + its rights),
+  3. apply all migrations (tables + RLS).
+Before each test, all rows are deleted so every test starts from an empty database.
+"""
+
+import os
+from pathlib import Path
+
+from sqlalchemy.engine import make_url
+
+ROOT = Path(__file__).resolve().parents[1]
+
+# Point the app at the test database BEFORE any app module is imported (settings are read once).
+_dev_app = make_url(
+    os.environ.get("DATABASE_URL", "postgresql+psycopg://dukaan_app:app_dev_password@localhost:5433/dukaanai")
+)
+_dev_admin = make_url(
+    os.environ.get(
+        "ADMIN_DATABASE_URL", "postgresql+psycopg://dukaan_admin:admin_dev_password@localhost:5433/dukaanai"
+    )
+)
+TEST_DB = "dukaanai_test"
+os.environ["DATABASE_URL"] = _dev_app.set(database=TEST_DB).render_as_string(hide_password=False)
+os.environ["ADMIN_DATABASE_URL"] = _dev_admin.set(database=TEST_DB).render_as_string(hide_password=False)
+os.environ.setdefault("JWT_SECRET", "test-secret-used-only-by-the-tests-0123456789")
+
+import pytest  # noqa: E402
+from alembic import command  # noqa: E402
+from alembic.config import Config  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+from sqlalchemy import create_engine, text  # noqa: E402
+
+
+def _prepare_database() -> None:
+    server = create_engine(_dev_admin.set(database="postgres"), isolation_level="AUTOCOMMIT")
+    with server.connect() as conn:
+        if not conn.scalar(text("SELECT 1 FROM pg_database WHERE datname = :d"), {"d": TEST_DB}):
+            conn.execute(text(f'CREATE DATABASE "{TEST_DB}"'))
+    server.dispose()
+
+    admin = create_engine(os.environ["ADMIN_DATABASE_URL"], isolation_level="AUTOCOMMIT")
+    with admin.connect() as conn:
+        # Sent straight to the driver with no parameters, so "%I" in the SQL is not read as a placeholder.
+        conn.connection.driver_connection.execute((ROOT / "docker/initdb/01_roles.sql").read_text())
+    admin.dispose()
+
+    cfg = Config(str(ROOT / "alembic.ini"))
+    cfg.set_main_option("script_location", str(ROOT / "migrations"))
+    command.upgrade(cfg, "head")
+
+
+_prepare_database()
+
+
+@pytest.fixture(scope="session")
+def admin_engine():
+    """Superuser connection: skips RLS. Only for test setup and checks, never used by the app."""
+    engine = create_engine(os.environ["ADMIN_DATABASE_URL"])
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture(scope="session")
+def app_engine():
+    """Connection as the limited app user, exactly like the running app (RLS applies)."""
+    engine = create_engine(os.environ["DATABASE_URL"])
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture(autouse=True)
+def empty_database(admin_engine):
+    with admin_engine.begin() as conn:
+        conn.execute(text("TRUNCATE users, businesses CASCADE"))  # CASCADE empties every linked table
+    yield
+
+
+@pytest.fixture
+def client():
+    from app.main import app
+
+    return TestClient(app)
+
+
+def signup(client, email: str, business_name: str, shop_type: str = "boutique") -> dict:
+    """Sign up a new shop owner; returns the token response plus a ready-made auth header."""
+    response = client.post(
+        "/auth/signup",
+        json={
+            "email": email,
+            "password": "secret-pass-123",
+            "full_name": f"Owner of {business_name}",
+            "business_name": business_name,
+            "shop_type": shop_type,
+            "city": "Lahore",
+        },
+    )
+    assert response.status_code == 201, response.text
+    data = response.json()
+    data["headers"] = {"Authorization": f"Bearer {data['access_token']}"}
+    return data
+
+
+def add_product(client, shop: dict, sku: str, name: str) -> dict:
+    response = client.post(
+        "/api/products",
+        headers=shop["headers"],
+        json={"sku": sku, "name": name, "cost_price": "100.00", "sale_price": "150.00", "stock_qty": 5},
+    )
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+@pytest.fixture
+def two_shops(client):
+    """Shop A (boutique) and shop B (bakery), each with its own products and a customer."""
+    a = signup(client, "ayesha@example.com", "Ayesha Boutique", "boutique")
+    b = signup(client, "haji@example.com", "Haji Bakery", "bakery_grocery")
+    a["products"] = [add_product(client, a, "LAWN-1", "Lawn suit"), add_product(client, a, "KRT-1", "Kurta")]
+    b["products"] = [add_product(client, b, "BRD-1", "Bread"), add_product(client, b, "CAKE-1", "Cake")]
+    for shop, name in ((a, "Sana"), (b, "Imran")):
+        response = client.post("/api/customers", headers=shop["headers"], json={"name": name})
+        assert response.status_code == 201
+    return a, b
