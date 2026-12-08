@@ -27,7 +27,8 @@ docker compose up -d db
 | `app/` | FastAPI app: settings, database, routes, HTML pages |
 | `migrations/` | Alembic database migrations (tables + row-level security) |
 | `docker/initdb/` | SQL that creates the limited database user the app runs as |
-| `scripts/` | Synthetic data generator |
+| `seed/` | Synthetic data generator (`python -m seed`) |
+| `data/` | Generated bill images + ground truth, data summary |
 | `tests/` | pytest, including the tenant isolation tests |
 | `docs/` | PRD, personas, architecture, ADRs, ER diagram |
 
@@ -57,6 +58,12 @@ How isolation works, step by step:
    `(business_id, id)` foreign keys, so rows of two shops can never be linked.
 
 Proof: `tests/test_tenant_isolation.py` (through the API **and** directly in the database) and `tests/test_roles.py`.
+
+## Synthetic data
+
+`python -m seed` builds 3 demo shops (boutique, mobile shop, bakery/grocery): 126 products, 550 customers,
+24,653 sales over 10 months, 36 supplier bills with images and ground truth. It then loads them through RLS.
+Details, demo logins and the patterns hidden in the data: [docs/synthetic_data.md](docs/synthetic_data.md).
 
 ## Secrets
 
