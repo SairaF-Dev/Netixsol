@@ -1,0 +1,19 @@
+# Checks that run automatically on every `git commit` (install once with: pre-commit install).
+# This repo holds every week's work, so the hooks only look at Week 16 files.
+files: ^Week16/dukaanai/
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-added-large-files   # stops big files (e.g. datasets) by accident
+        args: ["--maxkb=1000"]
+      - id: detect-private-key        # stops private keys from being committed
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.6.9
+    hooks:
+      - id: ruff          # linter: finds bugs and bad imports, fixes what it safely can
+        args: ["--fix"]
+      - id: ruff-format   # formatter: one consistent code style
