@@ -1,15 +1,28 @@
 """DukaanAI web app entry point. Run with: uvicorn app.main:app --reload"""
 
-from fastapi import Depends, FastAPI
+from pathlib import Path
+
+from fastapi import Depends, FastAPI, Request
+from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.db import get_session
-from app.routes import auth, shop
+from app.deps import LoginRequired
+from app.routes import auth, pages, shop
 
 app = FastAPI(title="DukaanAI", version="0.1.0")
+app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 app.include_router(auth.router)
 app.include_router(shop.router)
+app.include_router(pages.router)
+
+
+@app.exception_handler(LoginRequired)
+def _to_login_page(request: Request, exc: LoginRequired) -> RedirectResponse:
+    """A web page needed a login and there was none (or it expired): go to the login page."""
+    return RedirectResponse("/login", status_code=303)
 
 
 @app.get("/health")

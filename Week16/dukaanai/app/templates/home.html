@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ business.name }} · DukaanAI{% endblock %}
+{% block nav %}
+  <form method="post" action="/logout"><button class="link" type="submit">Log out</button></form>
+{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>{{ business.name }}</h1>
+  <p class="muted">{{ business.city }} · you are the {{ role }}</p>
+  <div class="cards three">
+    <div class="card stat"><p class="big-number">{{ products }}</p><p>products</p></div>
+    <div class="card stat"><p class="big-number">{{ low_stock }}</p><p>low on stock</p></div>
+    <div class="card stat"><p class="big-number">{{ customers }}</p><p>customers</p></div>
+  </div>
+  <p class="muted small">The full dashboard (sales, profit, reorder list, customer groups) comes on Day 2.
+    The API is at <a href="/docs">/docs</a>.</p>
+  <p><a href="/onboarding/products">Add more products</a></p>
+</section>
+{% endblock %}

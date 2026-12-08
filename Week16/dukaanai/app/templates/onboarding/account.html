@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Your account · DukaanAI{% endblock %}
+{% block content %}
+{% with step = 2 %}{% include "onboarding/_steps.html" %}{% endwith %}
+<section class="panel narrow">
+  <h1>Create your account</h1>
+  <p class="muted">For <strong>{{ shop.business_name }}</strong>, {{ shop.city }}. You will be the shop owner.</p>
+  <form method="post" action="/onboarding/account">
+    <input type="hidden" name="ticket" value="{{ ticket }}">
+    <label>Your name <input name="full_name" value="{{ form.full_name or '' }}" maxlength="100" autocomplete="name" required autofocus></label>
+    <label>Email <input name="email" type="email" value="{{ form.email or '' }}" autocomplete="email" required></label>
+    <label>Password <small>(at least 8 characters)</small>
+      <input name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+    </label>
+    <button class="button" type="submit">Create my shop</button>
+  </form>
+</section>
+{% endblock %}

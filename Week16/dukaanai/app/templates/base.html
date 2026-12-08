@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}DukaanAI{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">Dukaan<span>AI</span></a>
+    {% block nav %}{% endblock %}
+  </header>
+  <main class="page">
+    {% if started %}
+      <p class="timer" data-started="{{ started }}" title="Time since you started">⏱ <span>0:00</span></p>
+    {% endif %}
+    {% if errors %}
+      <div class="alert error" role="alert">
+        {% for e in errors %}<p>{{ e }}</p>{% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <script>
+    // Shows how long onboarding has taken so far (the real measurement is done on the server).
+    const timer = document.querySelector(".timer");
+    if (timer) {
+      const start = new Date(timer.dataset.started);
+      const tick = () => {
+        const s = Math.max(0, Math.floor((Date.now() - start) / 1000));
+        timer.querySelector("span").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+      };
+      tick(); setInterval(tick, 1000);
+    }
+  </script>
+</body>
+</html>

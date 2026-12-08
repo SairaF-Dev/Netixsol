@@ -1,0 +1,63 @@
+/* DukaanAI: small, mobile-first styles (no external CSS framework, so it works offline). */
+:root {
+  --ink: #1f2933; --muted: #5f6b7a; --line: #dde3ea; --bg: #f6f8f7; --card: #fff;
+  --brand: #0f766e; --brand-dark: #0b5952; --ok: #e6f4ea; --warn: #fff4e0; --err: #fdecec;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+a { color: var(--brand); }
+.top { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--line); }
+.brand { font-weight: 800; font-size: 1.3rem; text-decoration: none; color: var(--ink); }
+.brand span { color: var(--brand); }
+.page { max-width: 880px; margin: 0 auto; padding: 20px 16px 48px; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+.narrow { max-width: 520px; margin: 0 auto; }
+.center { text-align: center; }
+h1 { font-size: 1.6rem; margin: 0 0 8px; }
+h2 { font-size: 1.15rem; margin-top: 24px; }
+.muted { color: var(--muted); }
+.small { font-size: .9rem; }
+.lead { font-size: 1.1rem; }
+.hero { text-align: center; padding: 24px 0; }
+label { display: block; margin: 14px 0 4px; font-weight: 600; }
+input[type=text], input:not([type]), input[type=email], input[type=password] {
+  display: block; width: 100%; padding: 11px 12px; margin-top: 6px; border: 1px solid var(--line); border-radius: 8px; font: inherit;
+}
+input.num { width: 7em; padding: 8px; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+fieldset { border: 0; padding: 0; margin: 14px 0 0; }
+legend { font-weight: 600; }
+.choices { display: grid; gap: 8px; margin-top: 8px; }
+.choice { display: flex; gap: 10px; align-items: center; margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; font-weight: 500; cursor: pointer; }
+.choice:has(input:checked) { border-color: var(--brand); background: #effaf8; }
+.button { display: inline-block; margin-top: 18px; padding: 11px 20px; border: 0; border-radius: 8px; background: var(--brand); color: #fff; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.button:hover { background: var(--brand-dark); }
+.button.big { padding: 14px 26px; font-size: 1.05rem; }
+.link { background: none; border: 0; color: var(--brand); font: inherit; cursor: pointer; text-decoration: underline; }
+.alert { border-radius: 8px; padding: 6px 14px; margin: 12px 0; }
+.alert p { margin: 6px 0; }
+.alert.error { background: var(--err); } .alert.ok { background: var(--ok); } .alert.warn { background: var(--warn); }
+.steps { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0 auto 16px; max-width: 520px; font-size: .9rem; color: var(--muted); }
+.steps li { flex: 1; text-align: center; padding: 6px 0; border-bottom: 3px solid var(--line); }
+.steps li span { display: inline-block; width: 1.5em; height: 1.5em; line-height: 1.5em; border-radius: 50%; background: var(--line); color: var(--ink); font-size: .8rem; }
+.steps li.current { color: var(--ink); font-weight: 700; border-color: var(--brand); }
+.steps li.current span, .steps li.done span { background: var(--brand); color: #fff; }
+.steps li.done { border-color: var(--brand); }
+.timer { text-align: right; margin: 0 0 8px; color: var(--muted); font-variant-numeric: tabular-nums; }
+details { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin: 12px 0; }
+summary { cursor: pointer; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; margin-top: 10px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+td label { margin: 0; font-weight: 400; }
+form.inline label { display: inline-block; margin-right: 10px; }
+.product-list { padding-left: 18px; }
+.actions { text-align: right; }
+.added { color: var(--brand); font-weight: 700; }
+.cards { display: grid; gap: 12px; margin: 16px 0; }
+.cards.three { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+.card h3 { margin: 0 0 4px; font-size: 1rem; }
+.stat { text-align: center; }
+.big-number { font-size: 2rem; font-weight: 800; margin: 4px 0; color: var(--brand); }
+.next { text-align: left; }
+@media (max-width: 520px) { .page { padding: 12px 10px 40px; } .panel { padding: 16px; } h1 { font-size: 1.35rem; } input.num { width: 5em; } th, td { padding: 6px 4px; } }

@@ -64,3 +64,25 @@ def decode_token(token: str) -> TokenData:
         return TokenData(user_id=uuid.UUID(claims["sub"]), business_id=uuid.UUID(claims["bid"]))
     except ValueError as exc:
         raise jwt.InvalidTokenError("bad ids in token") from exc
+
+
+# ---------- web pages ----------
+
+# The browser keeps the login token in this cookie. httponly = page JavaScript cannot read it;
+# samesite=lax = other websites cannot make the browser send it with a form POST (blocks CSRF).
+COOKIE_NAME = "dukaan_token"
+
+
+def create_wizard_ticket(state: dict, minutes: int = 120) -> str:
+    """A signed note the onboarding wizard carries from page to page (start time, finished steps).
+    Signed, so nobody can fake a faster onboarding time by editing it."""
+    claims = {**state, "purpose": "onboarding", "exp": datetime.now(UTC) + timedelta(minutes=minutes)}
+    return jwt.encode(claims, get_settings().jwt_secret, algorithm=ALGORITHM)
+
+
+def read_wizard_ticket(ticket: str) -> dict:
+    """Raises jwt.InvalidTokenError if the ticket was changed, expired, or is not a wizard ticket."""
+    claims = jwt.decode(ticket, get_settings().jwt_secret, algorithms=[ALGORITHM])
+    if claims.get("purpose") != "onboarding":
+        raise jwt.InvalidTokenError("not a wizard ticket")
+    return claims
