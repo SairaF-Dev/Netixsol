@@ -3,6 +3,19 @@
 A multi-tenant AI SaaS for Pakistani small shops (boutique, mobile shop, bakery/grocery).
 Week 16 final capstone. All data is synthetic; payments are in test mode; no real phone numbers.
 
+## Documents
+
+| Document | What it covers |
+|---|---|
+| [docs/personas.md](docs/personas.md) | 3 shop-owner personas (boutique, mobile shop, bakery), their pain points |
+| [docs/PRD.md](docs/PRD.md) | product requirements: goals, user stories with acceptance criteria, MoSCoW priorities |
+| [docs/architecture.md](docs/architecture.md) | system diagram, request flow, RLS vs schema-per-tenant, security, deployment |
+| [docs/adr/](docs/adr/README.md) | 5 architecture decision records |
+| [docs/er_diagram.md](docs/er_diagram.md) | tables and relationships (checked against the real database by a test) |
+| [docs/cost_per_business.md](docs/cost_per_business.md) | cost per shop per month (`python -m tools.cost_model --write`) |
+| [docs/onboarding_time.md](docs/onboarding_time.md) | measured onboarding times |
+| [docs/synthetic_data.md](docs/synthetic_data.md) | the synthetic shops and the patterns hidden in them |
+
 ## Run it
 
 ```bash
@@ -29,7 +42,7 @@ docker compose up -d db
 | `docker/initdb/` | SQL that creates the limited database user the app runs as |
 | `seed/` | Synthetic data generator (`python -m seed`) |
 | `data/` | Generated bill images + ground truth, data summary |
-| `tools/` | Reports (`python -m tools.onboarding_report`) |
+| `tools/` | Reports: onboarding time, cost per shop |
 | `tests/` | pytest, including the tenant isolation tests |
 | `docs/` | PRD, personas, architecture, ADRs, ER diagram |
 
