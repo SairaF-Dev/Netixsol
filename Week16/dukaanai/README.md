@@ -29,6 +29,7 @@ docker compose up -d db
 | `docker/initdb/` | SQL that creates the limited database user the app runs as |
 | `seed/` | Synthetic data generator (`python -m seed`) |
 | `data/` | Generated bill images + ground truth, data summary |
+| `tools/` | Reports (`python -m tools.onboarding_report`) |
 | `tests/` | pytest, including the tenant isolation tests |
 | `docs/` | PRD, personas, architecture, ADRs, ER diagram |
 
@@ -58,6 +59,21 @@ How isolation works, step by step:
    `(business_id, id)` foreign keys, so rows of two shops can never be linked.
 
 Proof: `tests/test_tenant_isolation.py` (through the API **and** directly in the database) and `tests/test_roles.py`.
+
+## Onboarding (join in under 10 minutes)
+
+Open http://localhost:8016 and click **Start your shop**. The wizard has 4 steps:
+
+1. **Shop**: name, what you sell, city (no account yet)
+2. **Account**: your name, email, password. The shop is created here, and you are its owner.
+3. **Products**: tick common products for your shop type (prices editable), upload a CSV
+   (Urdu column names like `qeemat` work), or add one by hand
+4. **Done**: "your shop is ready" with the time it took
+
+Times are measured on the server (start time inside a signed ticket, so it cannot be faked) and saved on the shop.
+Report: `python -m tools.onboarding_report --write` writes [docs/onboarding_time.md](docs/onboarding_time.md).
+
+The web pages log in with an `httponly`, `samesite=lax` cookie; the JSON API also accepts it.
 
 ## Synthetic data
 

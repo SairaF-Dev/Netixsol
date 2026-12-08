@@ -16,14 +16,14 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 
 import jwt
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import SessionLocal
 from app.models import Membership
-from app.security import decode_token
+from app.security import COOKIE_NAME, decode_token
 
 bearer = HTTPBearer(auto_error=False)
 
@@ -42,13 +42,17 @@ def _unauthorized(detail: str) -> HTTPException:
     return HTTPException(status.HTTP_401_UNAUTHORIZED, detail, headers={"WWW-Authenticate": "Bearer"})
 
 
-def get_tenant(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)) -> Iterator[Tenant]:
-    if credentials is None:
-        raise _unauthorized("Not logged in")
+class LoginRequired(Exception):
+    """Raised by web pages when nobody is logged in; app/main.py turns it into a redirect to /login."""
+
+
+def _tenant_from_token(raw_token: str | None, fail) -> Iterator[Tenant]:
+    if not raw_token:
+        raise fail("Not logged in")
     try:
-        token = decode_token(credentials.credentials)
+        token = decode_token(raw_token)
     except jwt.InvalidTokenError as exc:
-        raise _unauthorized("Invalid or expired token") from exc
+        raise fail("Invalid or expired token") from exc
 
     info = {"business_id": token.business_id, "user_id": token.user_id}
     with SessionLocal(info=info) as session:
@@ -58,8 +62,21 @@ def get_tenant(credentials: HTTPAuthorizationCredentials | None = Depends(bearer
             )
         )
         if role is None:
-            raise _unauthorized("You are not a member of this shop")
+            raise fail("You are not a member of this shop")
         yield Tenant(user_id=token.user_id, business_id=token.business_id, role=role, session=session)
+
+
+def get_tenant(
+    request: Request, credentials: HTTPAuthorizationCredentials | None = Depends(bearer)
+) -> Iterator[Tenant]:
+    """For the JSON API: token from the Authorization header, or from the login cookie."""
+    raw = credentials.credentials if credentials else request.cookies.get(COOKIE_NAME)
+    yield from _tenant_from_token(raw, _unauthorized)
+
+
+def page_tenant(request: Request) -> Iterator[Tenant]:
+    """For web pages: token from the login cookie; if missing or invalid, go to the login page."""
+    yield from _tenant_from_token(request.cookies.get(COOKIE_NAME), LoginRequired)
 
 
 def require_owner(tenant: Tenant = Depends(get_tenant)) -> Tenant:

@@ -1,0 +1,7 @@
+<ol class="steps" aria-label="Sign-up steps">
+  {% for label in ["Shop", "Account", "Products", "Done"] %}
+    <li class="{{ 'current' if loop.index == step else ('done' if loop.index < step else '') }}">
+      <span>{{ loop.index }}</span> {{ label }}
+    </li>
+  {% endfor %}
+</ol>

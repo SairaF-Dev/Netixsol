@@ -8,7 +8,8 @@ import uuid
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import ForeignKey, Numeric, func
+from sqlalchemy import DateTime, ForeignKey, Numeric, func
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -32,6 +33,9 @@ class Business(Base):
     shop_type: Mapped[str]
     city: Mapped[str]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    onboarding_started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    onboarding_completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    onboarding_steps: Mapped[dict] = mapped_column(JSONB, default=dict)
 
 
 class Membership(Base):

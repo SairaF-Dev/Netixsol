@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Your shop · DukaanAI{% endblock %}
+{% block content %}
+{% with step = 1 %}{% include "onboarding/_steps.html" %}{% endwith %}
+<section class="panel narrow">
+  <h1>Tell us about your shop</h1>
+  <form method="post" action="/onboarding/shop">
+    <input type="hidden" name="ticket" value="{{ ticket }}">
+    <label>Shop name
+      <input name="business_name" value="{{ form.business_name or '' }}" placeholder="e.g. Noor Boutique" maxlength="100" required autofocus>
+    </label>
+    <fieldset>
+      <legend>What do you sell?</legend>
+      <div class="choices">
+        {% for value, label in shop_types.items() %}
+          <label class="choice">
+            <input type="radio" name="shop_type" value="{{ value }}" {{ 'checked' if form.shop_type == value }} required>
+            <span>{{ label }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <label>City
+      <input name="city" value="{{ form.city or '' }}" placeholder="e.g. Lahore" maxlength="60" list="cities" required>
+      <datalist id="cities">
+        {% for c in ["Karachi", "Lahore", "Islamabad", "Rawalpindi", "Faisalabad", "Multan", "Peshawar", "Quetta", "Hyderabad", "Sialkot"] %}<option value="{{ c }}">{% endfor %}
+      </datalist>
+    </label>
+    <button class="button" type="submit">Next</button>
+  </form>
+</section>
+{% endblock %}

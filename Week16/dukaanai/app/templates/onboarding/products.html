@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Your products · DukaanAI{% endblock %}
+{% block content %}
+{% with step = 3 %}{% include "onboarding/_steps.html" %}{% endwith %}
+<section class="panel">
+  <h1>Add your first products</h1>
+  <p class="muted">Choose any way below. You can add more later.</p>
+
+  {% if added and added != "0" %}<div class="alert ok"><p>{{ added }} product(s) added.</p></div>{% endif %}
+  {% if skipped and skipped != "0" %}<div class="alert warn"><p>{{ skipped }} ticked product(s) were already in your shop, so they were not added again.</p></div>{% endif %}
+  {% if csv_added %}<div class="alert ok"><p>{{ csv_added }} product(s) added from your file.</p></div>{% endif %}
+  {% if warnings %}<div class="alert warn">{% for w in warnings %}<p>{{ w }}</p>{% endfor %}</div>{% endif %}
+
+  <details open>
+    <summary><strong>A. Tick common products</strong> (fastest)</summary>
+    <form method="post" action="/onboarding/products/template">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th></th><th>Product</th><th>Price (Rs)</th><th>Stock</th></tr></thead>
+          <tbody>
+          {% for item in template %}
+            <tr>
+              {% set already = (item.name.split()|join(" ")).lower() in existing_names %}
+              <td>{% if already %}<span class="added" title="Already in your shop">✓</span>{% else %}<input type="checkbox" name="pick_{{ loop.index0 }}" id="pick_{{ loop.index0 }}" aria-label="Add {{ item.name }}">{% endif %}</td>
+              <td><label for="pick_{{ loop.index0 }}">{{ item.name }}</label>{% if already %} <span class="muted small">added</span>{% endif %}</td>
+              <td><input class="num" name="price_{{ loop.index0 }}" value="{{ item.price }}" inputmode="decimal"></td>
+              <td><input class="num" name="stock_{{ loop.index0 }}" value="10" inputmode="numeric"></td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <button class="button" type="submit">Add ticked products</button>
+    </form>
+  </details>
+
+  <details>
+    <summary><strong>B. Upload a CSV file</strong> (from Excel: File → Save As → CSV)</summary>
+    <form method="post" action="/onboarding/products/csv" enctype="multipart/form-data">
+      <p class="muted small">Needs columns for name and price; cost, stock, sku and category are optional.
+        Urdu column names like "qeemat" also work. <a href="/onboarding/sample.csv">Download a sample file</a>.</p>
+      <input type="file" name="file" accept=".csv,text/csv" required>
+      <button class="button" type="submit">Upload</button>
+    </form>
+  </details>
+
+  <details>
+    <summary><strong>C. Add one by hand</strong></summary>
+    <form method="post" action="/onboarding/products/manual" class="inline">
+      <label>Name <input name="name" maxlength="120" required></label>
+      <label>Price (Rs) <input class="num" name="price" inputmode="decimal" required></label>
+      <label>Stock <input class="num" name="stock" value="0" inputmode="numeric"></label>
+      <button class="button" type="submit">Add</button>
+    </form>
+  </details>
+
+  {% if products %}
+    <h2>Your products ({{ products|length }})</h2>
+    <ul class="product-list">
+      {% for p in products[-8:] %}<li>{{ p.name }} <span class="muted">Rs {{ "{:,.0f}".format(p.sale_price) }} · stock {{ p.stock_qty }}</span></li>{% endfor %}
+    </ul>
+    {% if products|length > 8 %}<p class="muted small">…and {{ products|length - 8 }} more.</p>{% endif %}
+  {% endif %}
+
+  <div class="actions">
+    <a class="button big" href="/onboarding/done">{{ 'Finish' if products else 'Skip for now and finish' }}</a>
+  </div>
+</section>
+{% endblock %}
