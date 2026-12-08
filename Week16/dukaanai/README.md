@@ -31,6 +31,33 @@ docker compose up -d db
 | `tests/` | pytest, including the tenant isolation tests |
 | `docs/` | PRD, personas, architecture, ADRs, ER diagram |
 
+## Auth and multi-tenancy
+
+Each shop is a **tenant**. Shops share the same tables; every shop-data row has a `business_id`,
+and **PostgreSQL row-level security (RLS)** hides other shops' rows on every query.
+
+| Endpoint | Who | What |
+|---|---|---|
+| `POST /auth/signup` | anyone | create a login + a new shop (you become its owner); returns a token |
+| `POST /auth/login` | anyone | email + password (+ `business_id` if you are in several shops) |
+| `GET /auth/me` | logged in | who you are, which shop, your role |
+| `GET/POST /api/products`, `GET/PATCH/DELETE /api/products/{id}` | owner, staff | products of your shop |
+| `GET/POST /api/customers` | owner, staff | customers of your shop |
+| `GET/POST /api/team` | owner only | list / add staff |
+
+Send the token as `Authorization: Bearer <token>`. Interactive docs: http://localhost:8016/docs
+
+How isolation works, step by step:
+1. The token says which user and which shop (signed with `JWT_SECRET`, so it cannot be edited).
+2. `app/deps.py` checks the token and that the user is **still** a member of that shop (role read from the database).
+3. `app/db.py` runs `set_config('app.business_id', ...)` at the start of every transaction.
+4. The policies in `migrations/versions/0001_tenants_and_rls.py` only show and accept rows of that shop.
+   With no shop set, they show nothing.
+5. The app connects as `dukaan_app`, which can never bypass RLS; links between shop tables use
+   `(business_id, id)` foreign keys, so rows of two shops can never be linked.
+
+Proof: `tests/test_tenant_isolation.py` (through the API **and** directly in the database) and `tests/test_roles.py`.
+
 ## Secrets
 
 Secrets live only in `.env` (ignored by git). `.env.example` lists every variable with fake values.
