@@ -1,0 +1,1675 @@
+[
+  {
+    "file": "data/bills/noor-boutique/FLH-6741.jpg",
+    "shop": "noor-boutique",
+    "bill_no": "FLH-6741",
+    "supplier": "Faisalabad Lawn House",
+    "date": "2026-02-02",
+    "date_format": "%d-%m-%y",
+    "items": [
+      {
+        "description": "Kids Frock - Lilac (6-8 y)",
+        "product_sku": "NB-KID-02",
+        "qty": 15,
+        "unit_cost": 1243,
+        "amount": 18645
+      },
+      {
+        "description": "Cigarette Pants - Black",
+        "product_sku": "NB-TRS-02",
+        "qty": 7,
+        "unit_cost": 768,
+        "amount": 5376
+      },
+      {
+        "description": "Lawn 3-Pc Printed - Mehtab",
+        "product_sku": "NB-LWN-04",
+        "qty": 12,
+        "unit_cost": 3748,
+        "amount": 44976
+      }
+    ],
+    "printed_total": 68997,
+    "true_total": 68997,
+    "total_mismatch": false,
+    "degradation": "clean"
+  },
+  {
+    "file": "data/bills/noor-boutique/GEW-2497.jpg",
+    "shop": "noor-boutique",
+    "bill_no": "GEW-2497",
+    "supplier": "Gulberg Embroidery Works",
+    "date": "2026-02-28",
+    "date_format": "%d/%m/%Y",
+    "items": [
+      {
+        "description": "Emb. Chiffon Formal - Zardozi",
+        "product_sku": "NB-FRM-06",
+        "qty": 11,
+        "unit_cost": 7631,
+        "amount": 83941
+      },
+      {
+        "description": "Embroidered Chiffon Formal - Walim",
+        "product_sku": "NB-FRM-03",
+        "qty": 12,
+        "unit_cost": 9930,
+        "amount": 119160
+      },
+      {
+        "description": "Embroidered Chiffon Formal Sitara",
+        "product_sku": "NB-FRM-08",
+        "qty": 6,
+        "unit_cost": 4726,
+        "amount": 28356
+      },
+      {
+        "description": "Chiffon Dupatta - Plain",
+        "product_sku": "NB-DUP-01",
+        "qty": 7,
+        "unit_cost": 460,
+        "amount": 3220
+      }
+    ],
+    "printed_total": 234677,
+    "true_total": 234677,
+    "total_mismatch": false,
+    "degradation": "blurry+rotated"
+  },
+  {
+    "file": "data/bills/noor-boutique/AFW-2348.jpg",
+    "shop": "noor-boutique",
+    "bill_no": "AFW-2348",
+    "supplier": "Anarkali Fabric Wholesale",
+    "date": "2026-03-28",
+    "date_format": "%d/%m/%Y",
+    "items": [
+      {
+        "description": "Prt Kurta - Teal",
+        "product_sku": "NB-KRT-05",
+        "qty": 13,
+        "unit_cost": 1261,
+        "amount": 16393
+      },
+      {
+        "description": "Cotton Kurta - Black",
+        "product_sku": "NB-KRT-02",
+        "qty": 10,
+        "unit_cost": 1670,
+        "amount": 16700
+      },
+      {
+        "description": "Linen Kurta Grey",
+        "product_sku": "NB-KRT-04",
+        "qty": 12,
+        "unit_cost": 1008,
+        "amount": 12096
+      }
+    ],
+    "printed_total": 45189,
+    "true_total": 45189,
+    "total_mismatch": false,
+    "degradation": "dark"
+  },
+  {
+    "file": "data/bills/noor-boutique/FLH-9528.jpg",
+    "shop": "noor-boutique",
+    "bill_no": "FLH-9528",
+    "supplier": "Faisalabad Lawn House",
+    "date": "2026-04-20",
+    "date_format": "%d-%m-%y",
+    "items": [
+      {
+        "description": "Lawn 3-Pc Printed Chandni",
+        "product_sku": "NB-LWN-02",
+        "qty": 5,
+        "unit_cost": 2864,
+        "amount": 14320
+      },
+      {
+        "description": "Lawn 3-Pc Printed - Roshni",
+        "product_sku": "NB-LWN-11",
+        "qty": 7,
+        "unit_cost": 2389,
+        "amount": 16723
+      },
+      {
+        "description": "Lawn 3-Pc Printed Firozi",
+        "product_sku": "NB-LWN-06",
+        "qty": 8,
+        "unit_cost": 2542,
+        "amount": 20336
+      },
+      {
+        "description": "Lawn 3-Pc Printed Bahar-e-Lahore",
+        "product_sku": "NB-LWN-12",
+        "qty": 13,
+        "unit_cost": 2799,
+        "amount": 36387
+      },
+      {
+        "description": "Lawn 3-Pc Printed Rang Rez",
+        "product_sku": "NB-LWN-05",
+        "qty": 6,
+        "unit_cost": 2024,
+        "amount": 12144
+      },
+      {
+        "description": "Kids Frock Peach (3-5 y)",
+        "product_sku": "NB-KID-01",
+        "qty": 7,
+        "unit_cost": 987,
+        "amount": 6909
+      }
+    ],
+    "printed_total": 106819,
+    "true_total": 106819,
+    "total_mismatch": false,
+    "degradation": "noisy"
+  },
+  {
+    "file": "data/bills/noor-boutique/GEW-7334.jpg",
+    "shop": "noor-boutique",
+    "bill_no": "GEW-7334",
+    "supplier": "Gulberg Embroidery Works",
+    "date": "2026-05-17",
+    "date_format": "%d-%m-%y",
+    "items": [
+      {
+        "description": "Emb. Chiffon Formal - Mehndi",
+        "product_sku": "NB-FRM-01",
+        "qty": 4,
+        "unit_cost": 6239,
+        "amount": 24956
+      },
+      {
+        "description": "Embroidered Chiffon Formal Zardozi",
+        "product_sku": "NB-FRM-06",
+        "qty": 13,
+        "unit_cost": 8264,
+        "amount": 107432
+      },
+      {
+        "description": "Emb. Net Dupatta",
+        "product_sku": "NB-DUP-03",
+        "qty": 9,
+        "unit_cost": 1191,
+        "amount": 10719
+      }
+    ],
+    "printed_total": 143107,
+    "true_total": 143107,
+    "total_mismatch": false,
+    "degradation": "rotated"
+  },
+  {
+    "file": "data/bills/noor-boutique/AFW-6772.jpg",
+    "shop": "noor-boutique",
+    "bill_no": "AFW-6772",
+    "supplier": "Anarkali Fabric Wholesale",
+    "date": "2026-06-08",
+    "date_format": "%d %b %Y",
+    "items": [
+      {
+        "description": "Khaddi Kurta Mustard",
+        "product_sku": "NB-KRT-03",
+        "qty": 8,
+        "unit_cost": 1962,
+        "amount": 15696
+      },
+      {
+        "description": "A-line Kurta Maroon",
+        "product_sku": "NB-KRT-08",
+        "qty": 12,
+        "unit_cost": 962,
+        "amount": 11544
+      },
+      {
+        "description": "Ctn Kurta White",
+        "product_sku": "NB-KRT-01",
+        "qty": 10,
+        "unit_cost": 1335,
+        "amount": 13350
+      }
+    ],
+    "printed_total": 41590,
+    "true_total": 40590,
+    "total_mismatch": true,
+    "degradation": "blurry+rotated"
+  },
+  {
+    "file": "data/bills/noor-boutique/FLH-9351.jpg",
+    "shop": "noor-boutique",
+    "bill_no": "FLH-9351",
+    "supplier": "Faisalabad Lawn House",
+    "date": "2026-07-02",
+    "date_format": "%d %b %Y",
+    "items": [
+      {
+        "description": "Lawn 3-Pc Printed Rang Rez",
+        "product_sku": "NB-LWN-05",
+        "qty": 15,
+        "unit_cost": 2092,
+        "amount": 31380
+      },
+      {
+        "description": "Lawn 3-Pc Prt - Gulnar",
+        "product_sku": "NB-LWN-08",
+        "qty": 4,
+        "unit_cost": 3045,
+        "amount": 12180
+      },
+      {
+        "description": "Lawn 3-Pc Printed - Roshni",
+        "product_sku": "NB-LWN-11",
+        "qty": 6,
+        "unit_cost": 2359,
+        "amount": 14154
+      },
+      {
+        "description": "Lawn 3-Pc Printed - Chandni",
+        "product_sku": "NB-LWN-02",
+        "qty": 4,
+        "unit_cost": 2685,
+        "amount": 10740
+      },
+      {
+        "description": "Lawn 3-Pc Printed - Sabz Bagh",
+        "product_sku": "NB-LWN-03",
+        "qty": 11,
+        "unit_cost": 3338,
+        "amount": 36718
+      },
+      {
+        "description": "Lawn 3-Pc Printed Zarnaab",
+        "product_sku": "NB-LWN-07",
+        "qty": 11,
+        "unit_cost": 2831,
+        "amount": 31141
+      },
+      {
+        "description": "Lawn 3-Pc Prt Bahar-e-Lahore",
+        "product_sku": "NB-LWN-12",
+        "qty": 10,
+        "unit_cost": 2652,
+        "amount": 26520
+      }
+    ],
+    "printed_total": 162833,
+    "true_total": 162833,
+    "total_mismatch": false,
+    "degradation": "blurry+rotated"
+  },
+  {
+    "file": "data/bills/noor-boutique/GEW-4452.jpg",
+    "shop": "noor-boutique",
+    "bill_no": "GEW-4452",
+    "supplier": "Gulberg Embroidery Works",
+    "date": "2026-08-01",
+    "date_format": "%d %b %Y",
+    "items": [
+      {
+        "description": "Emb. Chiffon Formal - Baraat",
+        "product_sku": "NB-FRM-02",
+        "qty": 10,
+        "unit_cost": 8189,
+        "amount": 81890
+      },
+      {
+        "description": "Emb. Chiffon Formal - Mehndi",
+        "product_sku": "NB-FRM-01",
+        "qty": 10,
+        "unit_cost": 5906,
+        "amount": 59060
+      },
+      {
+        "description": "Silk Stole",
+        "product_sku": "NB-DUP-04",
+        "qty": 15,
+        "unit_cost": 779,
+        "amount": 11685
+      },
+      {
+        "description": "Embroidered Chiffon Formal Noor Ja",
+        "product_sku": "NB-FRM-04",
+        "qty": 14,
+        "unit_cost": 4896,
+        "amount": 68544
+      },
+      {
+        "description": "Embroidered Chiffon Formal - Sitar",
+        "product_sku": "NB-FRM-08",
+        "qty": 5,
+        "unit_cost": 4480,
+        "amount": 22400
+      },
+      {
+        "description": "Printed Lawn Dupatta",
+        "product_sku": "NB-DUP-02",
+        "qty": 5,
+        "unit_cost": 614,
+        "amount": 3070
+      },
+      {
+        "description": "Embroidered Net Dupatta",
+        "product_sku": "NB-DUP-03",
+        "qty": 6,
+        "unit_cost": 1285,
+        "amount": 7710
+      }
+    ],
+    "printed_total": 254359,
+    "true_total": 254359,
+    "total_mismatch": false,
+    "degradation": "clean"
+  },
+  {
+    "file": "data/bills/noor-boutique/AFW-5261.jpg",
+    "shop": "noor-boutique",
+    "bill_no": "AFW-5261",
+    "supplier": "Anarkali Fabric Wholesale",
+    "date": "2026-08-27",
+    "date_format": "%d/%m/%Y",
+    "items": [
+      {
+        "description": "Short Kurti Denim",
+        "product_sku": "NB-KRT-07",
+        "qty": 11,
+        "unit_cost": 1893,
+        "amount": 20823
+      },
+      {
+        "description": "Khaddi Kurta - Mustard",
+        "product_sku": "NB-KRT-03",
+        "qty": 15,
+        "unit_cost": 1975,
+        "amount": 29625
+      },
+      {
+        "description": "Cotton Kurta - White",
+        "product_sku": "NB-KRT-01",
+        "qty": 7,
+        "unit_cost": 1261,
+        "amount": 8827
+      },
+      {
+        "description": "Linen Kurta Grey",
+        "product_sku": "NB-KRT-04",
+        "qty": 5,
+        "unit_cost": 951,
+        "amount": 4755
+      },
+      {
+        "description": "Printed Kurta - Teal",
+        "product_sku": "NB-KRT-05",
+        "qty": 14,
+        "unit_cost": 1295,
+        "amount": 18130
+      },
+      {
+        "description": "Chikankari Kurta Pink",
+        "product_sku": "NB-KRT-06",
+        "qty": 10,
+        "unit_cost": 1531,
+        "amount": 15310
+      },
+      {
+        "description": "A-line Kurta Maroon",
+        "product_sku": "NB-KRT-08",
+        "qty": 6,
+        "unit_cost": 1027,
+        "amount": 6162
+      }
+    ],
+    "printed_total": 103632,
+    "true_total": 103632,
+    "total_mismatch": false,
+    "degradation": "noisy"
+  },
+  {
+    "file": "data/bills/noor-boutique/FLH-6508.jpg",
+    "shop": "noor-boutique",
+    "bill_no": "FLH-6508",
+    "supplier": "Faisalabad Lawn House",
+    "date": "2026-09-18",
+    "date_format": "%d-%m-%y",
+    "items": [
+      {
+        "description": "Lawn 3-Pc Printed Chandni",
+        "product_sku": "NB-LWN-02",
+        "qty": 9,
+        "unit_cost": 2858,
+        "amount": 25722
+      },
+      {
+        "description": "Lawn 3-Pc Printed - Nilofar",
+        "product_sku": "NB-LWN-09",
+        "qty": 14,
+        "unit_cost": 3916,
+        "amount": 54824
+      },
+      {
+        "description": "Lawn 3-Pc Printed Roshni",
+        "product_sku": "NB-LWN-11",
+        "qty": 12,
+        "unit_cost": 2522,
+        "amount": 30264
+      },
+      {
+        "description": "Lawn 3-Pc Prt - Gulnar",
+        "product_sku": "NB-LWN-08",
+        "qty": 15,
+        "unit_cost": 3250,
+        "amount": 48750
+      },
+      {
+        "description": "Lawn 3-Pc Prt - Shabnam",
+        "product_sku": "NB-LWN-10",
+        "qty": 14,
+        "unit_cost": 2050,
+        "amount": 28700
+      },
+      {
+        "description": "Tulip Shalwar Beige",
+        "product_sku": "NB-TRS-03",
+        "qty": 15,
+        "unit_cost": 667,
+        "amount": 10005
+      },
+      {
+        "description": "Lawn 3-Pc Prt Mehtab",
+        "product_sku": "NB-LWN-04",
+        "qty": 8,
+        "unit_cost": 3864,
+        "amount": 30912
+      }
+    ],
+    "printed_total": 229177,
+    "true_total": 229177,
+    "total_mismatch": false,
+    "degradation": "rotated"
+  },
+  {
+    "file": "data/bills/noor-boutique/GEW-3424.jpg",
+    "shop": "noor-boutique",
+    "bill_no": "GEW-3424",
+    "supplier": "Gulberg Embroidery Works",
+    "date": "2026-10-16",
+    "date_format": "%d-%m-%y",
+    "items": [
+      {
+        "description": "Printed Lawn Dupatta",
+        "product_sku": "NB-DUP-02",
+        "qty": 15,
+        "unit_cost": 606,
+        "amount": 9090
+      },
+      {
+        "description": "Emb. Chiffon Formal - Noor Jahan",
+        "product_sku": "NB-FRM-04",
+        "qty": 7,
+        "unit_cost": 4825,
+        "amount": 33775
+      },
+      {
+        "description": "Embroidered Chiffon Formal - Sitar",
+        "product_sku": "NB-FRM-08",
+        "qty": 7,
+        "unit_cost": 4484,
+        "amount": 31388
+      },
+      {
+        "description": "Emb. Chiffon Formal Zardozi",
+        "product_sku": "NB-FRM-06",
+        "qty": 13,
+        "unit_cost": 7961,
+        "amount": 103493
+      },
+      {
+        "description": "Embroidered Chiffon Formal - Shahi",
+        "product_sku": "NB-FRM-05",
+        "qty": 6,
+        "unit_cost": 6315,
+        "amount": 37890
+      }
+    ],
+    "printed_total": 215636,
+    "true_total": 215636,
+    "total_mismatch": false,
+    "degradation": "dark"
+  },
+  {
+    "file": "data/bills/noor-boutique/AFW-3628.jpg",
+    "shop": "noor-boutique",
+    "bill_no": "AFW-3628",
+    "supplier": "Anarkali Fabric Wholesale",
+    "date": "2026-11-04",
+    "date_format": "%d/%m/%Y",
+    "items": [
+      {
+        "description": "Printed Kurta - Teal",
+        "product_sku": "NB-KRT-05",
+        "qty": 11,
+        "unit_cost": 1304,
+        "amount": 14344
+      },
+      {
+        "description": "A-line Kurta Maroon",
+        "product_sku": "NB-KRT-08",
+        "qty": 4,
+        "unit_cost": 978,
+        "amount": 3912
+      },
+      {
+        "description": "Khaddar 3-Pc - Olive",
+        "product_sku": "NB-WNT-02",
+        "qty": 6,
+        "unit_cost": 2535,
+        "amount": 15210
+      },
+      {
+        "description": "Khaddar 3-Pc Rust",
+        "product_sku": "NB-WNT-01",
+        "qty": 7,
+        "unit_cost": 2682,
+        "amount": 18774
+      }
+    ],
+    "printed_total": 52240,
+    "true_total": 52240,
+    "total_mismatch": false,
+    "degradation": "noisy"
+  },
+  {
+    "file": "data/bills/bilal-mobile-zone/SMW-7889.jpg",
+    "shop": "bilal-mobile-zone",
+    "bill_no": "SMW-7889",
+    "supplier": "Saddar Mobile Wholesale",
+    "date": "2026-02-01",
+    "date_format": "%d %b %Y",
+    "items": [
+      {
+        "description": "iPhone 13 128GB (PTA)",
+        "product_sku": "MZ-PH-IP13",
+        "qty": 5,
+        "unit_cost": 170335,
+        "amount": 851675
+      },
+      {
+        "description": "Redmi 14C (6/128)",
+        "product_sku": "MZ-PH-RDM14",
+        "qty": 4,
+        "unit_cost": 33325,
+        "amount": 133300
+      },
+      {
+        "description": "Tecno Spark 30 (8/256)",
+        "product_sku": "MZ-PH-TSP30",
+        "qty": 5,
+        "unit_cost": 41875,
+        "amount": 209375
+      }
+    ],
+    "printed_total": 1194350,
+    "true_total": 1194350,
+    "total_mismatch": false,
+    "degradation": "clean"
+  },
+  {
+    "file": "data/bills/bilal-mobile-zone/SAD-2857.jpg",
+    "shop": "bilal-mobile-zone",
+    "bill_no": "SAD-2857",
+    "supplier": "Star Accessories Distribution",
+    "date": "2026-03-04",
+    "date_format": "%d/%m/%Y",
+    "items": [
+      {
+        "description": "Back Cover - Realme Note 60",
+        "product_sku": "MZ-CVR-RLN60",
+        "qty": 31,
+        "unit_cost": 289,
+        "amount": 8959
+      },
+      {
+        "description": "iPhone 20W Adapter",
+        "product_sku": "MZ-CHG-03",
+        "qty": 21,
+        "unit_cost": 1927,
+        "amount": 40467
+      },
+      {
+        "description": "Lightning Cable 1m",
+        "product_sku": "MZ-CBL-03",
+        "qty": 24,
+        "unit_cost": 351,
+        "amount": 8424
+      }
+    ],
+    "printed_total": 57850,
+    "true_total": 57850,
+    "total_mismatch": false,
+    "degradation": "clean"
+  },
+  {
+    "file": "data/bills/bilal-mobile-zone/KET-2139.jpg",
+    "shop": "bilal-mobile-zone",
+    "bill_no": "KET-2139",
+    "supplier": "Karachi Electronics Traders",
+    "date": "2026-03-23",
+    "date_format": "%d %b %Y",
+    "items": [
+      {
+        "description": "Wireless Earbuds Pro (ANC)",
+        "product_sku": "MZ-EAR-02",
+        "qty": 30,
+        "unit_cost": 3404,
+        "amount": 102120
+      },
+      {
+        "description": "Power Bank 10000mAh",
+        "product_sku": "MZ-PWB-01",
+        "qty": 17,
+        "unit_cost": 1836,
+        "amount": 31212
+      },
+      {
+        "description": "Wireless Earbuds Basic",
+        "product_sku": "MZ-EAR-01",
+        "qty": 22,
+        "unit_cost": 1295,
+        "amount": 28490
+      },
+      {
+        "description": "Power Bank 20000mAh",
+        "product_sku": "MZ-PWB-02",
+        "qty": 34,
+        "unit_cost": 3003,
+        "amount": 102102
+      }
+    ],
+    "printed_total": 263924,
+    "true_total": 263924,
+    "total_mismatch": false,
+    "degradation": "blurry+rotated"
+  },
+  {
+    "file": "data/bills/bilal-mobile-zone/SMW-8659.jpg",
+    "shop": "bilal-mobile-zone",
+    "bill_no": "SMW-8659",
+    "supplier": "Saddar Mobile Wholesale",
+    "date": "2026-04-23",
+    "date_format": "%d/%m/%Y",
+    "items": [
+      {
+        "description": "Redmi 14C (6/128)",
+        "product_sku": "MZ-PH-RDM14",
+        "qty": 4,
+        "unit_cost": 33679,
+        "amount": 134716
+      },
+      {
+        "description": "Infinix Hot 50 (8/128)",
+        "product_sku": "MZ-PH-INF50",
+        "qty": 5,
+        "unit_cost": 38626,
+        "amount": 193130
+      },
+      {
+        "description": "iPhone 13 128GB (PTA)",
+        "product_sku": "MZ-PH-IP13",
+        "qty": 6,
+        "unit_cost": 172986,
+        "amount": 1037916
+      }
+    ],
+    "printed_total": 1365852,
+    "true_total": 1365762,
+    "total_mismatch": true,
+    "degradation": "dark"
+  },
+  {
+    "file": "data/bills/bilal-mobile-zone/SAD-4537.jpg",
+    "shop": "bilal-mobile-zone",
+    "bill_no": "SAD-4537",
+    "supplier": "Star Accessories Distribution",
+    "date": "2026-05-18",
+    "date_format": "%d-%m-%y",
+    "items": [
+      {
+        "description": "iPhone 20W Adapter",
+        "product_sku": "MZ-CHG-03",
+        "qty": 21,
+        "unit_cost": 1907,
+        "amount": 40047
+      },
+      {
+        "description": "Back Cover Tecno Spark 30",
+        "product_sku": "MZ-CVR-TSP30",
+        "qty": 22,
+        "unit_cost": 290,
+        "amount": 6380
+      },
+      {
+        "description": "Back Cover - Oppo A3x",
+        "product_sku": "MZ-CVR-OPA3X",
+        "qty": 11,
+        "unit_cost": 275,
+        "amount": 3025
+      },
+      {
+        "description": "Back Cover - Infinix Hot 50",
+        "product_sku": "MZ-CVR-INF50",
+        "qty": 27,
+        "unit_cost": 273,
+        "amount": 7371
+      },
+      {
+        "description": "T/Glass - RDM14",
+        "product_sku": "MZ-GLS-RDM14",
+        "qty": 37,
+        "unit_cost": 152,
+        "amount": 5624
+      }
+    ],
+    "printed_total": 62447,
+    "true_total": 62447,
+    "total_mismatch": false,
+    "degradation": "blurry+rotated"
+  },
+  {
+    "file": "data/bills/bilal-mobile-zone/KET-9608.jpg",
+    "shop": "bilal-mobile-zone",
+    "bill_no": "KET-9608",
+    "supplier": "Karachi Electronics Traders",
+    "date": "2026-06-12",
+    "date_format": "%d %b %Y",
+    "items": [
+      {
+        "description": "W/less Earbuds Pro (ANC)",
+        "product_sku": "MZ-EAR-02",
+        "qty": 33,
+        "unit_cost": 3620,
+        "amount": 119460
+      },
+      {
+        "description": "W/less Earbuds Basic",
+        "product_sku": "MZ-EAR-01",
+        "qty": 35,
+        "unit_cost": 1264,
+        "amount": 44240
+      },
+      {
+        "description": "Power Bank 20000mAh",
+        "product_sku": "MZ-PWB-02",
+        "qty": 25,
+        "unit_cost": 2824,
+        "amount": 70600
+      }
+    ],
+    "printed_total": 234300,
+    "true_total": 234300,
+    "total_mismatch": false,
+    "degradation": "noisy"
+  },
+  {
+    "file": "data/bills/bilal-mobile-zone/SMW-7421.jpg",
+    "shop": "bilal-mobile-zone",
+    "bill_no": "SMW-7421",
+    "supplier": "Saddar Mobile Wholesale",
+    "date": "2026-07-06",
+    "date_format": "%d %b %Y",
+    "items": [
+      {
+        "description": "Oppo A3x (4/128)",
+        "product_sku": "MZ-PH-OPA3X",
+        "qty": 3,
+        "unit_cost": 30954,
+        "amount": 92862
+      },
+      {
+        "description": "Tecno Spark 30 (8/256)",
+        "product_sku": "MZ-PH-TSP30",
+        "qty": 2,
+        "unit_cost": 39706,
+        "amount": 79412
+      },
+      {
+        "description": "Infinix Hot 50 (8/128)",
+        "product_sku": "MZ-PH-INF50",
+        "qty": 6,
+        "unit_cost": 37833,
+        "amount": 226998
+      },
+      {
+        "description": "Vivo Y19s (6/128)",
+        "product_sku": "MZ-PH-VVY19",
+        "qty": 3,
+        "unit_cost": 38153,
+        "amount": 114459
+      }
+    ],
+    "printed_total": 513731,
+    "true_total": 513731,
+    "total_mismatch": false,
+    "degradation": "rotated"
+  },
+  {
+    "file": "data/bills/bilal-mobile-zone/SAD-2951.jpg",
+    "shop": "bilal-mobile-zone",
+    "bill_no": "SAD-2951",
+    "supplier": "Star Accessories Distribution",
+    "date": "2026-07-30",
+    "date_format": "%d-%m-%y",
+    "items": [
+      {
+        "description": "Back Cover Samsung Galaxy A16",
+        "product_sku": "MZ-CVR-SGA16",
+        "qty": 38,
+        "unit_cost": 267,
+        "amount": 10146
+      },
+      {
+        "description": "Tempered Glass - IP13",
+        "product_sku": "MZ-GLS-IP13",
+        "qty": 40,
+        "unit_cost": 145,
+        "amount": 5800
+      },
+      {
+        "description": "Back Cover Tecno Spark 30",
+        "product_sku": "MZ-CVR-TSP30",
+        "qty": 28,
+        "unit_cost": 273,
+        "amount": 7644
+      }
+    ],
+    "printed_total": 23590,
+    "true_total": 23590,
+    "total_mismatch": false,
+    "degradation": "rotated"
+  },
+  {
+    "file": "data/bills/bilal-mobile-zone/KET-1343.jpg",
+    "shop": "bilal-mobile-zone",
+    "bill_no": "KET-1343",
+    "supplier": "Karachi Electronics Traders",
+    "date": "2026-08-24",
+    "date_format": "%d %b %Y",
+    "items": [
+      {
+        "description": "Wireless Earbuds Basic",
+        "product_sku": "MZ-EAR-01",
+        "qty": 33,
+        "unit_cost": 1307,
+        "amount": 43131
+      },
+      {
+        "description": "Wireless Earbuds Pro (ANC)",
+        "product_sku": "MZ-EAR-02",
+        "qty": 19,
+        "unit_cost": 3585,
+        "amount": 68115
+      },
+      {
+        "description": "Power Bank 20000mAh",
+        "product_sku": "MZ-PWB-02",
+        "qty": 16,
+        "unit_cost": 2973,
+        "amount": 47568
+      }
+    ],
+    "printed_total": 158814,
+    "true_total": 158814,
+    "total_mismatch": false,
+    "degradation": "blurry"
+  },
+  {
+    "file": "data/bills/bilal-mobile-zone/SMW-4910.jpg",
+    "shop": "bilal-mobile-zone",
+    "bill_no": "SMW-4910",
+    "supplier": "Saddar Mobile Wholesale",
+    "date": "2026-09-20",
+    "date_format": "%d-%m-%y",
+    "items": [
+      {
+        "description": "Vivo Y19s (6/128)",
+        "product_sku": "MZ-PH-VVY19",
+        "qty": 2,
+        "unit_cost": 40012,
+        "amount": 80024
+      },
+      {
+        "description": "Samsung Galaxy A16 (6/128)",
+        "product_sku": "MZ-PH-SGA16",
+        "qty": 6,
+        "unit_cost": 47119,
+        "amount": 282714
+      },
+      {
+        "description": "Infinix Hot 50 (8/128)",
+        "product_sku": "MZ-PH-INF50",
+        "qty": 2,
+        "unit_cost": 38371,
+        "amount": 76742
+      },
+      {
+        "description": "Redmi 14C (6/128)",
+        "product_sku": "MZ-PH-RDM14",
+        "qty": 6,
+        "unit_cost": 34736,
+        "amount": 208416
+      },
+      {
+        "description": "Samsung Galaxy A56 (8/256)",
+        "product_sku": "MZ-PH-SGA56",
+        "qty": 2,
+        "unit_cost": 116223,
+        "amount": 232446
+      },
+      {
+        "description": "iPhone 13 128GB (PTA)",
+        "product_sku": "MZ-PH-IP13",
+        "qty": 4,
+        "unit_cost": 169486,
+        "amount": 677944
+      },
+      {
+        "description": "Oppo A3x (4/128)",
+        "product_sku": "MZ-PH-OPA3X",
+        "qty": 2,
+        "unit_cost": 33060,
+        "amount": 66120
+      }
+    ],
+    "printed_total": 1624406,
+    "true_total": 1624406,
+    "total_mismatch": false,
+    "degradation": "blurry+rotated"
+  },
+  {
+    "file": "data/bills/bilal-mobile-zone/SAD-5414.jpg",
+    "shop": "bilal-mobile-zone",
+    "bill_no": "SAD-5414",
+    "supplier": "Star Accessories Distribution",
+    "date": "2026-10-15",
+    "date_format": "%d %b %Y",
+    "items": [
+      {
+        "description": "Tempered Glass TSP30",
+        "product_sku": "MZ-GLS-TSP30",
+        "qty": 33,
+        "unit_cost": 149,
+        "amount": 4917
+      },
+      {
+        "description": "Micro-USB Cable 1m",
+        "product_sku": "MZ-CBL-02",
+        "qty": 23,
+        "unit_cost": 97,
+        "amount": 2231
+      },
+      {
+        "description": "Tempered Glass INF50",
+        "product_sku": "MZ-GLS-INF50",
+        "qty": 22,
+        "unit_cost": 151,
+        "amount": 3322
+      },
+      {
+        "description": "Back Cover Realme Note 60",
+        "product_sku": "MZ-CVR-RLN60",
+        "qty": 34,
+        "unit_cost": 271,
+        "amount": 9214
+      },
+      {
+        "description": "Back Cover Samsung Galaxy A16",
+        "product_sku": "MZ-CVR-SGA16",
+        "qty": 38,
+        "unit_cost": 267,
+        "amount": 10146
+      }
+    ],
+    "printed_total": 29830,
+    "true_total": 29830,
+    "total_mismatch": false,
+    "degradation": "blurry"
+  },
+  {
+    "file": "data/bills/bilal-mobile-zone/KET-8737.jpg",
+    "shop": "bilal-mobile-zone",
+    "bill_no": "KET-8737",
+    "supplier": "Karachi Electronics Traders",
+    "date": "2026-11-06",
+    "date_format": "%d %b %Y",
+    "items": [
+      {
+        "description": "W/less Earbuds Basic",
+        "product_sku": "MZ-EAR-01",
+        "qty": 14,
+        "unit_cost": 1234,
+        "amount": 17276
+      },
+      {
+        "description": "Power Bank 10000mAh",
+        "product_sku": "MZ-PWB-01",
+        "qty": 37,
+        "unit_cost": 1759,
+        "amount": 65083
+      },
+      {
+        "description": "Power Bank 20000mAh",
+        "product_sku": "MZ-PWB-02",
+        "qty": 29,
+        "unit_cost": 2793,
+        "amount": 80997
+      }
+    ],
+    "printed_total": 163356,
+    "true_total": 163356,
+    "total_mismatch": false,
+    "degradation": "noisy"
+  },
+  {
+    "file": "data/bills/haji-bakers/KFG-3785.jpg",
+    "shop": "haji-bakers",
+    "bill_no": "KFG-3785",
+    "supplier": "Karachi Flour & Grain Co.",
+    "date": "2026-02-03",
+    "date_format": "%d/%m/%Y",
+    "items": [
+      {
+        "description": "Sugar 1kg",
+        "product_sku": "HB-SGR-01",
+        "qty": 27,
+        "unit_cost": 154,
+        "amount": 4158
+      },
+      {
+        "description": "Chakki Atta 5kg",
+        "product_sku": "HB-ATA-01",
+        "qty": 18,
+        "unit_cost": 896,
+        "amount": 16128
+      },
+      {
+        "description": "Rose Sharbat 800ml",
+        "product_sku": "HB-SYR-01",
+        "qty": 36,
+        "unit_cost": 420,
+        "amount": 15120
+      }
+    ],
+    "printed_total": 35406,
+    "true_total": 35406,
+    "total_mismatch": false,
+    "degradation": "dark"
+  },
+  {
+    "file": "data/bills/haji-bakers/FDS-3589.jpg",
+    "shop": "haji-bakers",
+    "bill_no": "FDS-3589",
+    "supplier": "Fresh Dairy Supplies",
+    "date": "2026-03-02",
+    "date_format": "%d-%m-%y",
+    "items": [
+      {
+        "description": "Milk 1L Pack",
+        "product_sku": "HB-MLK-01",
+        "qty": 40,
+        "unit_cost": 254,
+        "amount": 10160
+      },
+      {
+        "description": "Eggs (1 dozen)",
+        "product_sku": "HB-EGG-01",
+        "qty": 25,
+        "unit_cost": 385,
+        "amount": 9625
+      },
+      {
+        "description": "Butter 200g",
+        "product_sku": "HB-BTR-01",
+        "qty": 11,
+        "unit_cost": 594,
+        "amount": 6534
+      },
+      {
+        "description": "Dairy Cream 200ml",
+        "product_sku": "HB-CRM-01",
+        "qty": 21,
+        "unit_cost": 212,
+        "amount": 4452
+      },
+      {
+        "description": "Imported Cheddar 200g",
+        "product_sku": "HB-CHS-01",
+        "qty": 35,
+        "unit_cost": 1128,
+        "amount": 39480
+      },
+      {
+        "description": "Yogurt (Dahi) 1kg",
+        "product_sku": "HB-DHI-01",
+        "qty": 11,
+        "unit_cost": 268,
+        "amount": 2948
+      },
+      {
+        "description": "Dry Fruit Mix 250g",
+        "product_sku": "HB-DRF-01",
+        "qty": 34,
+        "unit_cost": 948,
+        "amount": 32232
+      }
+    ],
+    "printed_total": 105431,
+    "true_total": 105431,
+    "total_mismatch": false,
+    "degradation": "blurry"
+  },
+  {
+    "file": "data/bills/haji-bakers/CWG-5504.jpg",
+    "shop": "haji-bakers",
+    "bill_no": "CWG-5504",
+    "supplier": "City Wholesale Grocers",
+    "date": "2026-03-29",
+    "date_format": "%d-%m-%y",
+    "items": [
+      {
+        "description": "Lemon-lime Soda 1.5L",
+        "product_sku": "HB-CLD-02",
+        "qty": 26,
+        "unit_cost": 169,
+        "amount": 4394
+      },
+      {
+        "description": "Nan Khatai 250g",
+        "product_sku": "HB-NKH-01",
+        "qty": 22,
+        "unit_cost": 237,
+        "amount": 5214
+      },
+      {
+        "description": "Cake Rusk 400g",
+        "product_sku": "HB-RSK-01",
+        "qty": 33,
+        "unit_cost": 270,
+        "amount": 8910
+      },
+      {
+        "description": "Cola 1.5L",
+        "product_sku": "HB-CLD-01",
+        "qty": 25,
+        "unit_cost": 172,
+        "amount": 4300
+      },
+      {
+        "description": "Vegetable Patty",
+        "product_sku": "HB-PTY-02",
+        "qty": 23,
+        "unit_cost": 49,
+        "amount": 1127
+      }
+    ],
+    "printed_total": 23945,
+    "true_total": 23945,
+    "total_mismatch": false,
+    "degradation": "rotated"
+  },
+  {
+    "file": "data/bills/haji-bakers/KFG-9919.jpg",
+    "shop": "haji-bakers",
+    "bill_no": "KFG-9919",
+    "supplier": "Karachi Flour & Grain Co.",
+    "date": "2026-04-19",
+    "date_format": "%d %b %Y",
+    "items": [
+      {
+        "description": "Dates (Khajoor) 500g",
+        "product_sku": "HB-DTS-01",
+        "qty": 27,
+        "unit_cost": 479,
+        "amount": 12933
+      },
+      {
+        "description": "Daal Masoor 1kg",
+        "product_sku": "HB-DAL-01",
+        "qty": 24,
+        "unit_cost": 285,
+        "amount": 6840
+      },
+      {
+        "description": "Pakora Mix 500g",
+        "product_sku": "HB-PKM-01",
+        "qty": 10,
+        "unit_cost": 183,
+        "amount": 1830
+      },
+      {
+        "description": "Chakki Atta 5kg",
+        "product_sku": "HB-ATA-01",
+        "qty": 18,
+        "unit_cost": 862,
+        "amount": 15516
+      }
+    ],
+    "printed_total": 37119,
+    "true_total": 37119,
+    "total_mismatch": false,
+    "degradation": "blurry+rotated"
+  },
+  {
+    "file": "data/bills/haji-bakers/FDS-3196.jpg",
+    "shop": "haji-bakers",
+    "bill_no": "FDS-3196",
+    "supplier": "Fresh Dairy Supplies",
+    "date": "2026-05-18",
+    "date_format": "%d/%m/%Y",
+    "items": [
+      {
+        "description": "Dry Fruit Mix 250g",
+        "product_sku": "HB-DRF-01",
+        "qty": 14,
+        "unit_cost": 908,
+        "amount": 12712
+      },
+      {
+        "description": "Butter 200g",
+        "product_sku": "HB-BTR-01",
+        "qty": 10,
+        "unit_cost": 590,
+        "amount": 5900
+      },
+      {
+        "description": "Sewaiyan (Vermicelli) 200g",
+        "product_sku": "HB-SWY-01",
+        "qty": 38,
+        "unit_cost": 105,
+        "amount": 3990
+      },
+      {
+        "description": "Yogurt (Dahi) 1kg",
+        "product_sku": "HB-DHI-01",
+        "qty": 40,
+        "unit_cost": 262,
+        "amount": 10480
+      },
+      {
+        "description": "Dairy Cream 200ml",
+        "product_sku": "HB-CRM-01",
+        "qty": 21,
+        "unit_cost": 216,
+        "amount": 4536
+      },
+      {
+        "description": "Milk 1L Pack",
+        "product_sku": "HB-MLK-01",
+        "qty": 31,
+        "unit_cost": 271,
+        "amount": 8401
+      }
+    ],
+    "printed_total": 46019,
+    "true_total": 46019,
+    "total_mismatch": false,
+    "degradation": "blurry"
+  },
+  {
+    "file": "data/bills/haji-bakers/CWG-7451.jpg",
+    "shop": "haji-bakers",
+    "bill_no": "CWG-7451",
+    "supplier": "City Wholesale Grocers",
+    "date": "2026-06-07",
+    "date_format": "%d %b %Y",
+    "items": [
+      {
+        "description": "Nan Khatai 250g",
+        "product_sku": "HB-NKH-01",
+        "qty": 23,
+        "unit_cost": 220,
+        "amount": 5060
+      },
+      {
+        "description": "Cake Rusk 400g",
+        "product_sku": "HB-RSK-01",
+        "qty": 39,
+        "unit_cost": 267,
+        "amount": 10413
+      },
+      {
+        "description": "Chocolate Doughnut",
+        "product_sku": "HB-DNT-01",
+        "qty": 32,
+        "unit_cost": 80,
+        "amount": 2560
+      },
+      {
+        "description": "Honey 250g",
+        "product_sku": "HB-HNY-01",
+        "qty": 15,
+        "unit_cost": 707,
+        "amount": 10605
+      },
+      {
+        "description": "Instant Noodles Masala",
+        "product_sku": "HB-NDL-01",
+        "qty": 34,
+        "unit_cost": 62,
+        "amount": 2108
+      }
+    ],
+    "printed_total": 30836,
+    "true_total": 30746,
+    "total_mismatch": true,
+    "degradation": "rotated"
+  },
+  {
+    "file": "data/bills/haji-bakers/KFG-1316.jpg",
+    "shop": "haji-bakers",
+    "bill_no": "KFG-1316",
+    "supplier": "Karachi Flour & Grain Co.",
+    "date": "2026-07-06",
+    "date_format": "%d/%m/%Y",
+    "items": [
+      {
+        "description": "Chakki Atta 5kg",
+        "product_sku": "HB-ATA-01",
+        "qty": 37,
+        "unit_cost": 860,
+        "amount": 31820
+      },
+      {
+        "description": "Besan 1kg",
+        "product_sku": "HB-BSN-01",
+        "qty": 37,
+        "unit_cost": 241,
+        "amount": 8917
+      },
+      {
+        "description": "Dates (Khajoor) 500g",
+        "product_sku": "HB-DTS-01",
+        "qty": 40,
+        "unit_cost": 467,
+        "amount": 18680
+      },
+      {
+        "description": "Rose Sharbat 800ml",
+        "product_sku": "HB-SYR-01",
+        "qty": 32,
+        "unit_cost": 408,
+        "amount": 13056
+      },
+      {
+        "description": "Basmati Rice 1kg",
+        "product_sku": "HB-RIC-01",
+        "qty": 14,
+        "unit_cost": 392,
+        "amount": 5488
+      }
+    ],
+    "printed_total": 77961,
+    "true_total": 77961,
+    "total_mismatch": false,
+    "degradation": "noisy"
+  },
+  {
+    "file": "data/bills/haji-bakers/FDS-7158.jpg",
+    "shop": "haji-bakers",
+    "bill_no": "FDS-7158",
+    "supplier": "Fresh Dairy Supplies",
+    "date": "2026-07-31",
+    "date_format": "%d/%m/%Y",
+    "items": [
+      {
+        "description": "Sewaiyan (Vermicelli) 200g",
+        "product_sku": "HB-SWY-01",
+        "qty": 11,
+        "unit_cost": 102,
+        "amount": 1122
+      },
+      {
+        "description": "Milk 1L Pack",
+        "product_sku": "HB-MLK-01",
+        "qty": 19,
+        "unit_cost": 254,
+        "amount": 4826
+      },
+      {
+        "description": "Dry Fruit Mix 250g",
+        "product_sku": "HB-DRF-01",
+        "qty": 10,
+        "unit_cost": 961,
+        "amount": 9610
+      }
+    ],
+    "printed_total": 15558,
+    "true_total": 15558,
+    "total_mismatch": false,
+    "degradation": "blurry"
+  },
+  {
+    "file": "data/bills/haji-bakers/CWG-1960.jpg",
+    "shop": "haji-bakers",
+    "bill_no": "CWG-1960",
+    "supplier": "City Wholesale Grocers",
+    "date": "2026-08-24",
+    "date_format": "%d %b %Y",
+    "items": [
+      {
+        "description": "Plain Rusk 300g",
+        "product_sku": "HB-RSK-02",
+        "qty": 40,
+        "unit_cost": 184,
+        "amount": 7360
+      },
+      {
+        "description": "Tomato Ketchup 800g",
+        "product_sku": "HB-KTC-01",
+        "qty": 10,
+        "unit_cost": 447,
+        "amount": 4470
+      },
+      {
+        "description": "Honey 250g",
+        "product_sku": "HB-HNY-01",
+        "qty": 11,
+        "unit_cost": 656,
+        "amount": 7216
+      },
+      {
+        "description": "Chicken Patty",
+        "product_sku": "HB-PTY-01",
+        "qty": 15,
+        "unit_cost": 73,
+        "amount": 1095
+      },
+      {
+        "description": "Choc. Doughnut",
+        "product_sku": "HB-DNT-01",
+        "qty": 40,
+        "unit_cost": 78,
+        "amount": 3120
+      },
+      {
+        "description": "Masala Chips 70g",
+        "product_sku": "HB-CHP-01",
+        "qty": 24,
+        "unit_cost": 83,
+        "amount": 1992
+      },
+      {
+        "description": "Chocolate Sandwich Biscuits",
+        "product_sku": "HB-BSC-01",
+        "qty": 25,
+        "unit_cost": 51,
+        "amount": 1275
+      }
+    ],
+    "printed_total": 26528,
+    "true_total": 26528,
+    "total_mismatch": false,
+    "degradation": "noisy"
+  },
+  {
+    "file": "data/bills/haji-bakers/KFG-6389.jpg",
+    "shop": "haji-bakers",
+    "bill_no": "KFG-6389",
+    "supplier": "Karachi Flour & Grain Co.",
+    "date": "2026-09-20",
+    "date_format": "%d/%m/%Y",
+    "items": [
+      {
+        "description": "Pakora Mix 500g",
+        "product_sku": "HB-PKM-01",
+        "qty": 10,
+        "unit_cost": 182,
+        "amount": 1820
+      },
+      {
+        "description": "Sugar 1kg",
+        "product_sku": "HB-SGR-01",
+        "qty": 26,
+        "unit_cost": 158,
+        "amount": 4108
+      },
+      {
+        "description": "C.Oil 5L Tin",
+        "product_sku": "HB-OIL-05",
+        "qty": 34,
+        "unit_cost": 2452,
+        "amount": 83368
+      }
+    ],
+    "printed_total": 89296,
+    "true_total": 89296,
+    "total_mismatch": false,
+    "degradation": "blurry"
+  },
+  {
+    "file": "data/bills/haji-bakers/FDS-9547.jpg",
+    "shop": "haji-bakers",
+    "bill_no": "FDS-9547",
+    "supplier": "Fresh Dairy Supplies",
+    "date": "2026-10-10",
+    "date_format": "%d/%m/%Y",
+    "items": [
+      {
+        "description": "Dairy Cream 200ml",
+        "product_sku": "HB-CRM-01",
+        "qty": 14,
+        "unit_cost": 216,
+        "amount": 3024
+      },
+      {
+        "description": "Dry Fruit Mix 250g",
+        "product_sku": "HB-DRF-01",
+        "qty": 40,
+        "unit_cost": 922,
+        "amount": 36880
+      },
+      {
+        "description": "Milk 1L Pack",
+        "product_sku": "HB-MLK-01",
+        "qty": 14,
+        "unit_cost": 269,
+        "amount": 3766
+      },
+      {
+        "description": "Yogurt (Dahi) 1kg",
+        "product_sku": "HB-DHI-01",
+        "qty": 34,
+        "unit_cost": 254,
+        "amount": 8636
+      },
+      {
+        "description": "Butter 200g",
+        "product_sku": "HB-BTR-01",
+        "qty": 11,
+        "unit_cost": 596,
+        "amount": 6556
+      },
+      {
+        "description": "Eggs (1 dozen)",
+        "product_sku": "HB-EGG-01",
+        "qty": 10,
+        "unit_cost": 359,
+        "amount": 3590
+      },
+      {
+        "description": "Sewaiyan (Vermicelli) 200g",
+        "product_sku": "HB-SWY-01",
+        "qty": 10,
+        "unit_cost": 99,
+        "amount": 990
+      }
+    ],
+    "printed_total": 63442,
+    "true_total": 63442,
+    "total_mismatch": false,
+    "degradation": "noisy"
+  },
+  {
+    "file": "data/bills/haji-bakers/CWG-7227.jpg",
+    "shop": "haji-bakers",
+    "bill_no": "CWG-7227",
+    "supplier": "City Wholesale Grocers",
+    "date": "2026-11-06",
+    "date_format": "%d/%m/%Y",
+    "items": [
+      {
+        "description": "Chicken Patty",
+        "product_sku": "HB-PTY-01",
+        "qty": 34,
+        "unit_cost": 69,
+        "amount": 2346
+      },
+      {
+        "description": "Nan Khatai 250g",
+        "product_sku": "HB-NKH-01",
+        "qty": 33,
+        "unit_cost": 227,
+        "amount": 7491
+      },
+      {
+        "description": "Chocolate Doughnut",
+        "product_sku": "HB-DNT-01",
+        "qty": 34,
+        "unit_cost": 76,
+        "amount": 2584
+      },
+      {
+        "description": "Plain Rusk 300g",
+        "product_sku": "HB-RSK-02",
+        "qty": 34,
+        "unit_cost": 173,
+        "amount": 5882
+      },
+      {
+        "description": "Cola 1.5L",
+        "product_sku": "HB-CLD-01",
+        "qty": 40,
+        "unit_cost": 170,
+        "amount": 6800
+      },
+      {
+        "description": "Cream Roll",
+        "product_sku": "HB-CRL-01",
+        "qty": 20,
+        "unit_cost": 40,
+        "amount": 800
+      },
+      {
+        "description": "Vegetable Patty",
+        "product_sku": "HB-PTY-02",
+        "qty": 36,
+        "unit_cost": 51,
+        "amount": 1836
+      }
+    ],
+    "printed_total": 27739,
+    "true_total": 27739,
+    "total_mismatch": false,
+    "degradation": "clean"
+  }
+]

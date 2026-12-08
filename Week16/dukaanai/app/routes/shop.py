@@ -76,7 +76,13 @@ def update_product(
 @router.delete("/products/{product_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_product(product_id: uuid.UUID, tenant: Tenant = Depends(get_tenant)) -> Response:
     tenant.session.delete(_get_product(tenant, product_id))
-    tenant.session.commit()
+    try:
+        tenant.session.commit()
+    except IntegrityError as exc:  # sale or bill lines still point at it: history must stay correct
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            "This product has sales or bill history and cannot be deleted. Set is_active=false instead.",
+        ) from exc
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

@@ -1,0 +1,55 @@
+{
+  "generated_at": "2026-12-08T09:36:26+00:00",
+  "shops": [
+    {
+      "shop": "Noor Boutique",
+      "type": "boutique",
+      "city": "Lahore",
+      "products": 46,
+      "customers": 200,
+      "suppliers": 3,
+      "sales": 4231,
+      "sale_items": 5724,
+      "bills": 12,
+      "revenue_pkr": 26076705,
+      "first_sale": "2026-02-01",
+      "last_sale": "2026-11-30"
+    },
+    {
+      "shop": "Bilal Mobile Zone",
+      "type": "mobile",
+      "city": "Rawalpindi",
+      "products": 37,
+      "customers": 170,
+      "suppliers": 3,
+      "sales": 5882,
+      "sale_items": 7977,
+      "bills": 12,
+      "revenue_pkr": 76790488,
+      "first_sale": "2026-02-01",
+      "last_sale": "2026-11-30"
+    },
+    {
+      "shop": "Haji Bakers & General Store",
+      "type": "bakery_grocery",
+      "city": "Karachi",
+      "products": 43,
+      "customers": 180,
+      "suppliers": 3,
+      "sales": 14540,
+      "sale_items": 26533,
+      "bills": 12,
+      "revenue_pkr": 12843755,
+      "first_sale": "2026-02-01",
+      "last_sale": "2026-11-30"
+    }
+  ],
+  "totals": {
+    "products": 126,
+    "customers": 550,
+    "sales": 24653,
+    "sale_items": 40234,
+    "bills": 36
+  },
+  "seed": 42
+}
