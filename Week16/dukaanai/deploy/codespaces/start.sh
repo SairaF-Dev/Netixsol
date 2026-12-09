@@ -22,8 +22,16 @@ setsid nohup python -m uvicorn app.main:app --host 0.0.0.0 --port 8016 --proxy-h
   --forwarded-allow-ips='*' >>"$LOG" 2>&1 < /dev/null &
 echo $! > "$PIDFILE"
 for _ in $(seq 1 30); do curl -fs localhost:8016/health >/dev/null 2>&1 && break; sleep 1; done
-if curl -fs localhost:8016/health >/dev/null 2>&1; then
-  echo "DukaanAI running on port 8016 (log: $LOG)"
-else
-  echo "DukaanAI did not answer within 30 s - see $LOG"
+if ! curl -fs localhost:8016/health >/dev/null 2>&1; then
+  echo "DukaanAI did not answer within 30 s - see $LOG"; exit 0
 fi
+echo "DukaanAI running on port 8016 (log: $LOG)"
+
+# 4. warm up: the first dashboard of a shop trains its forecast (about 15 s on 2 cores) and then keeps it
+#    in memory. Open each demo shop's dashboard once now, so visitors never wait for it.
+for owner in ayesha@noor-boutique.example bilal@bilal-mobile.example rasheed@haji-bakers.example; do
+  jar=$(mktemp)
+  curl -fs -o /dev/null -c "$jar" -d "email=$owner&password=demo-pass-123" localhost:8016/login \
+    && curl -fs -o /dev/null -b "$jar" localhost:8016/app && echo "  dashboard ready: $owner"
+  rm -f "$jar"
+done

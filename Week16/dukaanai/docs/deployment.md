@@ -1,6 +1,6 @@
 # Live deployment on GitHub Codespaces
 
-Live link: *(added once the codespace is created)*
+Live link: https://dukaanai-live-5g4wggrw79xjc476-8016.app.github.dev/ (codespace `dukaanai-live`)
 
 DukaanAI runs in a GitHub Codespace (2 cores, 8 GB):
 
@@ -52,7 +52,7 @@ GitHub → Settings → Codespaces). The link then shows a GitHub page instead o
 
 ## Update to the latest code
 
-In the codespace terminal: `git pull`, then `pkill -f "uvicorn app.main"` and
+In the codespace terminal: `git pull`, then `pkill -f "[u]vicorn app.main"` and
 `bash Week16/dukaanai/deploy/codespaces/start.sh` (it also runs any new migrations).
 
 ## Notes
@@ -61,5 +61,7 @@ In the codespace terminal: `git pull`, then `pkill -f "uvicorn app.main"` and
 - `ENVIRONMENT=production` in the codespace `.env`, so the login cookie is sent over https only.
 - Only port 8016 is public; PostgreSQL (5433) stays private to the codespace.
 - App log: `/tmp/dukaanai.log`.
+- On every start, `start.sh` opens the 3 demo dashboards once: the first dashboard of a shop trains its
+  forecast (about 15 s on 2 cores) and keeps it in memory, so visitors get the page straight away.
 - Free Codespaces time is 120 core-hours a month, which is 60 hours on this 2-core machine.
   Stop the codespace when it is not needed.
