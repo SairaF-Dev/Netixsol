@@ -82,3 +82,43 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .upload input[type=file] { margin: 6px 0; }
 @media (min-width: 760px) { .bill-grid { grid-template-columns: 1fr 1.4fr; } }
 .bad-text { color: #a3261b; }
+/* ---- owner dashboard ---- */
+:root { --chart: #0d9488; --up: #0b6b4f; --down: #a3261b; }
+.dash h2 { font-size: 1.1rem; margin: 0 0 6px; }
+.dash h3 { font-size: 1rem; margin: 14px 0 6px; }
+.dash .card { margin-top: 12px; }
+.dash-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.dash-head h1 { margin-bottom: 0; }
+.period { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.period a { padding: 6px 12px; text-decoration: none; color: var(--ink); font-size: .9rem; }
+.period a + a { border-left: 1px solid var(--line); }
+.period a[aria-current] { background: var(--brand); color: #fff; font-weight: 600; }
+.quick .button { margin: 8px 6px 0 0; }
+.count { background: #fff; color: var(--brand-dark); border-radius: 10px; padding: 0 7px; font-size: .8rem; margin-left: 4px; }
+.cards.kpis { grid-template-columns: repeat(2, 1fr); margin: 12px 0 0; }
+@media (min-width: 760px) { .cards.kpis { grid-template-columns: repeat(4, 1fr); } }
+.kpi { margin-top: 0 !important; }
+.kpi p { margin: 0; }
+.kpi .big-number { font-size: 1.35rem; color: var(--ink); }
+.kpi-label { color: var(--muted); font-size: .9rem; }
+.delta { font-weight: 700; font-size: .9rem; }
+.delta.up { color: var(--up); } .delta.down { color: var(--down); }
+svg.chart { width: 100%; height: 160px; display: block; }
+svg.chart .fill { fill: var(--chart); }
+svg.chart .hit { fill: transparent; }
+svg.chart .bar:hover .fill { fill: var(--brand-dark); }
+svg.chart .axis { stroke: var(--line); stroke-width: 1; }
+.chart-x { display: flex; justify-content: space-between; }
+.dash-grid { display: grid; gap: 0 12px; }
+@media (min-width: 760px) { .dash-grid { grid-template-columns: 1fr 1fr; } }
+.tag.dead { background: #eceff3; color: #3d4752; }
+.meter { display: inline-block; width: 70px; height: 8px; background: #eceff3; border-radius: 4px; vertical-align: middle; overflow: hidden; }
+.meter span { display: block; height: 100%; background: var(--chart); border-radius: 4px; }
+ul.plain { list-style: none; padding: 0; margin: 0; }
+ul.plain li { padding: 6px 0; border-bottom: 1px solid var(--line); }
+ol.rank { padding-left: 20px; margin: 0; }
+ol.rank li { padding: 4px 0; }
+.empty { text-align: center; }
+.dash-grid > *, .cards > * { min-width: 0; }
+svg.chart.short { height: 100px; }
+.chart-months { display: grid; text-align: center; }
