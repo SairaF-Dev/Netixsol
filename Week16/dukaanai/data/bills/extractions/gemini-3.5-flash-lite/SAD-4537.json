@@ -1,0 +1,54 @@
+{
+ "reading": {
+  "supplier": "Star Accessories Distribution",
+  "bill_no": "SAD-4537",
+  "date_printed": "18-05-26",
+  "date": "2026-05-18",
+  "items": [
+   {
+    "description": "iPhone 20W Adapter",
+    "qty": 21,
+    "unit_cost": 1907.0,
+    "amount": 40047.0,
+    "product_sku": "MZ-CHG-03"
+   },
+   {
+    "description": "Back Cover Tecno Spark 30",
+    "qty": 22,
+    "unit_cost": 290.0,
+    "amount": 6380.0,
+    "product_sku": "MZ-CVR-TSP30"
+   },
+   {
+    "description": "Back Cover - Oppo A3x",
+    "qty": 11,
+    "unit_cost": 275.0,
+    "amount": 3025.0,
+    "product_sku": "MZ-CVR-OPA3X"
+   },
+   {
+    "description": "Back Cover - Infinix Hot 50",
+    "qty": 27,
+    "unit_cost": 273.0,
+    "amount": 7371.0,
+    "product_sku": "MZ-CVR-INF50"
+   },
+   {
+    "description": "T/Glass - RDM14",
+    "qty": 37,
+    "unit_cost": 152.0,
+    "amount": 5624.0,
+    "product_sku": "MZ-GLS-RDM14"
+   }
+  ],
+  "printed_total": 62447.0
+ },
+ "info": {
+  "model": "gemini-3.5-flash-lite",
+  "attempts": 1,
+  "seconds": 2.3,
+  "input_tokens": 1965,
+  "output_tokens": 434
+ },
+ "error": null
+}

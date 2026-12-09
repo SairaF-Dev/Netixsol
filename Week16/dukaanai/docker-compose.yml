@@ -29,9 +29,12 @@ services:
       ADMIN_DATABASE_URL: postgresql+psycopg://dukaan_admin:${POSTGRES_PASSWORD:-admin_dev_password}@db:5432/dukaanai
     ports:
       - "8016:8000"
+    volumes:
+      - uploads:/srv/var/uploads   # bill photos survive a rebuild
     depends_on:
       db:
         condition: service_healthy
 
 volumes:
   dbdata:
+  uploads:

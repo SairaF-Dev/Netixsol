@@ -1,0 +1,68 @@
+{
+ "reading": {
+  "supplier": "Saddar Mobile Wholesale",
+  "bill_no": "SMW-4910",
+  "date_printed": "20-09-26",
+  "date": "2026-09-20",
+  "items": [
+   {
+    "description": "Vivo Y19s (6/128)",
+    "qty": 2,
+    "unit_cost": 40012.0,
+    "amount": 80024.0,
+    "product_sku": "MZ-PH-VVY19"
+   },
+   {
+    "description": "Samsung Galaxy A16 (6/128)",
+    "qty": 6,
+    "unit_cost": 47119.0,
+    "amount": 282714.0,
+    "product_sku": "MZ-PH-SGA16"
+   },
+   {
+    "description": "Infinix Hot 50 (8/128)",
+    "qty": 2,
+    "unit_cost": 38371.0,
+    "amount": 76742.0,
+    "product_sku": "MZ-PH-INF50"
+   },
+   {
+    "description": "Redmi 14C (6/128)",
+    "qty": 6,
+    "unit_cost": 34736.0,
+    "amount": 208416.0,
+    "product_sku": "MZ-PH-RDM14"
+   },
+   {
+    "description": "Samsung Galaxy A56 (8/256)",
+    "qty": 2,
+    "unit_cost": 116223.0,
+    "amount": 232446.0,
+    "product_sku": "MZ-PH-SGA56"
+   },
+   {
+    "description": "iPhone 13 128GB (PTA)",
+    "qty": 4,
+    "unit_cost": 169486.0,
+    "amount": 677944.0,
+    "product_sku": "MZ-PH-IP13"
+   },
+   {
+    "description": "Oppo A3x (4/128)",
+    "qty": 2,
+    "unit_cost": 33060.0,
+    "amount": 66120.0,
+    "product_sku": "MZ-PH-OPA3X"
+   }
+  ],
+  "printed_total": 1624406.0
+ },
+ "info": {
+  "model": "gemini-3.5-flash-lite",
+  "attempts": 1,
+  "seconds": 3.5,
+  "input_tokens": 1940,
+  "output_tokens": 621
+ },
+ "error": null
+}

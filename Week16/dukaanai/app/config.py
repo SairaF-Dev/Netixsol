@@ -22,6 +22,18 @@ class Settings(BaseSettings):
     jwt_expire_minutes: int = 60 * 12
     environment: str = "dev"
 
+    # Gemini (ADR 0005). The key lives only in .env (name: Gemini_Api_Key or GEMINI_API_KEY).
+    # Models are settings, not code: names change often, so they can be swapped without a release.
+    gemini_api_key: str = ""
+    # Flash-Lite read bills as accurately as Flash in our test (docs/bill_eval.md), ~6x faster and cheaper.
+    llm_vision_model: str = "gemini-3.5-flash-lite"  # bills and price-list photos
+    llm_fast_model: str = "gemini-3.5-flash-lite"  # cheap text tasks (column mapping, captions)
+    llm_compare_model: str = "gemini-3.5-flash"  # only for tools/bill_eval.py (model comparison)
+    llm_timeout_seconds: int = 60
+
+    # Uploaded bill photos are stored here, one folder per shop.
+    upload_dir: str = "var/uploads"
+
 
 @lru_cache
 def get_settings() -> Settings:

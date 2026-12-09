@@ -1,0 +1,46 @@
+{
+ "reading": {
+  "supplier": "Anarkali Fabric Wholesale",
+  "bill_no": "AFW-3628",
+  "date": "2026-11-04",
+  "items": [
+   {
+    "description": "Printed Kurta - Teal",
+    "qty": 11,
+    "unit_cost": 1304.0,
+    "amount": 14344.0,
+    "product_sku": "NB-KRT-05"
+   },
+   {
+    "description": "A-line Kurta Maroon",
+    "qty": 4,
+    "unit_cost": 978.0,
+    "amount": 3912.0,
+    "product_sku": "NB-KRT-08"
+   },
+   {
+    "description": "Khaddar 3-Pc - Olive",
+    "qty": 6,
+    "unit_cost": 2535.0,
+    "amount": 15210.0,
+    "product_sku": "NB-WNT-02"
+   },
+   {
+    "description": "Khaddar 3-Pc Rust",
+    "qty": 7,
+    "unit_cost": 2682.0,
+    "amount": 18774.0,
+    "product_sku": "NB-WNT-01"
+   }
+  ],
+  "printed_total": 52240.0
+ },
+ "info": {
+  "model": "gemini-3.5-flash",
+  "attempts": 1,
+  "seconds": 84.9,
+  "input_tokens": 1993,
+  "output_tokens": 345
+ },
+ "error": null
+}

@@ -1,0 +1,68 @@
+{
+ "reading": {
+  "supplier": "City Wholesale Grocers",
+  "bill_no": "CWG-1960",
+  "date_printed": "24 Aug 2026",
+  "date": "2026-08-24",
+  "items": [
+   {
+    "description": "Plain Rusk 300g",
+    "qty": 40,
+    "unit_cost": 184.0,
+    "amount": 7360.0,
+    "product_sku": "HB-RSK-02"
+   },
+   {
+    "description": "Tomato Ketchup 800g",
+    "qty": 10,
+    "unit_cost": 447.0,
+    "amount": 4470.0,
+    "product_sku": "HB-KTC-01"
+   },
+   {
+    "description": "Honey 250g",
+    "qty": 11,
+    "unit_cost": 656.0,
+    "amount": 7216.0,
+    "product_sku": "HB-HNY-01"
+   },
+   {
+    "description": "Chicken Patty",
+    "qty": 15,
+    "unit_cost": 73.0,
+    "amount": 1095.0,
+    "product_sku": "HB-PTY-01"
+   },
+   {
+    "description": "Choc. Doughnut",
+    "qty": 40,
+    "unit_cost": 78.0,
+    "amount": 3120.0,
+    "product_sku": "HB-DNT-01"
+   },
+   {
+    "description": "Masala Chips 70g",
+    "qty": 24,
+    "unit_cost": 83.0,
+    "amount": 1992.0,
+    "product_sku": "HB-CHP-01"
+   },
+   {
+    "description": "Chocolate Sandwich Biscuits",
+    "qty": 25,
+    "unit_cost": 51.0,
+    "amount": 1275.0,
+    "product_sku": "HB-BSC-01"
+   }
+  ],
+  "printed_total": 26528.0
+ },
+ "info": {
+  "model": "gemini-3.5-flash-lite",
+  "attempts": 1,
+  "seconds": 2.6,
+  "input_tokens": 1900,
+  "output_tokens": 547
+ },
+ "error": null
+}

@@ -1,0 +1,40 @@
+{
+ "reading": {
+  "supplier": "Anarkali Fabric Wholesale",
+  "bill_no": "AFW-2348",
+  "date_printed": "28/03/2026",
+  "date": "2026-03-28",
+  "items": [
+   {
+    "description": "Prt Kurta - Teal",
+    "qty": 13,
+    "unit_cost": 1261.0,
+    "amount": 16393.0,
+    "product_sku": "NB-KRT-05"
+   },
+   {
+    "description": "Cotton Kurta - Black",
+    "qty": 10,
+    "unit_cost": 1670.0,
+    "amount": 16700.0,
+    "product_sku": "NB-KRT-02"
+   },
+   {
+    "description": "Linen Kurta Grey",
+    "qty": 12,
+    "unit_cost": 1008.0,
+    "amount": 12096.0,
+    "product_sku": "NB-KRT-04"
+   }
+  ],
+  "printed_total": 45189.0
+ },
+ "info": {
+  "model": "gemini-3.5-flash-lite",
+  "attempts": 1,
+  "seconds": 2.5,
+  "input_tokens": 2023,
+  "output_tokens": 294
+ },
+ "error": null
+}

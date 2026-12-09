@@ -1,0 +1,40 @@
+{
+ "reading": {
+  "supplier": "Anarkali Fabric Wholesale",
+  "bill_no": "AFW-6772",
+  "date_printed": "08 Jun 2026",
+  "date": "2026-06-08",
+  "items": [
+   {
+    "description": "Khaddi Kurta Mustard",
+    "qty": 8,
+    "unit_cost": 1962.0,
+    "amount": 15696.0,
+    "product_sku": "NB-KRT-03"
+   },
+   {
+    "description": "A-line Kurta Maroon",
+    "qty": 12,
+    "unit_cost": 962.0,
+    "amount": 11544.0,
+    "product_sku": "NB-KRT-08"
+   },
+   {
+    "description": "Ctn Kurta White",
+    "qty": 10,
+    "unit_cost": 1335.0,
+    "amount": 13350.0,
+    "product_sku": "NB-KRT-01"
+   }
+  ],
+  "printed_total": 41590.0
+ },
+ "info": {
+  "model": "gemini-3.5-flash-lite",
+  "attempts": 1,
+  "seconds": 2.5,
+  "input_tokens": 2035,
+  "output_tokens": 290
+ },
+ "error": null
+}

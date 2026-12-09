@@ -1,0 +1,40 @@
+{
+ "reading": {
+  "supplier": "Fresh Dairy Supplies",
+  "bill_no": "FDS-7158",
+  "date_printed": "31/07/2026",
+  "date": "2026-07-31",
+  "items": [
+   {
+    "description": "Sewaiyan (Vermicelli) 200g",
+    "qty": 11,
+    "unit_cost": 102.0,
+    "amount": 1122.0,
+    "product_sku": "HB-SWY-01"
+   },
+   {
+    "description": "Milk 1L Pack",
+    "qty": 19,
+    "unit_cost": 254.0,
+    "amount": 4826.0,
+    "product_sku": "HB-MLK-01"
+   },
+   {
+    "description": "Dry Fruit Mix 250g",
+    "qty": 10,
+    "unit_cost": 961.0,
+    "amount": 9610.0,
+    "product_sku": "HB-DRF-01"
+   }
+  ],
+  "printed_total": 15558.0
+ },
+ "info": {
+  "model": "gemini-3.5-flash-lite",
+  "attempts": 1,
+  "seconds": 2.1,
+  "input_tokens": 1895,
+  "output_tokens": 295
+ },
+ "error": null
+}

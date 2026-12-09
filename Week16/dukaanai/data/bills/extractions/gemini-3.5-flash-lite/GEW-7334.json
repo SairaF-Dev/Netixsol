@@ -1,0 +1,40 @@
+{
+ "reading": {
+  "supplier": "Gulberg Embroidery Works",
+  "bill_no": "GEW-7334",
+  "date_printed": "17-05-26",
+  "date": "2026-05-17",
+  "items": [
+   {
+    "description": "Emb. Chiffon Formal - Mehndi",
+    "qty": 4,
+    "unit_cost": 6239.0,
+    "amount": 24956.0,
+    "product_sku": "NB-FRM-01"
+   },
+   {
+    "description": "Embroidered Chiffon Formal Zardozi",
+    "qty": 13,
+    "unit_cost": 8264.0,
+    "amount": 107432.0,
+    "product_sku": "NB-FRM-06"
+   },
+   {
+    "description": "Emb. Net Dupatta",
+    "qty": 9,
+    "unit_cost": 1191.0,
+    "amount": 10719.0,
+    "product_sku": "NB-DUP-03"
+   }
+  ],
+  "printed_total": 143107.0
+ },
+ "info": {
+  "model": "gemini-3.5-flash-lite",
+  "attempts": 1,
+  "seconds": 6.7,
+  "input_tokens": 2035,
+  "output_tokens": 297
+ },
+ "error": null
+}

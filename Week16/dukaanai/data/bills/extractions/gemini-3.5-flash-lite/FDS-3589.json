@@ -1,0 +1,68 @@
+{
+ "reading": {
+  "supplier": "Fresh Dairy Supplies",
+  "bill_no": "FDS-3589",
+  "date_printed": "02-03-26",
+  "date": "2026-03-02",
+  "items": [
+   {
+    "description": "Milk 1L Pack",
+    "qty": 40,
+    "unit_cost": 254.0,
+    "amount": 10160.0,
+    "product_sku": "HB-MLK-01"
+   },
+   {
+    "description": "Eggs (1 dozen)",
+    "qty": 25,
+    "unit_cost": 385.0,
+    "amount": 9625.0,
+    "product_sku": "HB-EGG-01"
+   },
+   {
+    "description": "Butter 200g",
+    "qty": 11,
+    "unit_cost": 594.0,
+    "amount": 6534.0,
+    "product_sku": "HB-BTR-01"
+   },
+   {
+    "description": "Dairy Cream 200ml",
+    "qty": 21,
+    "unit_cost": 212.0,
+    "amount": 4452.0,
+    "product_sku": "HB-CRM-01"
+   },
+   {
+    "description": "Imported Cheddar 200g",
+    "qty": 35,
+    "unit_cost": 1128.0,
+    "amount": 39480.0,
+    "product_sku": "HB-CHS-01"
+   },
+   {
+    "description": "Yogurt (Dahi) 1kg",
+    "qty": 11,
+    "unit_cost": 268.0,
+    "amount": 2948.0,
+    "product_sku": "HB-DHI-01"
+   },
+   {
+    "description": "Dry Fruit Mix 250g",
+    "qty": 34,
+    "unit_cost": 948.0,
+    "amount": 32232.0,
+    "product_sku": "HB-DRF-01"
+   }
+  ],
+  "printed_total": 105431.0
+ },
+ "info": {
+  "model": "gemini-3.5-flash-lite",
+  "attempts": 1,
+  "seconds": 2.4,
+  "input_tokens": 1900,
+  "output_tokens": 564
+ },
+ "error": null
+}

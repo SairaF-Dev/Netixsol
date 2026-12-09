@@ -61,3 +61,23 @@ form.inline label { display: inline-block; margin-right: 10px; }
 .big-number { font-size: 2rem; font-weight: 800; margin: 4px 0; color: var(--brand); }
 .next { text-align: left; }
 @media (max-width: 520px) { .page { padding: 12px 10px 40px; } .panel { padding: 16px; } h1 { font-size: 1.35rem; } input.num { width: 5em; } th, td { padding: 6px 4px; } }
+
+/* ---------- supplier bills ---------- */
+.tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: .8rem; font-weight: 600; }
+.tag.ok { background: #e3f4ec; color: #0b6b4f; }
+.tag.warn { background: #fff4d6; color: #8a5a00; }
+.tag.bad { background: #fde5e3; color: #a3261b; }
+.checks { list-style: none; padding: 0; margin: 12px 0; }
+.checks li { padding: 8px 12px; border-radius: 8px; margin: 6px 0; }
+.checks li.error { background: #fde5e3; }
+.checks li.warning { background: #fff4d6; }
+.ok-line { color: #0b6b4f; }
+.alert.ok { background: #e3f4ec; color: #0b6b4f; }
+.bill-grid { display: grid; gap: 16px; }
+.bill-photo img { width: 100%; max-height: 420px; object-fit: contain; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.cards.two { grid-template-columns: 1fr 1fr; }
+table.lines input:not([type=checkbox]), table.lines select { width: 100%; padding: 6px; border: 1px solid var(--line); border-radius: 6px; font: inherit; box-sizing: border-box; }
+table.lines input.small-num { width: 4.5em; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.upload input[type=file] { margin: 6px 0; }
+@media (min-width: 760px) { .bill-grid { grid-template-columns: 1fr 1.4fr; } }

@@ -1,0 +1,40 @@
+{
+ "reading": {
+  "supplier": "Karachi Electronics Traders",
+  "bill_no": "KET-8737",
+  "date_printed": "06 Nov 2026",
+  "date": "2026-11-06",
+  "items": [
+   {
+    "description": "W/less Earbuds Basic",
+    "qty": 14,
+    "unit_cost": 1234.0,
+    "amount": 17276.0,
+    "product_sku": "MZ-EAR-01"
+   },
+   {
+    "description": "Power Bank 10000mAh",
+    "qty": 37,
+    "unit_cost": 1759.0,
+    "amount": 65083.0,
+    "product_sku": "MZ-PWB-01"
+   },
+   {
+    "description": "Power Bank 20000mAh",
+    "qty": 29,
+    "unit_cost": 2793.0,
+    "amount": 80997.0,
+    "product_sku": "MZ-PWB-02"
+   }
+  ],
+  "printed_total": 163356.0
+ },
+ "info": {
+  "model": "gemini-3.5-flash-lite",
+  "attempts": 1,
+  "seconds": 4.1,
+  "input_tokens": 1935,
+  "output_tokens": 298
+ },
+ "error": null
+}

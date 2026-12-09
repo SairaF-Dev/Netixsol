@@ -17,7 +17,7 @@ COPY migrations ./migrations
 COPY app ./app
 
 # Run as a normal user, not root.
-RUN useradd --create-home dukaan
+RUN useradd --create-home dukaan && mkdir -p /srv/var/uploads && chown -R dukaan /srv/var
 USER dukaan
 
 EXPOSE 8000

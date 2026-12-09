@@ -23,6 +23,7 @@ dependencies = [
     "numpy>=1.26",             # arrays of daily sales
     "pandas>=2.2",             # tables for the models
     "lightgbm>=4.5",           # demand forecasting model (gradient-boosted trees)
+    "google-genai>=1.0",       # Gemini: reading bills and price lists (app/llm.py)
 ]
 
 [project.optional-dependencies]
