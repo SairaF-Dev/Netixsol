@@ -35,6 +35,9 @@ from alembic.config import Config  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import create_engine, text  # noqa: E402
 
+from app import llm  # noqa: E402
+from app.llm import Reply  # noqa: E402
+
 
 def _prepare_database() -> None:
     server = create_engine(_dev_admin.set(database="postgres"), isolation_level="AUTOCOMMIT")
@@ -127,3 +130,30 @@ def two_shops(client):
         response = client.post("/api/customers", headers=shop["headers"], json={"name": name})
         assert response.status_code == 201
     return a, b
+
+
+class FakeClient:
+    """Returns the queued answers in order; an Exception in the queue is raised instead."""
+
+    def __init__(self, *answers):
+        self.answers = list(answers)
+        self.calls = []
+
+    def generate(self, model, parts, schema):
+        self.calls.append((model, parts))
+        answer = self.answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        body = answer if isinstance(answer, str) else answer.model_dump_json()
+        return Reply(body, input_tokens=1000, output_tokens=200)
+
+
+@pytest.fixture
+def fake_ai():
+    def install(*answers):
+        client = FakeClient(*answers)
+        llm.set_client(client)
+        return client
+
+    yield install
+    llm.set_client(None)

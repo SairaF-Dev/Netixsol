@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Import products · {{ business.name }}{% endblock %}
+{% block nav %}<a href="/app">← {{ business.name }}</a>{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>Import products</h1>
+
+  {% if errors %}
+  <div class="alert error">{% for e in errors %}<p>{{ e }}</p>{% endfor %}</div>
+  {% endif %}
+
+  {% if saved %}
+  <div class="alert ok">
+    <p>Saved: {{ saved.added }} new product(s), {{ saved.updated }} price(s) updated, {{ saved.skipped }} skipped.</p>
+  </div>
+  <p><a class="button" href="/app">Back to the shop</a> <a href="/app/import">Import another file</a></p>
+
+  {% elif result %}
+  {% set rows = result.rows %}
+  <p class="muted">
+    {% if result.source == "photo" %}The AI read <b>{{ rows|length }}</b> product(s) from the photo.
+    {% else %}<b>{{ rows|length }}</b> row(s) in <b>{{ result.file }}</b>.{% endif %}
+    Check every row, fix anything wrong, choose what to do with it, then save. Nothing is saved until you press Save.
+  </p>
+  {% if result.mapping %}
+  <p class="small">Columns used
+    ({{ "found by AI" if result.method == "ai" else "matched by name rules: the AI was not available" }}):
+    {% for f, col in result.mapping.items() %}<span class="tag ok">{{ f }} ← {{ col }}</span> {% endfor %}
+  </p>
+  {% endif %}
+  {% if result.crossed_out %}
+  <p class="small muted">Left out because crossed out on the list: {{ result.crossed_out|join(", ") }}</p>
+  {% endif %}
+
+  <form method="post" action="/app/import/save">
+    <input type="hidden" name="rows" value="{{ rows|length }}">
+    <input type="hidden" name="source" value="{{ result.source }}">
+    <input type="hidden" name="file" value="{{ result.file }}">
+    <div class="table-wrap">
+      <table class="lines">
+        <thead><tr><th>#</th><th>Name</th><th class="num">Price</th><th class="num">Cost</th><th class="num">Stock</th>
+          <th>Category</th><th>Do</th></tr></thead>
+        <tbody>
+        {% for r in rows %}{% set i = loop.index0 %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>
+              <input name="name_{{ i }}" value="{{ r.name or '' }}" aria-label="Name, row {{ loop.index }}">
+              {% for p in r.problems %}<div class="small {{ 'bad-text' if p.startswith('No ') or 'higher' in p or 'fix' in p else 'muted' }}">{{ p }}</div>{% endfor %}
+            </td>
+            <td><input name="price_{{ i }}" class="num small-num" value="{{ r.price }}" aria-label="Price"></td>
+            <td><input name="cost_{{ i }}" class="num small-num" value="{{ r.cost }}" aria-label="Cost"></td>
+            <td><input name="stock_{{ i }}" class="num small-num" value="{{ r.stock or 0 }}" aria-label="Stock"></td>
+            <td><input name="category_{{ i }}" value="{{ r.category or 'general' }}" aria-label="Category">
+              <input type="hidden" name="sku_{{ i }}" value="{{ r.sku or '' }}">
+              <input type="hidden" name="match_id_{{ i }}" value="{{ r.match_id or '' }}"></td>
+            <td>
+              <select name="action_{{ i }}" aria-label="What to do">
+                <option value="add" {{ "selected" if r.action == "add" }}>add new</option>
+                {% if r.match_id %}<option value="update" {{ "selected" if r.action == "update" }}>update price</option>{% endif %}
+                <option value="skip" {{ "selected" if r.action == "skip" }}>skip</option>
+              </select>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if role == "owner" %}
+    <button class="button" type="submit">Save products</button>
+    {% else %}
+    <p class="muted">Only the shop owner can save. Ask the owner to import this file.</p>
+    {% endif %}
+    <a href="/app/import">Cancel</a>
+  </form>
+
+  {% else %}
+  <p class="muted">Add many products at once. Upload <b>your own spreadsheet</b> (any column names, Excel or CSV:
+    the AI works out which column is the name, price, cost and stock) or <b>a photo of your rate list</b>
+    (handwritten is fine). You will see every row before anything is saved.</p>
+  <form method="post" action="/app/import" enctype="multipart/form-data" class="upload">
+    <label for="file">Spreadsheet (.xlsx, .csv) or photo (JPG, PNG, WEBP), up to 8 MB</label>
+    <input id="file" name="file" type="file"
+      accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,image/jpeg,image/png,image/webp" required>
+    <button class="button" type="submit">Read the file</button>
+    <p class="muted small">A photo takes about 10 seconds to read.</p>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

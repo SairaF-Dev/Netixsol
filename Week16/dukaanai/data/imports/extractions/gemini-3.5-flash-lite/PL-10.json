@@ -1,0 +1,49 @@
+{
+ "answer": {
+  "items": [
+   {
+    "name": "Dahi 1kg",
+    "price": 340.0
+   },
+   {
+    "name": "Cake 1 pound",
+    "price": 1600.0
+   },
+   {
+    "name": "Chicken patty",
+    "price": 120.0
+   },
+   {
+    "name": "Bun",
+    "price": 60.0
+   },
+   {
+    "name": "Cake rusk",
+    "price": 380.0
+   },
+   {
+    "name": "Chips",
+    "price": 100.0
+   },
+   {
+    "name": "Double roti bari",
+    "price": 220.0
+   },
+   {
+    "name": "Pani bottle 1.5",
+    "price": 110.0
+   },
+   {
+    "name": "Chai patti 450g",
+    "price": 1350.0
+   },
+   {
+    "name": "Doodh 1 ltr",
+    "price": 290.0
+   }
+  ],
+  "crossed_out": []
+ },
+ "error": null,
+ "seconds": 3.1
+}

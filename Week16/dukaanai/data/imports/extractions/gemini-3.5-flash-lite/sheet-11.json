@@ -1,0 +1,10 @@
+{
+ "answer": {
+  "name": "Description",
+  "price": "Retail (Rs)",
+  "sku": "Barcode",
+  "category": "Kism"
+ },
+ "error": null,
+ "seconds": 1.3
+}

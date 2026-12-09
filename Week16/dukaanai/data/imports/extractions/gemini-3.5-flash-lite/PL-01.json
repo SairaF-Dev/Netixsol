@@ -1,0 +1,45 @@
+{
+ "answer": {
+  "items": [
+   {
+    "name": "Lawn 3pc printed",
+    "price": 4500.0
+   },
+   {
+    "name": "Velvet shawl",
+    "price": 6800.0
+   },
+   {
+    "name": "Khaddar 3 pc suit",
+    "price": 4800.0
+   },
+   {
+    "name": "Cotton kurta",
+    "price": 2200.0
+   },
+   {
+    "name": "Chikankari kurta",
+    "price": 3900.0
+   },
+   {
+    "name": "Chiffon formal (emb)",
+    "price": 12500.0
+   },
+   {
+    "name": "Lawn 2pc shirt+dupatta",
+    "price": 3200.0
+   },
+   {
+    "name": "Chiffon dupatta",
+    "price": 1000.0
+   },
+   {
+    "name": "Cigarette pants black",
+    "price": 1450.0
+   }
+  ],
+  "crossed_out": []
+ },
+ "error": null,
+ "seconds": 3.3
+}

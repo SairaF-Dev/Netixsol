@@ -1,0 +1,53 @@
+{
+ "answer": {
+  "items": [
+   {
+    "name": "Double roti bari",
+    "price": 220.0
+   },
+   {
+    "name": "Pani bottle 1.5",
+    "price": 110.0
+   },
+   {
+    "name": "Biscuit pack",
+    "price": 80.0
+   },
+   {
+    "name": "Cooking oil 1 ltr",
+    "price": 560.0
+   },
+   {
+    "name": "Chicken patty",
+    "price": 120.0
+   },
+   {
+    "name": "Dahi 1kg",
+    "price": 340.0
+   },
+   {
+    "name": "Anday (darjan)",
+    "price": 420.0
+   },
+   {
+    "name": "Doodh 1 ltr",
+    "price": 290.0
+   },
+   {
+    "name": "Chips",
+    "price": 100.0
+   },
+   {
+    "name": "Sewaiyan",
+    "price": 150.0
+   },
+   {
+    "name": "Chai patti 450g",
+    "price": 1350.0
+   }
+  ],
+  "crossed_out": []
+ },
+ "error": null,
+ "seconds": 9.0
+}

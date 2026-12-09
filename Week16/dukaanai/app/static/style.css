@@ -81,3 +81,4 @@ table.lines input.small-num { width: 4.5em; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .upload input[type=file] { margin: 6px 0; }
 @media (min-width: 760px) { .bill-grid { grid-template-columns: 1fr 1.4fr; } }
+.bad-text { color: #a3261b; }

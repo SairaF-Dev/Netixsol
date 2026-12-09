@@ -1,0 +1,53 @@
+{
+ "answer": {
+  "items": [
+   {
+    "name": "Organza dupatta",
+    "price": 2400.0
+   },
+   {
+    "name": "Chikankari kurta",
+    "price": 3900.0
+   },
+   {
+    "name": "Silk stole",
+    "price": 1600.0
+   },
+   {
+    "name": "Chiffon dupatta",
+    "price": 1000.0
+   },
+   {
+    "name": "Velvet shawl",
+    "price": 6800.0
+   },
+   {
+    "name": "Cotton kurta",
+    "price": 2200.0
+   },
+   {
+    "name": "Lawn 2pc shirt+dupatta",
+    "price": 3200.0
+   },
+   {
+    "name": "Lawn 3pc printed",
+    "price": 4500.0
+   },
+   {
+    "name": "Linen 2pc",
+    "price": 3700.0
+   },
+   {
+    "name": "Kids frock 3-5y",
+    "price": 1950.0
+   },
+   {
+    "name": "Chiffon formal (emb)",
+    "price": 12500.0
+   }
+  ],
+  "crossed_out": []
+ },
+ "error": null,
+ "seconds": 2.8
+}

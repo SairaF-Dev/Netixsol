@@ -214,6 +214,37 @@ Real handwritten bills will be harder: see the findings and limits in [docs/bill
 **Gemini key:** put `GEMINI_API_KEY=...` in `.env` (free key at https://aistudio.google.com). Tests never
 call Gemini; they use a fake client.
 
+## Catalogue import: spreadsheet or price-list photo (Day 2)
+
+At http://localhost:8016/app/import, upload **your own spreadsheet** (Excel `.xlsx` or CSV, any column names)
+or **a photo of your rate list** (handwritten is fine).
+
+1. **Spreadsheet:** a title line above the header is skipped. Gemini sees only the column names and the first
+   3 rows and says which column is the name, sale price, cost, stock, SKU and category ("Qeemat", "Sale Rate",
+   "Cheez ka naam", "Maal" ...). If the AI is unavailable or gives a column that does not exist, the Day 1
+   name rules are used instead.
+2. **Photo:** Gemini reads every "name ..... price" line (`450/-`, `Rs 1,250`) and leaves out crossed-out lines.
+3. **Checks (plain Python, no AI):** missing price, cost above price, the same product twice in the file,
+   and products **this shop already has**. A spelling slip ("Chiffon Dupata") counts as the same product,
+   a different number ("Samsung A15" / "A25") does not. Same product with a new price → suggested
+   *update price*; same price → *skip*.
+4. **Review:** every row is shown in an editable table with add / update price / skip. Nothing is saved
+   until the **owner** presses Save.
+
+| Endpoint | What |
+|---|---|
+| `POST /api/import/preview` (file) | rows read from the file, with problems and a suggested action; saves nothing |
+| `POST /api/import/save` | owner only: the reviewed rows → added / prices updated / skipped |
+
+**Accuracy** ([docs/import_eval.md](docs/import_eval.md)):
+- **10 price-list photos** (tilted, blurry, faded, shadow, noise): **107 of 107 products with the right price**,
+  none invented, and the crossed-out line left out;
+- **12 messy spreadsheets:** AI chose the right column for **54 of 54** fields, the Day 1 rules for 32 of 54.
+
+The photos are generated with handwriting fonts, not real handwriting, so 100% is an upper bound (see the
+limits in the report). Test data: `python -m seed.import_samples`; report:
+`python -m tools.import_eval --offline --write` (uses the saved AI answers in `data/imports/extractions/`).
+
 ## Secrets
 
 Secrets live only in `.env` (ignored by git). `.env.example` lists every variable with fake values.

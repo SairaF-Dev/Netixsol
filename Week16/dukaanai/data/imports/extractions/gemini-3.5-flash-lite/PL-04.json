@@ -1,0 +1,49 @@
+{
+ "answer": {
+  "items": [
+   {
+    "name": "Earbuds",
+    "price": 2500.0
+   },
+   {
+    "name": "Tecno Spark 30",
+    "price": 41500.0
+   },
+   {
+    "name": "Car charger",
+    "price": 900.0
+   },
+   {
+    "name": "Back cover (any)",
+    "price": 700.0
+   },
+   {
+    "name": "Ring light",
+    "price": 1200.0
+   },
+   {
+    "name": "Samsung A16",
+    "price": 52999.0
+   },
+   {
+    "name": "Redmi 14C 4/128",
+    "price": 31999.0
+   },
+   {
+    "name": "Data cable type-C",
+    "price": 450.0
+   },
+   {
+    "name": "Handsfree",
+    "price": 350.0
+   },
+   {
+    "name": "Memory card 64GB",
+    "price": 1500.0
+   }
+  ],
+  "crossed_out": []
+ },
+ "error": null,
+ "seconds": 8.2
+}

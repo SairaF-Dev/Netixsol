@@ -1,0 +1,12 @@
+{
+ "answer": {
+  "name": "Naam",
+  "price": "Selling",
+  "cost": "Cost",
+  "stock": "Maal",
+  "sku": "Item Code",
+  "category": "Category"
+ },
+ "error": null,
+ "seconds": 1.6
+}

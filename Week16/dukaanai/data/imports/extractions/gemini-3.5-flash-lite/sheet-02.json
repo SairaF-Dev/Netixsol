@@ -1,0 +1,12 @@
+{
+ "answer": {
+  "name": "Cheez ka naam",
+  "price": "Rate",
+  "cost": "Wholesale",
+  "stock": "Qty",
+  "sku": "Barcode",
+  "category": "Group"
+ },
+ "error": null,
+ "seconds": 17.8
+}

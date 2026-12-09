@@ -1,0 +1,9 @@
+{
+ "answer": {
+  "name": "Product Name",
+  "price": "Retail (Rs)",
+  "stock": "Stock"
+ },
+ "error": null,
+ "seconds": 1.4
+}
