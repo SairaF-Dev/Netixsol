@@ -1,0 +1,38 @@
+// GitHub Codespace for the Week 16 DukaanAI SaaS (the free live link).
+// Pick "Week16 DukaanAI" when creating the codespace. Steps: Week16/dukaanai/docs/deployment.md
+{
+  "name": "Week16 DukaanAI",
+  // Python 3.11 base image with the expired-Yarn-key fix (see Dockerfile)
+  "build": { "dockerfile": "Dockerfile" },
+
+  // 2 cores / 8 GB is enough for Postgres + the web app, and uses half the free hours of a 4-core machine
+  "hostRequirements": { "cpus": 2, "memory": "8gb" },
+
+  "features": {
+    // PostgreSQL runs with Docker Compose inside the codespace
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    // lets `gh codespace ssh` check the app from a laptop
+    "ghcr.io/devcontainers/features/sshd:1": {}
+  },
+
+  // once, when the codespace is created: install the app, create the database, load the 3 demo shops
+  "onCreateCommand": "bash Week16/dukaanai/deploy/codespaces/setup.sh",
+
+  // on every start: the database, new migrations, then the web app on port 8016
+  "postStartCommand": "bash Week16/dukaanai/deploy/codespaces/start.sh",
+
+  // the Gemini key (reading bills and price lists) comes from a Codespaces secret, never from git
+  "secrets": {
+    "GEMINI_API_KEY": { "description": "Google AI Studio key for reading bills and price-list photos" }
+  },
+
+  "forwardPorts": [8016],
+  "portsAttributes": {
+    "8016": { "label": "DukaanAI live", "onAutoForward": "notify" }
+  },
+
+  "customizations": {
+    "codespaces": { "openFiles": ["Week16/dukaanai/docs/deployment.md"] },
+    "vscode": { "extensions": ["ms-python.python"] }
+  }
+}
