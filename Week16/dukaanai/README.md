@@ -43,6 +43,7 @@ Tests: 94 pass (`pytest`), all run in CI. The AI is a fake client in tests, so C
 | [docs/segments_reco_eval.md](docs/segments_reco_eval.md) | Day 2: customer groups (RFM), recommendations (Precision@5 vs popularity), offers |
 | [docs/bill_eval.md](docs/bill_eval.md) | Day 2: reading supplier bills with Gemini: field accuracy on 36 bills, total checks |
 | [docs/import_eval.md](docs/import_eval.md) | Day 2: catalogue import: 10 price-list photos and 12 messy spreadsheets, AI vs rules |
+| [docs/deployment.md](docs/deployment.md) | live link: how the GitHub Codespace runs the app, and how to wake it |
 
 ## Run it
 
