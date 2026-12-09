@@ -27,6 +27,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.formatting import group, rs
 from app.llm import ask_json, image_part
 
 TOLERANCE = 1.0  # rupees: rounding on printed bills
@@ -178,9 +179,9 @@ def check_bill(reading: BillReading, matches: list[dict], today: date, duplicate
                     "level": "warning",
                     "code": "line_maths",
                     "line": i,
-                    "msg": f"Line {i}: {line.qty} x {line.unit_cost:,.0f} = "
-                    f"{line.qty * line.unit_cost:,.0f}, "
-                    f"but the bill says {line.amount:,.0f}",
+                    "msg": f"Line {i}: {line.qty} x {group(line.unit_cost)} = "
+                    f"{group(line.qty * line.unit_cost)}, "
+                    f"but the bill says {group(line.amount)}",
                 }
             )
     lines_total = sum(line.qty * line.unit_cost for line in reading.items)
@@ -192,8 +193,8 @@ def check_bill(reading: BillReading, matches: list[dict], today: date, duplicate
             {
                 "level": "error",
                 "code": "total_mismatch",
-                "msg": f"The lines add up to Rs {lines_total:,.0f}, but the printed total is "
-                f"Rs {reading.printed_total:,.0f} ({'over' if diff > 0 else 'under'} by Rs {abs(diff):,.0f})",
+                "msg": f"The lines add up to {rs(lines_total)}, but the printed total is "
+                f"{rs(reading.printed_total)} ({'over' if diff > 0 else 'under'} by {rs(abs(diff))})",
             }
         )
     bill_date = parse_date(reading.date)

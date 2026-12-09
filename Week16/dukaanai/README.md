@@ -135,7 +135,7 @@ Screens (phone width):
 |---|---|---|
 | ![products step](docs/screenshots/4-products.png) | ![done step](docs/screenshots/5-done.png) | ![home](docs/screenshots/6-home.png) |
 
-The "Done" screen is from a quick scripted run (8 s), not one of the measured runs.
+The "Done" screen is from a quick scripted run (1 s), not one of the measured runs (those are in [docs/onboarding_time.md](docs/onboarding_time.md)).
 
 ## Synthetic data
 
@@ -277,6 +277,21 @@ The same numbers as JSON: `GET /api/dashboard?days=30`. The first visit after ne
 | Computer | Phone |
 |---|---|
 | <img src="docs/screenshots/7-dashboard.png" width="420"> | <img src="docs/screenshots/8-dashboard-phone.png" width="200"> |
+
+## Design
+
+The look is taken from **ajrak**, the Sindhi block-print cloth: deep indigo with madder red on white.
+One printed band under the header is the only decoration, so the numbers stay easy to read.
+
+- **Colours:** indigo for text and actions, madder red only for problems and the one main button on the
+  landing page, green only for "this checks out". Every text colour passes WCAG AA contrast (4.5:1 or more).
+- **Money in lakh style**, the way owners say it: `Rs 13,17,490` and `Rs 31.4 lakh`
+  (`app/formatting.py`, used by every page and by bill and import messages).
+- **Fonts:** Bricolage Grotesque, and Noto Nastaliq Urdu for the word دکان in the logo. Both are served
+  from `app/static/fonts` (subset to the letters we use: 84 KB and 11 KB, OFL licence), so the app
+  also works offline. No CSS framework: one stylesheet, `app/static/style.css`.
+- **Phones first:** tables of inputs (bill lines, import rows) turn into one block per row on a phone,
+  with a label on every field.
 
 ## Secrets
 

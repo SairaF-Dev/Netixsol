@@ -3,7 +3,7 @@
 {% block content %}
 {% with step = 4 %}{% include "onboarding/_steps.html" %}{% endwith %}
 <section class="panel narrow center">
-  <h1>🎉 {{ business.name }} is ready!</h1>
+  <h1>{{ business.name }} is ready</h1>
   {% if seconds is not none %}
     <p class="big-number">{{ seconds // 60 }} min {{ seconds % 60 }} s</p>
     <p class="muted">from opening the sign-up page to now</p>
@@ -11,9 +11,9 @@
   <p>You have <strong>{{ products }}</strong> product(s).</p>
   <h2>What's next</h2>
   <ul class="next">
-    <li>Upload a supplier bill photo to update stock (coming on Day 2)</li>
-    <li>See what to reorder and who your best customers are (Day 2 dashboard)</li>
-    <li>Connect WhatsApp to answer customers (later this week)</li>
+    <li><a href="/app/bills">Photograph a supplier bill</a> to add stock</li>
+    <li><a href="/app/import">Import more products</a> from a spreadsheet or a rate-list photo</li>
+    <li>Answering customers on WhatsApp is coming soon</li>
   </ul>
   <a class="button big" href="/app">Go to my shop</a>
 </section>

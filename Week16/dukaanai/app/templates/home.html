@@ -1,15 +1,12 @@
 {% extends "base.html" %}
 {% block title %}{{ business.name }} · DukaanAI{% endblock %}
-{% block nav %}
-  <form method="post" action="/logout"><button class="link" type="submit">Log out</button></form>
-{% endblock %}
+{% block nav %}{% with current="home" %}{% include "_appnav.html" %}{% endwith %}{% endblock %}
 {% macro change(k, invert=false) %}
   {% set c = d.kpis[k].change %}
   {% if c is none %}<span class="delta muted">no earlier data</span>
   {% else %}
     {% set good = (c >= 0) != invert %}
     <span class="delta {{ 'up' if good else 'down' }}">{{ "▲" if c >= 0 else "▼" }} {{ "%+.0f"|format(c * 100) }}%</span>
-    <span class="muted small">vs previous {{ d.days }} days</span>
   {% endif %}
 {% endmacro %}
 {% macro bars(ch, aria, cls="") %}
@@ -24,11 +21,11 @@
   </svg>
 {% endmacro %}
 {% block content %}
-<section class="panel dash">
+<div class="dash">
   <div class="dash-head">
     <div>
       <h1>{{ business.name }}</h1>
-      <p class="muted small">{{ business.city }} · you are the {{ role }}{% if d.as_of %} · figures up to {{ d.as_of }}{% endif %}</p>
+      <p class="muted">{{ business.city }}, you are the {{ role }}{% if d.as_of %}. Figures up to {{ d.as_of }}{% endif %}</p>
     </div>
     {% if d.has_sales %}
     <nav class="period" aria-label="Period">
@@ -37,121 +34,128 @@
     {% endif %}
   </div>
 
-  <p class="quick">
-    <a class="button" href="/app/import">Import products</a>
-    <a class="button" href="/app/bills">Supplier bills{% if d.pending_bills %} <span class="count">{{ d.pending_bills }} to check</span>{% endif %}</a>
-  </p>
-
   {% if not d.has_sales %}
-  <div class="card empty">
+  <div class="empty">
     <h2>No sales yet</h2>
-    <p class="muted">Your dashboard fills in after the first sales: money in, profit, what to reorder and your best customers.
-      Start by <a href="/app/import">importing your products</a> or entering a <a href="/app/bills">supplier bill</a>.</p>
+    <p class="muted">Your dashboard fills in after the first sales: money in, profit, what to reorder and your best customers.</p>
+    <p class="quick"><a class="button" href="/app/import">Import your products</a><a class="button quiet-btn" href="/app/bills">Read a supplier bill</a></p>
   </div>
   {% else %}
 
-  <div class="cards kpis">
-    <div class="card kpi"><p class="kpi-label">Sales</p><p class="big-number">Rs {{ "{:,}".format(d.kpis.revenue.value) }}</p>{{ change("revenue") }}</div>
-    <div class="card kpi"><p class="kpi-label">Gross profit</p><p class="big-number">Rs {{ "{:,}".format(d.kpis.profit.value) }}</p>
-      {{ change("profit") }}{% if d.margin is not none %}<p class="muted small">{{ "%.0f"|format(d.margin * 100) }}% of sales</p>{% endif %}</div>
-    <div class="card kpi"><p class="kpi-label">Orders</p><p class="big-number">{{ "{:,}".format(d.kpis.orders.value) }}</p>{{ change("orders") }}</div>
-    <div class="card kpi"><p class="kpi-label">Average bill</p><p class="big-number">Rs {{ "{:,}".format(d.kpis.avg_bill.value) }}</p>{{ change("avg_bill") }}</div>
+  <div class="headline">
+    <p class="label">Sales in the last {{ d.days }} days</p>
+    <p class="figure num">{{ d.kpis.revenue.value|rs_short }}</p>
+    <p>{{ change("revenue") }} <span class="muted">on the {{ d.days }} days before</span><span class="full num">{{ d.kpis.revenue.value|rs }} exactly</span></p>
   </div>
 
-  <div class="card">
+  <div class="strip num">
+    <div><span class="label">Gross profit{% if d.margin is not none %}, {{ "%.0f"|format(d.margin * 100) }}%{% endif %}</span>
+      <span class="value">{{ d.kpis.profit.value|rs }}</span>{{ change("profit") }}</div>
+    <div><span class="label">Orders</span><span class="value">{{ d.kpis.orders.value|group }}</span>{{ change("orders") }}</div>
+    <div><span class="label">Average bill</span><span class="value">{{ d.kpis.avg_bill.value|rs }}</span>{{ change("avg_bill") }}</div>
+  </div>
+
+  <p class="quick">
+    <a class="button" href="/app/bills">Supplier bills{% if d.pending_bills %}<span class="count">{{ d.pending_bills }} to check</span>{% endif %}</a>
+    <a class="button quiet-btn" href="/app/import">Import products</a>
+  </p>
+
+  <section>
     <h2>Sales per day</h2>
-    <p class="muted small">Highest day: Rs {{ "{:,.0f}".format(charts.daily.max) }}. Tap or hover a bar for the day.</p>
+    <p class="muted small">Highest day: {{ charts.daily.max|rs }}. Tap or hover a bar for the day.</p>
     {{ bars(charts.daily, "Sales per day, last " ~ d.days ~ " days") }}
     <div class="chart-x muted small"><span>{{ d.start }}</span><span>{{ d.as_of }}</span></div>
     <details><summary class="small">Show as a table</summary>
       <div class="table-wrap"><table><thead><tr><th>Day</th><th class="num">Sales (Rs)</th></tr></thead><tbody>
-      {% for x in d.daily %}<tr><td>{{ x.day }}</td><td class="num">{{ "{:,}".format(x.revenue) }}</td></tr>{% endfor %}
+      {% for x in d.daily %}<tr><td>{{ x.day }}</td><td class="num">{{ x.revenue|group }}</td></tr>{% endfor %}
       </tbody></table></div>
     </details>
-  </div>
+  </section>
 
   <div class="dash-grid">
-    <div class="card">
+    <section>
       <h2>Stock alerts</h2>
       {% set c = d.stock.counts %}
-      <p>
-        <span class="tag bad">{{ c.get("out", 0) }} out of stock</span>
+      <p class="counts">
+        <span class="tag bad">{{ c.get("out", 0) }} finished</span>
         <span class="tag warn">{{ c.get("low", 0) }} running low</span>
         <span class="tag dead">{{ c.get("dead", 0) }} not selling</span>
       </p>
       {% if d.stock["items"] %}
-      <div class="table-wrap"><table>
-        <thead><tr><th>Product</th><th class="num">In stock</th><th class="num">Order</th></tr></thead>
-        <tbody>
-        {% for a in d.stock["items"][:8] %}
-          <tr>
-            <td>{{ a.name }}<br><span class="tag {{ 'bad' if a.status == 'out' else 'warn' if a.status == 'low' else 'dead' }}">{{ {"out": "out", "low": "low", "dead": "not selling"}[a.status] }}</span>
-              {% if a.status != "dead" %}<span class="muted small">sells ~{{ "%.0f"|format(a.forecast_7d) }} a week</span>{% endif %}</td>
-            <td class="num">{{ a.stock }}</td>
-            <td class="num">{% if a.suggested_order %}<b>{{ a.suggested_order }}</b>{% else %}-{% endif %}</td>
-          </tr>
+      <ul class="alerts">
+        {% for a in d.stock["items"][:5] %}
+          <li class="{{ a.status }}">
+            <span class="what">{{ a.name }}
+              <small>{% if a.status == "out" %}Finished.{% elif a.status == "low" %}{{ a.stock }} left.{% else %}{{ a.stock }} in stock, not selling.{% endif %}
+                {% if a.status != "dead" %}Sells about {{ "%.0f"|format(a.forecast_7d) }} a week.{% endif %}</small></span>
+            {% if a.suggested_order %}<span class="order num"><b>{{ a.suggested_order }}</b>to order</span>{% endif %}
+          </li>
         {% endfor %}
-        </tbody>
-      </table></div>
-      <p class="muted small">"Order" covers the next 2 weeks plus a safety margin (from the sales forecast).</p>
-      {% else %}<p class="ok-line">✅ Nothing to reorder.</p>{% endif %}
-    </div>
+      </ul>
+      {% set more = d.stock["items"][5:] %}
+      {% if more %}<details><summary class="small">Show {{ more|length }} more</summary><ul class="alerts">
+        {% for a in more %}<li class="{{ a.status }}"><span class="what">{{ a.name }}<small>{{ "Finished." if a.status == "out" else (a.stock ~ " left.") if a.status == "low" else (a.stock ~ " in stock, not selling.") }}</small></span>{% if a.suggested_order %}<span class="order num"><b>{{ a.suggested_order }}</b>to order</span>{% endif %}</li>{% endfor %}
+      </ul></details>{% endif %}
+      <p class="muted small">"To order" covers the next 2 weeks plus a safety margin, from the sales forecast.</p>
+      {% else %}<p class="ok-line">Nothing to reorder.</p>{% endif %}
+    </section>
 
-    <div class="card">
+    <section>
       <h2>Customers</h2>
       <table class="groups">
         <thead><tr><th>Group</th><th class="num">People</th><th>Share of spending</th></tr></thead>
         <tbody>
         {% for g in d.customers.groups %}
           <tr><td>{{ g.label }}</td><td class="num">{{ g.customers }}</td>
-            <td><span class="meter"><span style="width: {{ '%.1f'|format(g.share_of_spend * 100) }}%"></span></span> {{ "%.0f"|format(g.share_of_spend * 100) }}%</td></tr>
+            <td class="num"><span class="meter"><span style="width: {{ '%.1f'|format(g.share_of_spend * 100) }}%"></span></span>{{ "%.0f"|format(g.share_of_spend * 100) }}%</td></tr>
         {% endfor %}
         </tbody>
       </table>
       {% if d.customers.call_first %}
       <h3>Call first: good customers who stopped coming</h3>
-      <ul class="plain">
+      <ul class="people">
         {% for p in d.customers.call_first %}
-          <li><b>{{ p.name or "Customer" }}</b> · spent Rs {{ "{:,}".format(p.spent) }} in {{ p.visits }} visits · last came {{ p.days_since }} days ago
-            {% if p.phone %}<br><a href="tel:{{ p.phone|replace(' ', '') }}">{{ p.phone }}</a>{% endif %}</li>
+          <li><span>{{ p.name or "Customer" }}
+              <small class="num">Spent {{ p.spent|rs }} in {{ p.visits }} visits. Last came {{ p.days_since }} days ago.</small></span>
+            {% if p.phone %}<a class="call" href="tel:{{ p.phone|replace(' ', '') }}" aria-label="Call {{ p.name or 'customer' }}, {{ p.phone }}">Call</a>{% endif %}</li>
         {% endfor %}
       </ul>
       <p class="muted small">Offers for each group: <a href="/api/insights/offers?segment=at_risk">/api/insights/offers</a></p>
       {% endif %}
-    </div>
+    </section>
 
-    <div class="card">
+    <section>
       <h2>Top products</h2>
       <p class="muted small">Most money in the last {{ d.days }} days.</p>
-      <ol class="rank">
-        {% for p in d.top_products %}<li>{{ p.name }}<span class="muted small"> · {{ p.units }} sold · Rs {{ "{:,}".format(p.revenue) }} (profit {{ "{:,}".format(p.profit) }})</span></li>{% endfor %}
+      <ol class="rank num">
+        {% for p in d.top_products %}<li>{{ p.name }}<small>{{ p.units }} sold for {{ p.revenue|rs }}, profit {{ p.profit|rs }}</small></li>{% endfor %}
       </ol>
-    </div>
+    </section>
 
-    <div class="card">
+    <section>
       <h2>Slow products</h2>
       <p class="muted small">Fewest sold in the last {{ d.days }} days, with money stuck in stock (at cost).</p>
-      <ol class="rank">
-        {% for p in d.slow_products %}<li>{{ p.name }}<span class="muted small"> · {{ p.units }} sold · {{ p.stock }} in stock · Rs {{ "{:,}".format(p.stock_value) }} stuck</span></li>{% endfor %}
+      <ol class="rank num">
+        {% for p in d.slow_products %}<li>{{ p.name }}<small>{{ p.units }} sold, {{ p.stock }} in stock, {{ p.stock_value|rs }} stuck</small></li>{% endfor %}
       </ol>
-    </div>
+    </section>
   </div>
 
-  <div class="card">
+  <section>
     <h2>Profit by month</h2>
     {{ bars(charts.profit, "Gross profit per month", "short") }}
     <div class="chart-months muted small" style="grid-template-columns: repeat({{ d.pnl|length }}, 1fr)">{% for m in d.pnl %}<span>{{ m.month }}</span>{% endfor %}</div>
-    <div class="table-wrap"><table>
+    <div class="table-wrap"><table class="num">
       <thead><tr><th>Month</th><th class="num">Sales</th><th class="num">Profit</th><th class="num">Margin</th><th class="num">Paid to suppliers</th></tr></thead>
       <tbody>
       {% for m in d.pnl %}
-        <tr><td>{{ m.month }}</td><td class="num">{{ "{:,}".format(m.revenue) }}</td><td class="num">{{ "{:,}".format(m.gross_profit) }}</td>
-          <td class="num">{{ "%.0f%%"|format(m.gross_margin * 100) if m.gross_margin is not none else "-" }}</td><td class="num">{{ "{:,}".format(m.paid_to_suppliers) }}</td></tr>
+        <tr><td>{{ m.month }}</td><td class="num">{{ m.revenue|group }}</td><td class="num">{{ m.gross_profit|group }}</td>
+          <td class="num">{{ "%.0f%%"|format(m.gross_margin * 100) if m.gross_margin is not none else "-" }}</td><td class="num">{{ m.paid_to_suppliers|group }}</td></tr>
       {% endfor %}
       </tbody>
     </table></div>
     <p class="muted small">Profit = sales minus each product's current cost price. "Paid to suppliers" counts confirmed bills only.</p>
-  </div>
+  </section>
   {% endif %}
-</section>
+</div>
 {% endblock %}
