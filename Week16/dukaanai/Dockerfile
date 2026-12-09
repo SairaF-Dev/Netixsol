@@ -4,6 +4,9 @@ FROM python:3.11-slim
 WORKDIR /srv
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 
+# LightGBM (forecasting) needs the OpenMP runtime, which the slim image does not have.
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
+
 # Install dependencies first: Docker caches this layer, so code changes rebuild fast.
 COPY pyproject.toml ./
 RUN mkdir app && touch app/__init__.py && pip install --no-cache-dir . && pip uninstall -y dukaanai && rm -rf app

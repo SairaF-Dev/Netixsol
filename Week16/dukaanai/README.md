@@ -27,6 +27,7 @@ Tests: 53 pass (`pytest`), all run in CI.
 | [docs/cost_per_business.md](docs/cost_per_business.md) | cost per shop per month (`python -m tools.cost_model --write`) |
 | [docs/onboarding_time.md](docs/onboarding_time.md) | measured onboarding times |
 | [docs/synthetic_data.md](docs/synthetic_data.md) | the synthetic shops and the patterns hidden in them |
+| [docs/forecast_eval.md](docs/forecast_eval.md) | Day 2: forecast accuracy (WAPE), seasonal naive vs LightGBM, stock alerts |
 
 ## Run it
 
@@ -63,7 +64,7 @@ docker compose up -d db
 | `docker/initdb/` | SQL that creates the limited database user the app runs as |
 | `seed/` | Synthetic data generator (`python -m seed`) |
 | `data/` | Generated bill images + ground truth, data summary |
-| `tools/` | Reports: onboarding time, cost per shop |
+| `tools/` | Reports: onboarding time, cost per shop, forecast evaluation |
 | `tests/` | pytest, including the tenant isolation tests |
 | `docs/` | PRD, personas, architecture, ADRs, ER diagram |
 
@@ -126,6 +127,24 @@ The "Done" screen is from a quick scripted run (8 s), not one of the measured ru
 `python -m seed` builds 3 demo shops (boutique, mobile shop, bakery/grocery): 126 products, 550 customers,
 24,653 sales over 10 months, 36 supplier bills with images and ground truth. It then loads them through RLS.
 Details, demo logins and the patterns hidden in the data: [docs/synthetic_data.md](docs/synthetic_data.md).
+
+## Demand forecasting and stock alerts (Day 2)
+
+For each product, `app/forecast.py` predicts the units sold on each of the next 28 days.
+- **Model:** one LightGBM model per shop, trained on that shop's own sales.
+- **Inputs:** recent sales, the weekday, and the Pakistani calendar (days until Eid ul-Fitr / Eid ul-Adha,
+  Ramadan, sale days).
+- **Baseline:** seasonal naive ("next week = last week").
+
+| Endpoint | What |
+|---|---|
+| `GET /api/forecast/stock` | every product: out / low / dead / overstock / ok, reorder point, suggested order |
+| `GET /api/forecast/products/{id}` | last 8 weeks of sales + 28-day forecast for one product |
+
+Accuracy (28-day backtests before Eid ul-Adha and in November, weekly WAPE, lower is better):
+**LightGBM 29.9% vs seasonal naive 36.3%**, better in all 6 backtests. All 6 planted dead-stock products
+and all planted low-stock products are flagged. Details and honest limits: [docs/forecast_eval.md](docs/forecast_eval.md)
+(`python -m tools.forecast_eval --write`, about 25 s).
 
 ## Secrets
 
