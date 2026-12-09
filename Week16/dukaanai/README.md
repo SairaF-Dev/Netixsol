@@ -28,6 +28,7 @@ Tests: 53 pass (`pytest`), all run in CI.
 | [docs/onboarding_time.md](docs/onboarding_time.md) | measured onboarding times |
 | [docs/synthetic_data.md](docs/synthetic_data.md) | the synthetic shops and the patterns hidden in them |
 | [docs/forecast_eval.md](docs/forecast_eval.md) | Day 2: forecast accuracy (WAPE), seasonal naive vs LightGBM, stock alerts |
+| [docs/segments_reco_eval.md](docs/segments_reco_eval.md) | Day 2: customer groups (RFM), recommendations (Precision@5 vs popularity), offers |
 
 ## Run it
 
@@ -64,7 +65,7 @@ docker compose up -d db
 | `docker/initdb/` | SQL that creates the limited database user the app runs as |
 | `seed/` | Synthetic data generator (`python -m seed`) |
 | `data/` | Generated bill images + ground truth, data summary |
-| `tools/` | Reports: onboarding time, cost per shop, forecast evaluation |
+| `tools/` | Reports: onboarding time, cost per shop, forecast and recommendation evaluations |
 | `tests/` | pytest, including the tenant isolation tests |
 | `docs/` | PRD, personas, architecture, ADRs, ER diagram |
 
@@ -145,6 +146,39 @@ Accuracy (28-day backtests before Eid ul-Adha and in November, weekly WAPE, lowe
 **LightGBM 29.9% vs seasonal naive 36.3%**, better in all 6 backtests. All 6 planted dead-stock products
 and all planted low-stock products are flagged. Details and honest limits: [docs/forecast_eval.md](docs/forecast_eval.md)
 (`python -m tools.forecast_eval --write`, about 25 s).
+
+## Customer groups, recommendations and offers (Day 2)
+
+**Customer groups (RFM):** `app/segments.py` puts every customer in one group:
+- **VIP**: top 20% of the shop's customers for both visits and spend
+- **Regular**: comes more often than most
+- **Occasional**: everyone else who is still active
+- **At risk**: has stayed away much longer than their own usual gap between visits
+- **New**: first purchase in the last 45 days
+
+The scores are relative to each shop, so the same rules work for a bakery and a boutique.
+
+**Recommendations:** `app/recommend.py` learns from the shop's sales.
+- **Usual products:** the customer's own history.
+- **Something new:** what is trending now that they haven't bought yet.
+- **Bought together:** pairs that often appear in the same sale (phone → cover, bread → eggs).
+
+**Offers:** `app/offers.py` writes one suggested message per customer, based on their group.
+
+| Endpoint | What |
+|---|---|
+| `GET /api/insights/segments` | group counts + every customer's group, visits, spend, days since last purchase |
+| `GET /api/insights/customers/{id}` | their usual products, new suggestions, and a suggested offer |
+| `GET /api/insights/products/{id}/bought-together` | what to offer at the counter with this product |
+| `GET /api/insights/offers?segment=at_risk` | suggested offer messages for a group |
+
+Results (synthetic data, two monthly test periods):
+- **Groups:** match the planted groups for **88%** of customers.
+- **Next-month buys:** own history **0.322** Precision@5 vs **0.242** for popularity.
+- **Completing a basket:** bought together **0.52** hit rate vs **0.38**.
+- **Never-bought products:** no method beat popularity, as reported.
+
+Details: [docs/segments_reco_eval.md](docs/segments_reco_eval.md) (`python -m tools.reco_eval --write`).
 
 ## Secrets
 
