@@ -28,7 +28,7 @@ from app.accounts import EmailTaken, LoginFailed, authenticate, create_owner_acc
 from app.catalog_import import STARTER_TEMPLATES, parse_products_csv, sample_csv
 from app.config import get_settings
 from app.deps import Tenant, page_tenant
-from app.models import Business, Customer, Product
+from app.models import Business, Product
 from app.security import COOKIE_NAME, create_token, create_wizard_ticket, read_wizard_ticket
 
 router = APIRouter(include_in_schema=False)
@@ -412,27 +412,3 @@ def step_done(request: Request, tenant: Tenant = Depends(page_tenant)):
         seconds = int((business.onboarding_completed_at - business.onboarding_started_at).total_seconds())
     products = tenant.session.scalar(select(func.count()).select_from(Product))
     return _render(request, "onboarding/done.html", business=business, seconds=seconds, products=products)
-
-
-# ---------------- shop home (the real dashboard comes on Day 2) ----------------
-
-
-@router.get("/app", response_class=HTMLResponse)
-def home(request: Request, tenant: Tenant = Depends(page_tenant)):
-    session = tenant.session
-    products = session.scalar(select(func.count()).select_from(Product))
-    low_stock = session.scalar(
-        select(func.count())
-        .select_from(Product)
-        .where(Product.stock_qty <= Product.reorder_level, Product.is_active)
-    )
-    customers = session.scalar(select(func.count()).select_from(Customer))
-    return _render(
-        request,
-        "home.html",
-        business=_business(tenant),
-        role=tenant.role,
-        products=products,
-        low_stock=low_stock,
-        customers=customers,
-    )

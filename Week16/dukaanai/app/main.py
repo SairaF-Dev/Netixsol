@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.db import get_session
 from app.deps import LoginRequired
-from app.routes import auth, bills, catalog, customer_insights, insights, pages, shop
+from app.routes import auth, bills, catalog, customer_insights, dashboard, insights, pages, shop
 
 app = FastAPI(title="DukaanAI", version="0.1.0")
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
@@ -22,6 +22,8 @@ app.include_router(bills.api)
 app.include_router(bills.pages)
 app.include_router(catalog.api)
 app.include_router(catalog.pages)
+app.include_router(dashboard.api)
+app.include_router(dashboard.pages)
 app.include_router(pages.router)
 
 

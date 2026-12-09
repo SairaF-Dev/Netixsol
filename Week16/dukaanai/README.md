@@ -15,6 +15,18 @@ Week 16 final capstone. All data is synthetic; payments are in test mode; no rea
 
 Tests: 53 pass (`pytest`), all run in CI.
 
+## Day 2 status
+
+| Brief task | Done | Evidence |
+|---|---|---|
+| 1. Catalogue import | yes | Excel/CSV with AI column mapping + price-list photos, review and duplicate checks; **10 photos: 107/107 products right**, sheet columns AI 54/54 vs rules 32/54 ([report](docs/import_eval.md)) |
+| 2. Bills → bookkeeping | yes | Gemini reads bills, totals checked in code, stock changes only after owner confirms, monthly P&L; **36 bills: every field right**, 3/3 wrong totals caught ([report](docs/bill_eval.md)) |
+| 3. Demand forecasting | yes | LightGBM vs seasonal naive with Eid/sale features, reorder point, low/dead stock; **weekly WAPE 29.9% vs 36.3%** ([report](docs/forecast_eval.md)) |
+| 4. Segments + recommendations | yes | RFM groups, bought-together, offers per group; **Precision@5 0.322 vs popularity 0.242** ([report](docs/segments_reco_eval.md)) |
+| 5. Owner dashboard | yes | `/app`: sales, profit, top/slow products, stock alerts, customer groups; works on a phone ([screenshots](#owner-dashboard-day-2)) |
+
+Tests: 94 pass (`pytest`), all run in CI. The AI is a fake client in tests, so CI needs no Gemini key.
+
 ## Documents
 
 | Document | What it covers |
@@ -30,6 +42,7 @@ Tests: 53 pass (`pytest`), all run in CI.
 | [docs/forecast_eval.md](docs/forecast_eval.md) | Day 2: forecast accuracy (WAPE), seasonal naive vs LightGBM, stock alerts |
 | [docs/segments_reco_eval.md](docs/segments_reco_eval.md) | Day 2: customer groups (RFM), recommendations (Precision@5 vs popularity), offers |
 | [docs/bill_eval.md](docs/bill_eval.md) | Day 2: reading supplier bills with Gemini: field accuracy on 36 bills, total checks |
+| [docs/import_eval.md](docs/import_eval.md) | Day 2: catalogue import: 10 price-list photos and 12 messy spreadsheets, AI vs rules |
 
 ## Run it
 
@@ -244,6 +257,26 @@ or **a photo of your rate list** (handwritten is fine).
 The photos are generated with handwriting fonts, not real handwriting, so 100% is an upper bound (see the
 limits in the report). Test data: `python -m seed.import_samples`; report:
 `python -m tools.import_eval --offline --write` (uses the saved AI answers in `data/imports/extractions/`).
+
+## Owner dashboard (Day 2)
+
+The shop's home page, http://localhost:8016/app, for the last **7, 30 or 90 days** (owner and staff):
+
+- **Sales, gross profit, orders, average bill**, each with the change against the period before;
+- **sales per day** (tap a bar for the day; "Show as a table" for the numbers);
+- **stock alerts** from the forecast: out of stock, running low (with how many to order), not selling;
+- **customer groups** with their share of spending, and the at-risk customers worth calling first;
+- **top products** (most money) and **slow products** (fewest sold, money stuck in stock);
+- **profit by month** with what was paid to suppliers (confirmed bills);
+- links to import products and to supplier bills waiting to be checked.
+
+The same numbers as JSON: `GET /api/dashboard?days=30`. The first visit after new sales takes about 4 seconds
+(the forecast model is trained again); after that it is cached. The numbers are checked in
+`tests/test_dashboard.py` against the raw sales, and only the shop's own data is used (RLS).
+
+| Computer | Phone |
+|---|---|
+| <img src="docs/screenshots/7-dashboard.png" width="420"> | <img src="docs/screenshots/8-dashboard-phone.png" width="200"> |
 
 ## Secrets
 
