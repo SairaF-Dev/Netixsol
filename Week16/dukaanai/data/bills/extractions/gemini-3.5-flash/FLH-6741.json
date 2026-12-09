@@ -1,0 +1,39 @@
+{
+ "reading": {
+  "supplier": "Faisalabad Lawn House",
+  "bill_no": "FLH-6741",
+  "date": "2026-02-02",
+  "items": [
+   {
+    "description": "Kids Frock - Lilac (6-8 y)",
+    "qty": 15,
+    "unit_cost": 1243.0,
+    "amount": 18645.0,
+    "product_sku": "NB-KID-02"
+   },
+   {
+    "description": "Cigarette Pants - Black",
+    "qty": 7,
+    "unit_cost": 768.0,
+    "amount": 5376.0,
+    "product_sku": "NB-TRS-02"
+   },
+   {
+    "description": "Lawn 3-Pc Printed - Mehtab",
+    "qty": 12,
+    "unit_cost": 3748.0,
+    "amount": 44976.0,
+    "product_sku": "NB-LWN-04"
+   }
+  ],
+  "printed_total": 68997.0
+ },
+ "info": {
+  "model": "gemini-3.5-flash",
+  "attempts": 1,
+  "seconds": 8.9,
+  "input_tokens": 2009,
+  "output_tokens": 183
+ },
+ "error": null
+}

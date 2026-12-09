@@ -1,0 +1,39 @@
+{
+ "reading": {
+  "supplier": "Saddar Mobile Wholesale",
+  "bill_no": "SMW-7889",
+  "date": "2026-02-01",
+  "items": [
+   {
+    "description": "iPhone 13 128GB (PTA)",
+    "qty": 5,
+    "unit_cost": 170335.0,
+    "amount": 851675.0,
+    "product_sku": "MZ-PH-IP13"
+   },
+   {
+    "description": "Redmi 14C (6/128)",
+    "qty": 4,
+    "unit_cost": 33325.0,
+    "amount": 133300.0,
+    "product_sku": "MZ-PH-RDM14"
+   },
+   {
+    "description": "Tecno Spark 30 (8/256)",
+    "qty": 5,
+    "unit_cost": 41875.0,
+    "amount": 209375.0,
+    "product_sku": "MZ-PH-TSP30"
+   }
+  ],
+  "printed_total": 1194350.0
+ },
+ "info": {
+  "model": "gemini-3.5-flash",
+  "attempts": 1,
+  "seconds": 27.7,
+  "input_tokens": 1921,
+  "output_tokens": 204
+ },
+ "error": null
+}

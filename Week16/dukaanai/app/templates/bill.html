@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Bill {{ bill.bill_no or "" }} · {{ business.name }}{% endblock %}
+{% block nav %}<a href="/app/bills">← Bills</a>{% endblock %}
+{% block content %}
+<section class="panel">
+  {% set pending = bill.status == "pending" %}
+  <h1>{{ bill.supplier_name or "Supplier bill" }} {% if bill.bill_no %}<span class="muted">#{{ bill.bill_no }}</span>{% endif %}</h1>
+  {% if request.query_params.get("confirmed") %}
+    <div class="alert ok">Confirmed. The quantities were added to stock and cost prices updated.</div>
+  {% endif %}
+  {% if not pending %}
+    <p><span class="tag ok">confirmed</span> {% if bill.confirmed_at %}<span class="muted small">{{ bill.confirmed_at[:16].replace("T", " ") }}</span>{% endif %}</p>
+  {% else %}
+    <p class="muted">Read by AI. Please check every line against the photo, fix anything wrong, then confirm.
+      Stock changes only when you confirm.</p>
+  {% endif %}
+
+  {% if bill.checks %}
+  <ul class="checks">
+    {% for c in bill.checks %}<li class="{{ c.level }}">{{ "⛔" if c.level == "error" else "⚠️" }} {{ c.msg }}</li>{% endfor %}
+  </ul>
+  {% elif pending %}
+  <p class="ok-line">✅ All checks passed: the lines add up to the printed total.</p>
+  {% endif %}
+
+  <div class="bill-grid">
+    {% if bill.has_image %}
+    <a class="bill-photo" href="/api/bills/{{ bill.id }}/image" target="_blank"><img src="/api/bills/{{ bill.id }}/image" alt="Bill photo"></a>
+    {% endif %}
+
+    <form method="post" action="/app/bills/{{ bill.id }}/confirm">
+      <input type="hidden" name="lines" value="{{ bill["items"]|length }}">
+      <div class="cards two">
+        <div><label for="supplier">Supplier</label><input id="supplier" name="supplier" value="{{ bill.supplier_name or '' }}" {{ "" if pending else "disabled" }} required></div>
+        <div><label for="bill_no">Bill number</label><input id="bill_no" name="bill_no" value="{{ bill.bill_no or '' }}" {{ "" if pending else "disabled" }}></div>
+        <div><label for="bill_date">Date</label><input id="bill_date" name="bill_date" type="date" value="{{ bill.bill_date }}" {{ "" if pending else "disabled" }} required></div>
+        <div><label for="total">Printed total (Rs)</label><input id="total" name="total" class="num" value="{{ '%.0f'|format(bill.total) }}" {{ "" if pending else "disabled" }} required></div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="lines">
+          <thead><tr><th>Item as printed</th><th>Qty</th><th>Cost (Rs)</th><th>Product in your shop</th>{% if pending %}<th>Skip</th>{% endif %}</tr></thead>
+          <tbody>
+          {% for it in bill["items"] %}
+            {% set i = loop.index0 %}
+            <tr>
+              <td><input name="desc_{{ i }}" value="{{ it.description }}" {{ "" if pending else "disabled" }}></td>
+              <td><input class="num small-num" name="qty_{{ i }}" value="{{ it.qty }}" inputmode="numeric" {{ "" if pending else "disabled" }}></td>
+              <td><input class="num" name="cost_{{ i }}" value="{{ '%.0f'|format(it.unit_cost) }}" inputmode="decimal" {{ "" if pending else "disabled" }}></td>
+              <td>
+                <select name="product_{{ i }}" {{ "" if pending else "disabled" }}>
+                  <option value="">- not a stock item -</option>
+                  {% for p in products %}<option value="{{ p.id }}" {{ "selected" if p.id == it.product_id }}>{{ p.label }}</option>{% endfor %}
+                </select>
+              </td>
+              {% if pending %}<td><input type="checkbox" name="drop_{{ i }}" aria-label="Skip line {{ loop.index }}"></td>{% endif %}
+            </tr>
+          {% endfor %}
+          </tbody>
+          <tfoot><tr><th>Lines add up to</th><th></th><th class="num">{{ "{:,.0f}".format(bill.lines_total) }}</th><th colspan="2"></th></tr></tfoot>
+        </table>
+      </div>
+
+      {% if pending %}
+        {% if role == "owner" %}
+          {% if bill.checks|selectattr("level", "equalto", "error")|list %}
+          <label class="choice"><input type="checkbox" name="accept_warnings" value="1"> I checked the problems above and want to confirm anyway</label>
+          {% endif %}
+          <button class="button" type="submit">Confirm and add to stock</button>
+        {% else %}
+          <p class="muted">Only the shop owner can confirm a bill.</p>
+        {% endif %}
+      {% endif %}
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,68 @@
+{
+ "reading": {
+  "supplier": "City Wholesale Grocers",
+  "bill_no": "CWG-7227",
+  "date_printed": "06/11/2026",
+  "date": "2026-11-06",
+  "items": [
+   {
+    "description": "Chicken Patty",
+    "qty": 34,
+    "unit_cost": 69.0,
+    "amount": 2346.0,
+    "product_sku": "HB-PTY-01"
+   },
+   {
+    "description": "Nan Khatai 250g",
+    "qty": 33,
+    "unit_cost": 227.0,
+    "amount": 7491.0,
+    "product_sku": "HB-NKH-01"
+   },
+   {
+    "description": "Chocolate Doughnut",
+    "qty": 34,
+    "unit_cost": 76.0,
+    "amount": 2584.0,
+    "product_sku": "HB-DNT-01"
+   },
+   {
+    "description": "Plain Rusk 300g",
+    "qty": 34,
+    "unit_cost": 173.0,
+    "amount": 5882.0,
+    "product_sku": "HB-RSK-02"
+   },
+   {
+    "description": "Cola 1.5L",
+    "qty": 40,
+    "unit_cost": 170.0,
+    "amount": 6800.0,
+    "product_sku": "HB-CLD-01"
+   },
+   {
+    "description": "Cream Roll",
+    "qty": 20,
+    "unit_cost": 40.0,
+    "amount": 800.0,
+    "product_sku": "HB-CRL-01"
+   },
+   {
+    "description": "Vegetable Patty",
+    "qty": 36,
+    "unit_cost": 51.0,
+    "amount": 1836.0,
+    "product_sku": "HB-PTY-02"
+   }
+  ],
+  "printed_total": 27739.0
+ },
+ "info": {
+  "model": "gemini-3.5-flash-lite",
+  "attempts": 1,
+  "seconds": 2.7,
+  "input_tokens": 1900,
+  "output_tokens": 541
+ },
+ "error": null
+}

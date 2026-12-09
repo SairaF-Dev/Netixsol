@@ -1,0 +1,54 @@
+{
+ "reading": {
+  "supplier": "Gulberg Embroidery Works",
+  "bill_no": "GEW-3424",
+  "date_printed": "16-10-26",
+  "date": "2026-10-16",
+  "items": [
+   {
+    "description": "Printed Lawn Dupatta",
+    "qty": 15,
+    "unit_cost": 606.0,
+    "amount": 9090.0,
+    "product_sku": "NB-DUP-02"
+   },
+   {
+    "description": "Emb. Chiffon Formal - Noor Jahan",
+    "qty": 7,
+    "unit_cost": 4825.0,
+    "amount": 33775.0,
+    "product_sku": "NB-FRM-04"
+   },
+   {
+    "description": "Embroidered Chiffon Formal - Sitar",
+    "qty": 7,
+    "unit_cost": 4484.0,
+    "amount": 31388.0,
+    "product_sku": "NB-FRM-08"
+   },
+   {
+    "description": "Emb. Chiffon Formal Zardozi",
+    "qty": 13,
+    "unit_cost": 7961.0,
+    "amount": 103493.0,
+    "product_sku": "NB-FRM-06"
+   },
+   {
+    "description": "Embroidered Chiffon Formal - Shahi",
+    "qty": 6,
+    "unit_cost": 6315.0,
+    "amount": 37890.0,
+    "product_sku": "NB-FRM-05"
+   }
+  ],
+  "printed_total": 215636.0
+ },
+ "info": {
+  "model": "gemini-3.5-flash-lite",
+  "attempts": 1,
+  "seconds": 11.6,
+  "input_tokens": 2016,
+  "output_tokens": 439
+ },
+ "error": null
+}

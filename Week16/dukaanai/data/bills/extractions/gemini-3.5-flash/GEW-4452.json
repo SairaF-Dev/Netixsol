@@ -1,0 +1,67 @@
+{
+ "reading": {
+  "supplier": "Gulberg Embroidery Works",
+  "bill_no": "GEW-4452",
+  "date": "2026-08-01",
+  "items": [
+   {
+    "description": "Emb. Chiffon Formal - Baraat",
+    "qty": 10,
+    "unit_cost": 8189.0,
+    "amount": 81890.0,
+    "product_sku": "NB-FRM-02"
+   },
+   {
+    "description": "Emb. Chiffon Formal - Mehndi",
+    "qty": 10,
+    "unit_cost": 5906.0,
+    "amount": 59060.0,
+    "product_sku": "NB-FRM-01"
+   },
+   {
+    "description": "Silk Stole",
+    "qty": 15,
+    "unit_cost": 779.0,
+    "amount": 11685.0,
+    "product_sku": "NB-DUP-04"
+   },
+   {
+    "description": "Embroidered Chiffon Formal Noor Ja",
+    "qty": 14,
+    "unit_cost": 4896.0,
+    "amount": 68544.0,
+    "product_sku": "NB-FRM-04"
+   },
+   {
+    "description": "Embroidered Chiffon Formal - Sitar",
+    "qty": 5,
+    "unit_cost": 4480.0,
+    "amount": 22400.0,
+    "product_sku": "NB-FRM-08"
+   },
+   {
+    "description": "Printed Lawn Dupatta",
+    "qty": 5,
+    "unit_cost": 614.0,
+    "amount": 3070.0,
+    "product_sku": "NB-DUP-02"
+   },
+   {
+    "description": "Embroidered Net Dupatta",
+    "qty": 6,
+    "unit_cost": 1285.0,
+    "amount": 7710.0,
+    "product_sku": "NB-DUP-03"
+   }
+  ],
+  "printed_total": 254359.0
+ },
+ "info": {
+  "model": "gemini-3.5-flash",
+  "attempts": 1,
+  "seconds": 7.2,
+  "input_tokens": 2014,
+  "output_tokens": 346
+ },
+ "error": null
+}

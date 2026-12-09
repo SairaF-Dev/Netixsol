@@ -1,0 +1,40 @@
+{
+ "reading": {
+  "supplier": "Karachi Flour & Grain Co.",
+  "bill_no": "KFG-6389",
+  "date_printed": "20/09/2026",
+  "date": "2026-09-20",
+  "items": [
+   {
+    "description": "Pakora Mix 500g",
+    "qty": 10,
+    "unit_cost": 182.0,
+    "amount": 1820.0,
+    "product_sku": "HB-PKM-01"
+   },
+   {
+    "description": "Sugar 1kg",
+    "qty": 26,
+    "unit_cost": 158.0,
+    "amount": 4108.0,
+    "product_sku": "HB-SGR-01"
+   },
+   {
+    "description": "C.Oil 5L Tin",
+    "qty": 34,
+    "unit_cost": 2452.0,
+    "amount": 83368.0,
+    "product_sku": "HB-OIL-05"
+   }
+  ],
+  "printed_total": 89296.0
+ },
+ "info": {
+  "model": "gemini-3.5-flash-lite",
+  "attempts": 1,
+  "seconds": 2.2,
+  "input_tokens": 1895,
+  "output_tokens": 293
+ },
+ "error": null
+}

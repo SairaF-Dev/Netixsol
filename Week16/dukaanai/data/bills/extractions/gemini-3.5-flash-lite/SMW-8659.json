@@ -1,0 +1,40 @@
+{
+ "reading": {
+  "supplier": "Saddar Mobile Wholesale",
+  "bill_no": "SMW-8659",
+  "date_printed": "23/04/2026",
+  "date": "2026-04-23",
+  "items": [
+   {
+    "description": "Redmi 14C (6/128)",
+    "qty": 4,
+    "unit_cost": 33679.0,
+    "amount": 134716.0,
+    "product_sku": "MZ-PH-RDM14"
+   },
+   {
+    "description": "Infinix Hot 50 (8/128)",
+    "qty": 5,
+    "unit_cost": 38626.0,
+    "amount": 193130.0,
+    "product_sku": "MZ-PH-INF50"
+   },
+   {
+    "description": "iPhone 13 128GB (PTA)",
+    "qty": 6,
+    "unit_cost": 172986.0,
+    "amount": 1037916.0,
+    "product_sku": "MZ-PH-IP13"
+   }
+  ],
+  "printed_total": 1365852.0
+ },
+ "info": {
+  "model": "gemini-3.5-flash-lite",
+  "attempts": 1,
+  "seconds": 2.1,
+  "input_tokens": 1935,
+  "output_tokens": 323
+ },
+ "error": null
+}

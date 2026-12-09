@@ -1,0 +1,47 @@
+{
+ "reading": {
+  "supplier": "Gulberg Embroidery Works",
+  "bill_no": "GEW-2497",
+  "date_printed": "28/02/2026",
+  "date": "2026-02-28",
+  "items": [
+   {
+    "description": "Emb. Chiffon Formal - Zardozi",
+    "qty": 11,
+    "unit_cost": 7631.0,
+    "amount": 83941.0,
+    "product_sku": "NB-FRM-06"
+   },
+   {
+    "description": "Embroidered Chiffon Formal - Walim",
+    "qty": 12,
+    "unit_cost": 9930.0,
+    "amount": 119160.0,
+    "product_sku": "NB-FRM-03"
+   },
+   {
+    "description": "Embroidered Chiffon Formal Sitara",
+    "qty": 6,
+    "unit_cost": 4726.0,
+    "amount": 28356.0,
+    "product_sku": "NB-FRM-08"
+   },
+   {
+    "description": "Chiffon Dupatta - Plain",
+    "qty": 7,
+    "unit_cost": 460.0,
+    "amount": 3220.0,
+    "product_sku": "NB-DUP-01"
+   }
+  ],
+  "printed_total": 234677.0
+ },
+ "info": {
+  "model": "gemini-3.5-flash-lite",
+  "attempts": 1,
+  "seconds": 4.2,
+  "input_tokens": 2016,
+  "output_tokens": 373
+ },
+ "error": null
+}

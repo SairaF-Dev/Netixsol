@@ -1,0 +1,47 @@
+{
+ "reading": {
+  "supplier": "Karachi Flour & Grain Co.",
+  "bill_no": "KFG-9919",
+  "date_printed": "19 Apr 2026",
+  "date": "2026-04-19",
+  "items": [
+   {
+    "description": "Dates (Khajoor) 500g",
+    "qty": 27,
+    "unit_cost": 479.0,
+    "amount": 12933.0,
+    "product_sku": "HB-DTS-01"
+   },
+   {
+    "description": "Daal Masoor 1kg",
+    "qty": 24,
+    "unit_cost": 285.0,
+    "amount": 6840.0,
+    "product_sku": "HB-DAL-01"
+   },
+   {
+    "description": "Pakora Mix 500g",
+    "qty": 10,
+    "unit_cost": 183.0,
+    "amount": 1830.0,
+    "product_sku": "HB-PKM-01"
+   },
+   {
+    "description": "Chakki Atta 5kg",
+    "qty": 18,
+    "unit_cost": 862.0,
+    "amount": 15516.0,
+    "product_sku": "HB-ATA-01"
+   }
+  ],
+  "printed_total": 37119.0
+ },
+ "info": {
+  "model": "gemini-3.5-flash-lite",
+  "attempts": 1,
+  "seconds": 5.2,
+  "input_tokens": 1917,
+  "output_tokens": 366
+ },
+ "error": null
+}

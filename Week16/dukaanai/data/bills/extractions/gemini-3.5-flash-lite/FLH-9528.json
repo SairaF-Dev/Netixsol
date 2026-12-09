@@ -1,0 +1,61 @@
+{
+ "reading": {
+  "supplier": "Faisalabad Lawn House",
+  "bill_no": "FLH-9528",
+  "date_printed": "20-04-26",
+  "date": "2026-04-20",
+  "items": [
+   {
+    "description": "Lawn 3-Pc Printed Chandni",
+    "qty": 5,
+    "unit_cost": 2864.0,
+    "amount": 14320.0,
+    "product_sku": "NB-LWN-02"
+   },
+   {
+    "description": "Lawn 3-Pc Printed - Roshni",
+    "qty": 7,
+    "unit_cost": 2389.0,
+    "amount": 16723.0,
+    "product_sku": "NB-LWN-11"
+   },
+   {
+    "description": "Lawn 3-Pc Printed Firozi",
+    "qty": 8,
+    "unit_cost": 2542.0,
+    "amount": 20336.0,
+    "product_sku": "NB-LWN-06"
+   },
+   {
+    "description": "Lawn 3-Pc Printed Bahar-e-Lahore",
+    "qty": 13,
+    "unit_cost": 2799.0,
+    "amount": 36387.0,
+    "product_sku": "NB-LWN-12"
+   },
+   {
+    "description": "Lawn 3-Pc Printed Rang Rez",
+    "qty": 6,
+    "unit_cost": 2024.0,
+    "amount": 12144.0,
+    "product_sku": "NB-LWN-05"
+   },
+   {
+    "description": "Kids Frock Peach (3-5 y)",
+    "qty": 7,
+    "unit_cost": 987.0,
+    "amount": 6909.0,
+    "product_sku": "NB-KID-01"
+   }
+  ],
+  "printed_total": 106819.0
+ },
+ "info": {
+  "model": "gemini-3.5-flash-lite",
+  "attempts": 1,
+  "seconds": 6.0,
+  "input_tokens": 2023,
+  "output_tokens": 520
+ },
+ "error": null
+}

@@ -29,6 +29,7 @@ Tests: 53 pass (`pytest`), all run in CI.
 | [docs/synthetic_data.md](docs/synthetic_data.md) | the synthetic shops and the patterns hidden in them |
 | [docs/forecast_eval.md](docs/forecast_eval.md) | Day 2: forecast accuracy (WAPE), seasonal naive vs LightGBM, stock alerts |
 | [docs/segments_reco_eval.md](docs/segments_reco_eval.md) | Day 2: customer groups (RFM), recommendations (Precision@5 vs popularity), offers |
+| [docs/bill_eval.md](docs/bill_eval.md) | Day 2: reading supplier bills with Gemini: field accuracy on 36 bills, total checks |
 
 ## Run it
 
@@ -179,6 +180,39 @@ Results (synthetic data, two monthly test periods):
 - **Never-bought products:** no method beat popularity, as reported.
 
 Details: [docs/segments_reco_eval.md](docs/segments_reco_eval.md) (`python -m tools.reco_eval --write`).
+
+## Supplier bills → stock and profit (Day 2)
+
+1. **Photo:** at http://localhost:8016/app/bills, take or upload a photo of a supplier's bill.
+2. **AI reads it:** Gemini (`gemini-3.5-flash-lite`, through `app/llm.py`) returns the supplier, bill number,
+   date and lines. It picks each line's product from **this shop's** catalogue.
+3. **Checks (plain Python, no AI):** do the lines add up to the printed total? Is the date sensible?
+   Is every line matched to a product? Was this bill already entered?
+4. **Owner confirms:** the bill stays *pending* until the **owner** checks it next to the photo, fixes
+   anything wrong and confirms. Only then does stock go up and each product's cost price update.
+   Staff can upload but not confirm.
+5. **Profit and loss:** `GET /api/reports/pnl` shows, per month, sales, cost of goods sold, gross profit
+   and money paid to suppliers.
+
+| Endpoint | What |
+|---|---|
+| `POST /api/bills` (photo) | AI reads the bill; saved as pending with its checks |
+| `GET /api/bills`, `GET /api/bills/{id}` | list / one bill with lines, matched products, checks |
+| `POST /api/bills/{id}/confirm` | owner only: corrected bill → stock and cost prices updated |
+| `GET /api/reports/pnl?months=6` | monthly sales, cost of goods sold, gross profit, paid to suppliers |
+
+**Accuracy (36 synthetic bills, blurry / dark / rotated / noisy):**
+- **every field right on all 36 bills**;
+- **all 3 wrong printed totals caught**, with no false alarms;
+- **every line matched to its product** (AI first, fuzzy text match as fallback);
+- about **4 s per bill**.
+
+Real handwritten bills will be harder: see the findings and limits in [docs/bill_eval.md](docs/bill_eval.md).
+`python -m tools.bill_eval --offline --write` rebuilds the report from the saved AI answers in
+`data/bills/extractions/`, without calling Gemini.
+
+**Gemini key:** put `GEMINI_API_KEY=...` in `.env` (free key at https://aistudio.google.com). Tests never
+call Gemini; they use a fake client.
 
 ## Secrets
 

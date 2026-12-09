@@ -1,0 +1,54 @@
+{
+ "reading": {
+  "supplier": "Karachi Flour & Grain Co.",
+  "bill_no": "KFG-1316",
+  "date_printed": "06/07/2026",
+  "date": "2026-07-06",
+  "items": [
+   {
+    "description": "Chakki Atta 5kg",
+    "qty": 37,
+    "unit_cost": 860.0,
+    "amount": 31820.0,
+    "product_sku": "HB-ATA-01"
+   },
+   {
+    "description": "Besan 1kg",
+    "qty": 37,
+    "unit_cost": 241.0,
+    "amount": 8917.0,
+    "product_sku": "HB-BSN-01"
+   },
+   {
+    "description": "Dates (Khajoor) 500g",
+    "qty": 40,
+    "unit_cost": 467.0,
+    "amount": 18680.0,
+    "product_sku": "HB-DTS-01"
+   },
+   {
+    "description": "Rose Sharbat 800ml",
+    "qty": 32,
+    "unit_cost": 408.0,
+    "amount": 13056.0,
+    "product_sku": "HB-SYR-01"
+   },
+   {
+    "description": "Basmati Rice 1kg",
+    "qty": 14,
+    "unit_cost": 392.0,
+    "amount": 5488.0,
+    "product_sku": "HB-RIC-01"
+   }
+  ],
+  "printed_total": 77961.0
+ },
+ "info": {
+  "model": "gemini-3.5-flash-lite",
+  "attempts": 1,
+  "seconds": 3.3,
+  "input_tokens": 1888,
+  "output_tokens": 434
+ },
+ "error": null
+}

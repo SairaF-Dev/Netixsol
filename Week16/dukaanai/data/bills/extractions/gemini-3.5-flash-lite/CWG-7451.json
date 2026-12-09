@@ -1,0 +1,54 @@
+{
+ "reading": {
+  "supplier": "City Wholesale Grocers",
+  "bill_no": "CWG-7451",
+  "date_printed": "07 Jun 2026",
+  "date": "2026-06-07",
+  "items": [
+   {
+    "description": "Nan Khatai 250g",
+    "qty": 23,
+    "unit_cost": 220.0,
+    "amount": 5060.0,
+    "product_sku": "HB-NKH-01"
+   },
+   {
+    "description": "Cake Rusk 400g",
+    "qty": 39,
+    "unit_cost": 267.0,
+    "amount": 10413.0,
+    "product_sku": "HB-RSK-01"
+   },
+   {
+    "description": "Chocolate Doughnut",
+    "qty": 32,
+    "unit_cost": 80.0,
+    "amount": 2560.0,
+    "product_sku": "HB-DNT-01"
+   },
+   {
+    "description": "Honey 250g",
+    "qty": 15,
+    "unit_cost": 707.0,
+    "amount": 10605.0,
+    "product_sku": "HB-HNY-01"
+   },
+   {
+    "description": "Instant Noodles Masala",
+    "qty": 34,
+    "unit_cost": 62.0,
+    "amount": 2108.0,
+    "product_sku": "HB-NDL-01"
+   }
+  ],
+  "printed_total": 30836.0
+ },
+ "info": {
+  "model": "gemini-3.5-flash-lite",
+  "attempts": 1,
+  "seconds": 2.9,
+  "input_tokens": 1925,
+  "output_tokens": 420
+ },
+ "error": null
+}

@@ -1,0 +1,40 @@
+{
+ "reading": {
+  "supplier": "Karachi Flour & Grain Co.",
+  "bill_no": "KFG-3785",
+  "date_printed": "03/02/2026",
+  "date": "2026-02-03",
+  "items": [
+   {
+    "description": "Sugar 1kg",
+    "qty": 27,
+    "unit_cost": 154.0,
+    "amount": 4158.0,
+    "product_sku": "HB-SGR-01"
+   },
+   {
+    "description": "Chakki Atta 5kg",
+    "qty": 18,
+    "unit_cost": 896.0,
+    "amount": 16128.0,
+    "product_sku": "HB-ATA-01"
+   },
+   {
+    "description": "Rose Sharbat 800ml",
+    "qty": 36,
+    "unit_cost": 420.0,
+    "amount": 15120.0,
+    "product_sku": "HB-SYR-01"
+   }
+  ],
+  "printed_total": 35406.0
+ },
+ "info": {
+  "model": "gemini-3.5-flash-lite",
+  "attempts": 1,
+  "seconds": 3.7,
+  "input_tokens": 1895,
+  "output_tokens": 294
+ },
+ "error": null
+}

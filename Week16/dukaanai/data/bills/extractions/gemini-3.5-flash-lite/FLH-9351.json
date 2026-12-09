@@ -1,0 +1,68 @@
+{
+ "reading": {
+  "supplier": "Faisalabad Lawn House",
+  "bill_no": "FLH-9351",
+  "date_printed": "02 Jul 2026",
+  "date": "2026-07-02",
+  "items": [
+   {
+    "description": "Lawn 3-Pc Printed Rang Rez",
+    "qty": 15,
+    "unit_cost": 2092.0,
+    "amount": 31380.0,
+    "product_sku": "NB-LWN-05"
+   },
+   {
+    "description": "Lawn 3-Pc Prt - Gulnar",
+    "qty": 4,
+    "unit_cost": 3045.0,
+    "amount": 12180.0,
+    "product_sku": "NB-LWN-08"
+   },
+   {
+    "description": "Lawn 3-Pc Printed - Roshni",
+    "qty": 6,
+    "unit_cost": 2359.0,
+    "amount": 14154.0,
+    "product_sku": "NB-LWN-11"
+   },
+   {
+    "description": "Lawn 3-Pc Printed - Chandni",
+    "qty": 4,
+    "unit_cost": 2685.0,
+    "amount": 10740.0,
+    "product_sku": "NB-LWN-02"
+   },
+   {
+    "description": "Lawn 3-Pc Printed - Sabz Bagh",
+    "qty": 11,
+    "unit_cost": 3338.0,
+    "amount": 36718.0,
+    "product_sku": "NB-LWN-03"
+   },
+   {
+    "description": "Lawn 3-Pc Printed Zarnaab",
+    "qty": 11,
+    "unit_cost": 2831.0,
+    "amount": 31141.0,
+    "product_sku": "NB-LWN-07"
+   },
+   {
+    "description": "Lawn 3-Pc Prt Bahar-e-Lahore",
+    "qty": 10,
+    "unit_cost": 2652.0,
+    "amount": 26520.0,
+    "product_sku": "NB-LWN-12"
+   }
+  ],
+  "printed_total": 162833.0
+ },
+ "info": {
+  "model": "gemini-3.5-flash-lite",
+  "attempts": 1,
+  "seconds": 3.1,
+  "input_tokens": 2028,
+  "output_tokens": 602
+ },
+ "error": null
+}

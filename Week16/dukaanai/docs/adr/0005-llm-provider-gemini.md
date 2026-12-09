@@ -50,3 +50,14 @@ another shop.
   - **Self-hosted models** are cheaper per call but need a GPU server and are weaker on messy handwriting
     and UrduLish.
   - **OpenAI / Claude** would work equally well through the same interface.
+
+## Update (Day 2, 2026-12-09): what the bill test changed
+
+- **Flash-Lite, not Flash, reads bills.** On the bills both models read, `gemini-3.5-flash-lite` was exactly as
+  accurate as `gemini-3.5-flash` (every field right), about 6x faster and cheaper (see [bill_eval.md](../bill_eval.md)). The model is a
+  setting (`LLM_VISION_MODEL`), so this was a config change, not a code change.
+- **Free tier limits are real:** 5 requests a minute and 20 a day per model for Flash. `app/llm.py` waits
+  and retries when Gemini says "retry in N s", but never waits for a daily limit. A real launch needs the
+  paid tier (it is also the tier that does not train on our inputs).
+- **The AI copies, our code decides.** The model once swapped day and month in a date. Now it returns the
+  date as printed, and `app/bills.py` reads it day-first; totals are checked in Python, not by the AI.

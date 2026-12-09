@@ -1,6 +1,6 @@
 # ER diagram
 
-Drawn from the real database (migrations `0001` and `0002`), not from a plan.
+Drawn from the real database (migrations `0001` to `0003`), not from a plan.
 **PK** = primary key, **FK** = foreign key. 🔒 = protected by row-level security.
 
 ```mermaid
@@ -12,6 +12,7 @@ erDiagram
     businesses ||--o{ suppliers : "owns"
     businesses ||--o{ sales : "owns"
     businesses ||--o{ bills : "owns"
+    businesses ||--o{ llm_usage : "AI calls"
     customers |o--o{ sales : "makes"
     sales ||--|{ sale_items : "contains"
     products ||--o{ sale_items : "sold as"
@@ -95,6 +96,11 @@ erDiagram
         text image_path
         text status "pending | confirmed"
         timestamptz created_at
+        text bill_no "as printed"
+        text supplier_name "as printed"
+        jsonb extracted "what the AI read"
+        jsonb checks "validation results"
+        timestamptz confirmed_at "stock added then"
     }
     bill_items {
         uuid id PK
@@ -104,6 +110,17 @@ erDiagram
         text description "as printed"
         int qty
         numeric unit_cost
+        int line_no "order on the bill"
+    }
+    llm_usage {
+        bigint id PK
+        uuid business_id FK
+        text feature "bill, import, ..."
+        text model
+        int input_tokens
+        int output_tokens
+        bool ok
+        timestamptz created_at
     }
 ```
 

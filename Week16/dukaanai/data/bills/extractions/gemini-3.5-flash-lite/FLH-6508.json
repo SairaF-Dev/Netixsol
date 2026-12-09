@@ -1,0 +1,68 @@
+{
+ "reading": {
+  "supplier": "Faisalabad Lawn House",
+  "bill_no": "FLH-6508",
+  "date_printed": "18-09-26",
+  "date": "2026-09-18",
+  "items": [
+   {
+    "description": "Lawn 3-Pc Printed Chandni",
+    "qty": 9,
+    "unit_cost": 2858.0,
+    "amount": 25722.0,
+    "product_sku": "NB-LWN-02"
+   },
+   {
+    "description": "Lawn 3-Pc Printed - Nilofar",
+    "qty": 14,
+    "unit_cost": 3916.0,
+    "amount": 54824.0,
+    "product_sku": "NB-LWN-09"
+   },
+   {
+    "description": "Lawn 3-Pc Printed Roshni",
+    "qty": 12,
+    "unit_cost": 2522.0,
+    "amount": 30264.0,
+    "product_sku": "NB-LWN-11"
+   },
+   {
+    "description": "Lawn 3-Pc Prt - Gulnar",
+    "qty": 15,
+    "unit_cost": 3250.0,
+    "amount": 48750.0,
+    "product_sku": "NB-LWN-08"
+   },
+   {
+    "description": "Lawn 3-Pc Prt - Shabnam",
+    "qty": 14,
+    "unit_cost": 2050.0,
+    "amount": 28700.0,
+    "product_sku": "NB-LWN-10"
+   },
+   {
+    "description": "Tulip Shalwar Beige",
+    "qty": 15,
+    "unit_cost": 667.0,
+    "amount": 10005.0,
+    "product_sku": "NB-TRS-03"
+   },
+   {
+    "description": "Lawn 3-Pc Prt Mehtab",
+    "qty": 8,
+    "unit_cost": 3864.0,
+    "amount": 30912.0,
+    "product_sku": "NB-LWN-04"
+   }
+  ],
+  "printed_total": 229177.0
+ },
+ "info": {
+  "model": "gemini-3.5-flash-lite",
+  "attempts": 1,
+  "seconds": 2.6,
+  "input_tokens": 2028,
+  "output_tokens": 591
+ },
+ "error": null
+}

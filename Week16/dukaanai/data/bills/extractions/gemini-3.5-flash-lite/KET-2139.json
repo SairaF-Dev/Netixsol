@@ -1,0 +1,47 @@
+{
+ "reading": {
+  "supplier": "Karachi Electronics Traders",
+  "bill_no": "KET-2139",
+  "date_printed": "23 Mar 2026",
+  "date": "2026-03-23",
+  "items": [
+   {
+    "description": "Wireless Earbuds Pro (ANC)",
+    "qty": 30,
+    "unit_cost": 3404.0,
+    "amount": 102120.0,
+    "product_sku": "MZ-EAR-02"
+   },
+   {
+    "description": "Power Bank 10000mAh",
+    "qty": 17,
+    "unit_cost": 1836.0,
+    "amount": 31212.0,
+    "product_sku": "MZ-PWB-01"
+   },
+   {
+    "description": "Wireless Earbuds Basic",
+    "qty": 22,
+    "unit_cost": 1295.0,
+    "amount": 28490.0,
+    "product_sku": "MZ-EAR-01"
+   },
+   {
+    "description": "Power Bank 20000mAh",
+    "qty": 34,
+    "unit_cost": 3003.0,
+    "amount": 102102.0,
+    "product_sku": "MZ-PWB-02"
+   }
+  ],
+  "printed_total": 263924.0
+ },
+ "info": {
+  "model": "gemini-3.5-flash-lite",
+  "attempts": 1,
+  "seconds": 2.1,
+  "input_tokens": 1928,
+  "output_tokens": 366
+ },
+ "error": null
+}

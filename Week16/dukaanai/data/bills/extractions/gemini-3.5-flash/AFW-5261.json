@@ -1,0 +1,67 @@
+{
+ "reading": {
+  "supplier": "Anarkali Fabric Wholesale",
+  "bill_no": "AFW-5261",
+  "date": "2026-08-27",
+  "items": [
+   {
+    "description": "Short Kurti Denim",
+    "qty": 11,
+    "unit_cost": 1893.0,
+    "amount": 20823.0,
+    "product_sku": "NB-KRT-07"
+   },
+   {
+    "description": "Khaddi Kurta - Mustard",
+    "qty": 15,
+    "unit_cost": 1975.0,
+    "amount": 29625.0,
+    "product_sku": "NB-KRT-03"
+   },
+   {
+    "description": "Cotton Kurta - White",
+    "qty": 7,
+    "unit_cost": 1261.0,
+    "amount": 8827.0,
+    "product_sku": "NB-KRT-01"
+   },
+   {
+    "description": "Linen Kurta Grey",
+    "qty": 5,
+    "unit_cost": 951.0,
+    "amount": 4755.0,
+    "product_sku": "NB-KRT-04"
+   },
+   {
+    "description": "Printed Kurta - Teal",
+    "qty": 14,
+    "unit_cost": 1295.0,
+    "amount": 18130.0,
+    "product_sku": "NB-KRT-05"
+   },
+   {
+    "description": "Chikankari Kurta Pink",
+    "qty": 10,
+    "unit_cost": 1531.0,
+    "amount": 15310.0,
+    "product_sku": "NB-KRT-06"
+   },
+   {
+    "description": "A-line Kurta Maroon",
+    "qty": 6,
+    "unit_cost": 1027.0,
+    "amount": 6162.0,
+    "product_sku": "NB-KRT-08"
+   }
+  ],
+  "printed_total": 103632.0
+ },
+ "info": {
+  "model": "gemini-3.5-flash",
+  "attempts": 1,
+  "seconds": 9.6,
+  "input_tokens": 2014,
+  "output_tokens": 338
+ },
+ "error": null
+}

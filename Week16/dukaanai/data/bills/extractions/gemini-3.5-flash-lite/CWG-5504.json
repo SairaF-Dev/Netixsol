@@ -1,0 +1,54 @@
+{
+ "reading": {
+  "supplier": "City Wholesale Grocers",
+  "bill_no": "CWG-5504",
+  "date_printed": "29-03-26",
+  "date": "2026-03-29",
+  "items": [
+   {
+    "description": "Lemon-lime Soda 1.5L",
+    "qty": 26,
+    "unit_cost": 169.0,
+    "amount": 4394.0,
+    "product_sku": "HB-CLD-02"
+   },
+   {
+    "description": "Nan Khatai 250g",
+    "qty": 22,
+    "unit_cost": 237.0,
+    "amount": 5214.0,
+    "product_sku": "HB-NKH-01"
+   },
+   {
+    "description": "Cake Rusk 400g",
+    "qty": 33,
+    "unit_cost": 270.0,
+    "amount": 8910.0,
+    "product_sku": "HB-RSK-01"
+   },
+   {
+    "description": "Cola 1.5L",
+    "qty": 25,
+    "unit_cost": 172.0,
+    "amount": 4300.0,
+    "product_sku": "HB-CLD-01"
+   },
+   {
+    "description": "Vegetable Patty",
+    "qty": 23,
+    "unit_cost": 49.0,
+    "amount": 1127.0,
+    "product_sku": "HB-PTY-02"
+   }
+  ],
+  "printed_total": 23945.0
+ },
+ "info": {
+  "model": "gemini-3.5-flash-lite",
+  "attempts": 1,
+  "seconds": 3.8,
+  "input_tokens": 1925,
+  "output_tokens": 424
+ },
+ "error": null
+}

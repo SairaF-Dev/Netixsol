@@ -1,0 +1,47 @@
+{
+ "reading": {
+  "supplier": "Saddar Mobile Wholesale",
+  "bill_no": "SMW-7421",
+  "date_printed": "06 Jul 2026",
+  "date": "2026-07-06",
+  "items": [
+   {
+    "description": "Oppo A3x (4/128)",
+    "qty": 3,
+    "unit_cost": 30954.0,
+    "amount": 92862.0,
+    "product_sku": "MZ-PH-OPA3X"
+   },
+   {
+    "description": "Tecno Spark 30 (8/256)",
+    "qty": 2,
+    "unit_cost": 39706.0,
+    "amount": 79412.0,
+    "product_sku": "MZ-PH-TSP30"
+   },
+   {
+    "description": "Infinix Hot 50 (8/128)",
+    "qty": 6,
+    "unit_cost": 37833.0,
+    "amount": 226998.0,
+    "product_sku": "MZ-PH-INF50"
+   },
+   {
+    "description": "Vivo Y19s (6/128)",
+    "qty": 3,
+    "unit_cost": 38153.0,
+    "amount": 114459.0,
+    "product_sku": "MZ-PH-VVY19"
+   }
+  ],
+  "printed_total": 513731.0
+ },
+ "info": {
+  "model": "gemini-3.5-flash-lite",
+  "attempts": 1,
+  "seconds": 2.4,
+  "input_tokens": 1928,
+  "output_tokens": 391
+ },
+ "error": null
+}
