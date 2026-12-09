@@ -28,6 +28,7 @@ from sqlalchemy.orm import Session
 
 from app.catalog_import import COLUMN_SYNONYMS, _normalise
 from app.config import get_settings
+from app.formatting import rs
 from app.llm import LLMError, ask_json, image_part
 
 FIELDS = ["name", "price", "cost", "stock", "sku", "category"]
@@ -252,7 +253,7 @@ def check_drafts(drafts: list[dict], existing: list[dict]) -> list[dict]:
                 match = best
                 same_price = d["price"] is not None and Decimal(str(best["price"])) == d["price"]
                 problems.append(
-                    f'You already have "{best["name"]}" (Rs {float(best["price"]):,.0f})'
+                    f'You already have "{best["name"]}" ({rs(best["price"])})'
                     + ("" if same_price else ": update its price?")
                 )
                 action = "skip" if same_price or d["price"] is None else "update"

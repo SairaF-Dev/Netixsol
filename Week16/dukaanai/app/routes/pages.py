@@ -28,11 +28,13 @@ from app.accounts import EmailTaken, LoginFailed, authenticate, create_owner_acc
 from app.catalog_import import STARTER_TEMPLATES, parse_products_csv, sample_csv
 from app.config import get_settings
 from app.deps import Tenant, page_tenant
+from app.formatting import register as register_money_filters
 from app.models import Business, Product
 from app.security import COOKIE_NAME, create_token, create_wizard_ticket, read_wizard_ticket
 
 router = APIRouter(include_in_schema=False)
 templates = Jinja2Templates(directory=Path(__file__).resolve().parents[1] / "templates")
+register_money_filters(templates.env)  # {{ x|rs }} -> "Rs 13,17,490" (lakh style)
 
 SHOP_TYPES = {
     "boutique": "Clothing / boutique",

@@ -2,7 +2,7 @@
 {% block title %}Your products · DukaanAI{% endblock %}
 {% block content %}
 {% with step = 3 %}{% include "onboarding/_steps.html" %}{% endwith %}
-<section class="panel">
+<section>
   <h1>Add your first products</h1>
   <p class="muted">Choose any way below. You can add more later.</p>
 
@@ -57,7 +57,7 @@
   {% if products %}
     <h2>Your products ({{ products|length }})</h2>
     <ul class="product-list">
-      {% for p in products[-8:] %}<li>{{ p.name }} <span class="muted">Rs {{ "{:,.0f}".format(p.sale_price) }} · stock {{ p.stock_qty }}</span></li>{% endfor %}
+      {% for p in products[-8:] %}<li>{{ p.name }} <span class="muted">{{ p.sale_price|rs }}, stock {{ p.stock_qty }}</span></li>{% endfor %}
     </ul>
     {% if products|length > 8 %}<p class="muted small">…and {{ products|length - 8 }} more.</p>{% endif %}
   {% endif %}

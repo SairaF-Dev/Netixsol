@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Supplier bills · {{ business.name }}{% endblock %}
-{% block nav %}<a href="/app">← {{ business.name }}</a>{% endblock %}
+{% block nav %}{% with current="bills" %}{% include "_appnav.html" %}{% endwith %}{% endblock %}
 {% block content %}
-<section class="panel">
+<section>
   <h1>Supplier bills</h1>
   <p class="muted">Take a photo of a supplier's bill. The AI reads it, you check it, and only when you
     confirm does the stock go up.</p>
@@ -24,7 +24,7 @@
           <td>{{ b.bill_date }}</td>
           <td><a href="/app/bills/{{ b.id }}">{{ b.supplier_name or "Supplier bill" }}</a></td>
           <td>{{ b.bill_no or "-" }}</td>
-          <td class="num">{{ "{:,.0f}".format(b.total) }}</td>
+          <td class="num">{{ b.total|group }}</td>
           <td>
             {% if b.status == "pending" %}<span class="tag warn">to check</span>{% else %}<span class="tag ok">confirmed</span>{% endif %}
             {% if b.status == "pending" and b.problems %}<span class="tag bad">{{ b.problems }} problem(s)</span>{% endif %}

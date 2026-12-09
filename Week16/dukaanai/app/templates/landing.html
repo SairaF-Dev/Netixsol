@@ -1,17 +1,21 @@
 {% extends "base.html" %}
-{% block nav %}<a class="link" href="/login">Log in</a>{% endblock %}
-{% block content %}
+{% block nav %}<a href="/login">Log in</a>{% endblock %}
+{% block hero %}
 <section class="hero">
-  <h1>Your shop's smart assistant</h1>
-  <p class="lead">Answer customers on WhatsApp, read supplier bills, know what to reorder and who your best
-    customers are. Made for clothing, mobile and bakery/grocery shops in Pakistan.</p>
-  <a class="button big" href="/onboarding">Start your shop: about 5 minutes</a>
-  <p class="muted">Already have an account? <a href="/login">Log in</a></p>
+  <div class="hero-in">
+    <h1>Run your dukaan from your phone</h1>
+    <p>Photograph a supplier bill and your stock updates. See what to reorder before Eid. Know which customers to call back.
+      Made for clothing, mobile and bakery or grocery shops in Pakistan.</p>
+    <a class="button big" href="/onboarding">Set up my shop</a>
+  </div>
 </section>
-<section class="cards three">
-  <div class="card"><h3>1. Your shop</h3><p>Name, what you sell, your city.</p></div>
-  <div class="card"><h3>2. Your account</h3><p>Name, email and a password.</p></div>
-  <div class="card"><h3>3. Your products</h3><p>Tick common products, upload a CSV, or add by hand.</p></div>
-</section>
-<p class="muted small">Demo product. All data is synthetic; no real phone numbers or payments.</p>
+{% endblock %}
+{% block content %}
+<h2>How it works</h2>
+<ol class="how">
+  <li><b class="n">1</b><div><h3>Add your shop</h3><p>Name, type and your products. Owners in our tests finished in about 3 minutes.</p></div></li>
+  <li><b class="n">2</b><div><h3>Send bills as photos</h3><p>The AI reads each bill. You check it, then stock and profit update.</p></div></li>
+  <li><b class="n">3</b><div><h3>Open your dashboard</h3><p>Sales, profit, what is running out and who to call back.</p></div></li>
+</ol>
+<p class="muted small footnote">Demo product. All data is synthetic; no real phone numbers or payments.</p>
 {% endblock %}

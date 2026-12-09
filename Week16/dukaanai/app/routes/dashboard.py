@@ -13,6 +13,7 @@ from fastapi.responses import HTMLResponse
 
 from app.dashboard import PERIODS, bar_chart, dashboard
 from app.deps import Tenant, get_tenant, page_tenant
+from app.formatting import rs
 from app.routes.pages import _business, _render
 
 api = APIRouter(prefix="/api", tags=["dashboard"])
@@ -28,7 +29,7 @@ def dashboard_api(days: int = Query(30, description="7, 30 or 90"), tenant: Tena
 
 
 def _label(day: str, value: float) -> str:
-    return f"{date.fromisoformat(day):%a %d %b}: Rs {value:,.0f}"
+    return f"{date.fromisoformat(day):%a %d %b}: {rs(value)}"
 
 
 @pages.get("/app", response_class=HTMLResponse)
@@ -43,7 +44,7 @@ def home(request: Request, days: int = 30, tenant: Tenant = Depends(page_tenant)
         )
         charts["profit"] = bar_chart(
             [max(m["gross_profit"], 0) for m in data["pnl"]],
-            [f"{m['month']}: Rs {m['gross_profit']:,.0f} profit" for m in data["pnl"]],
+            [f"{m['month']}: {rs(m['gross_profit'])} profit" for m in data["pnl"]],
             height=120,
         )
     return _render(
