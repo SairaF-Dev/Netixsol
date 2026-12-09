@@ -1,0 +1,10 @@
+{
+ "answer": {
+  "name": "Product Name",
+  "price": "Sale Rate",
+  "sku": "Barcode",
+  "category": "Group"
+ },
+ "error": null,
+ "seconds": 1.1
+}

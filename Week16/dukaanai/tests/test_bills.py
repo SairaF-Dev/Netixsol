@@ -12,7 +12,7 @@ from sqlalchemy import text
 from app import llm
 from app.bills import BillReading, check_bill, fuzzy_match, match_lines
 from app.config import get_settings
-from app.llm import LLMError, Reply, ask_json
+from app.llm import LLMError, ask_json
 from tests.conftest import add_product, signup
 
 TODAY = date(2026, 12, 1)
@@ -39,33 +39,6 @@ CATALOGUE = [
     ("D-1", "Chiffon Dupatta - Plain"),
     ("L-1", "Lawn Suit"),
 ]
-
-
-class FakeClient:
-    """Returns the queued answers in order; an Exception in the queue is raised instead."""
-
-    def __init__(self, *answers):
-        self.answers = list(answers)
-        self.calls = []
-
-    def generate(self, model, parts, schema):
-        self.calls.append((model, parts))
-        answer = self.answers.pop(0)
-        if isinstance(answer, Exception):
-            raise answer
-        body = answer if isinstance(answer, str) else answer.model_dump_json()
-        return Reply(body, input_tokens=1000, output_tokens=200)
-
-
-@pytest.fixture
-def fake_ai():
-    def install(*answers):
-        client = FakeClient(*answers)
-        llm.set_client(client)
-        return client
-
-    yield install
-    llm.set_client(None)
 
 
 @pytest.fixture(autouse=True)

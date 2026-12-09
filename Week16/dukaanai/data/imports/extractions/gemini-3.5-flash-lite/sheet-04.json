@@ -1,0 +1,11 @@
+{
+ "answer": {
+  "name": "Article",
+  "price": "Rate",
+  "cost": "Purchase Rate",
+  "stock": "Balance",
+  "category": "Group"
+ },
+ "error": null,
+ "seconds": 5.3
+}

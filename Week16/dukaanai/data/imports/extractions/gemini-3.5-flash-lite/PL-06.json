@@ -1,0 +1,49 @@
+{
+ "answer": {
+  "items": [
+   {
+    "name": "Redmi 14C 4/128",
+    "price": 31999.0
+   },
+   {
+    "name": "Charger 33W type C",
+    "price": 1800.0
+   },
+   {
+    "name": "Data cable type-C",
+    "price": 450.0
+   },
+   {
+    "name": "Memory card 64GB",
+    "price": 1500.0
+   },
+   {
+    "name": "Samsung A16",
+    "price": 52999.0
+   },
+   {
+    "name": "Handsfree",
+    "price": 350.0
+   },
+   {
+    "name": "Infinix Hot 50 8/128",
+    "price": 37999.0
+   },
+   {
+    "name": "Tecno Spark 30",
+    "price": 41500.0
+   },
+   {
+    "name": "Power bank 10000",
+    "price": 3200.0
+   },
+   {
+    "name": "Car charger",
+    "price": 900.0
+   }
+  ],
+  "crossed_out": []
+ },
+ "error": null,
+ "seconds": 5.8
+}

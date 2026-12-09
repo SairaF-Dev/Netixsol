@@ -1,0 +1,11 @@
+{
+ "answer": {
+  "name": "Product Name",
+  "price": "MRP",
+  "stock": "Pcs in shop",
+  "sku": "Barcode",
+  "category": "Type"
+ },
+ "error": null,
+ "seconds": 1.5
+}

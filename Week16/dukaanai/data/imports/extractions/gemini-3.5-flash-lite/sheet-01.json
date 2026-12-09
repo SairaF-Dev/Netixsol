@@ -1,0 +1,12 @@
+{
+ "answer": {
+  "name": "Item Description",
+  "price": "Sale Rate",
+  "cost": "Wholesale",
+  "stock": "Balance",
+  "sku": "Barcode",
+  "category": "Kism"
+ },
+ "error": null,
+ "seconds": 7.7
+}

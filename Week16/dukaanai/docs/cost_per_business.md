@@ -24,19 +24,19 @@ written at the top of [tools/cost_model.py](../tools/cost_model.py), so anyone c
 | Feature | Model class | Calls | Tokens in / out per call | Cost | Assumption |
 |---|---|---:|---:|---:|---|
 | WhatsApp bot replies | lite | 3,600 | 1,500 / 150 | $2.97 (PKR 832) | 30 chats/day x 4 replies; prompt = instructions + matching products + recent messages |
-| Supplier bill photos | lite | 30 | 2,000 / 400 | $0.05 (PKR 13) | 30 bills/month; Flash-Lite read best (bill_eval.md) |
-| Price-list photos / CSV mapping | flash | 5 | 2,000 / 800 | $0.04 (PKR 13) | a few catalogue imports |
+| Supplier bill photos | lite | 30 | 2,000 / 400 | $0.05 (PKR 13) | 30 bills/month; Lite = Flash accuracy (bill_eval.md) |
+| Price-list photos / CSV mapping | lite | 5 | 2,000 / 800 | $0.01 (PKR 4) | few imports; Lite read all (import_eval.md) |
 | Owner copilot questions | flash | 60 | 3,000 / 400 | $0.45 (PKR 126) | 2 questions/day; data summary in, answer out |
 | Marketing captions | lite | 20 | 800 / 400 | $0.02 (PKR 7) | 5 posts/week |
-| **Total AI** | | | | **$3.54 (PKR 991)** | |
+| **Total AI** | | | | **$3.51 (PKR 982)** | |
 
 ## 2. Total per shop, depending on how many shops share the server
 
 | Shops on the platform | AI | Server share + storage | WhatsApp order updates (outside the window) | **Our cost per shop** | + optional marketing messages (passed on to the shop) |
 |---:|---:|---:|---:|---:|---:|
-| 50 | $3.54 (PKR 991) | $0.55 (PKR 154) | $2.25 (PKR 630) | **$6.34 (PKR 1,775)** | $9.46 (PKR 2,649) |
-| 200 | $3.54 (PKR 991) | $0.17 (PKR 49) | $2.25 (PKR 630) | **$5.96 (PKR 1,670)** | $9.46 (PKR 2,649) |
-| 1000 | $3.54 (PKR 991) | $0.08 (PKR 21) | $2.25 (PKR 630) | **$5.86 (PKR 1,642)** | $9.46 (PKR 2,649) |
+| 50 | $3.51 (PKR 982) | $0.55 (PKR 154) | $2.25 (PKR 630) | **$6.31 (PKR 1,766)** | $9.46 (PKR 2,649) |
+| 200 | $3.51 (PKR 982) | $0.17 (PKR 49) | $2.25 (PKR 630) | **$5.93 (PKR 1,661)** | $9.46 (PKR 2,649) |
+| 1000 | $3.51 (PKR 982) | $0.08 (PKR 21) | $2.25 (PKR 630) | **$5.83 (PKR 1,633)** | $9.46 (PKR 2,649) |
 
 This is **scenario A** (Meta's published rule: replies inside the 24-hour window are free).
 

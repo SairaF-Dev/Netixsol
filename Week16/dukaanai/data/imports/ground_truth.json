@@ -1,0 +1,740 @@
+{
+ "price_lists": [
+  {
+   "file": "data/imports/price_lists/PL-01.jpg",
+   "shop_type": "boutique",
+   "layout": "dots",
+   "problem": "clean",
+   "crossed_out": null,
+   "items": [
+    {
+     "name": "Lawn 3pc printed",
+     "price": 4500
+    },
+    {
+     "name": "Velvet shawl",
+     "price": 6800
+    },
+    {
+     "name": "Khaddar 3 pc suit",
+     "price": 4800
+    },
+    {
+     "name": "Cotton kurta",
+     "price": 2200
+    },
+    {
+     "name": "Chikankari kurta",
+     "price": 3900
+    },
+    {
+     "name": "Chiffon formal (emb)",
+     "price": 12500
+    },
+    {
+     "name": "Lawn 2pc shirt+dupatta",
+     "price": 3200
+    },
+    {
+     "name": "Chiffon dupatta",
+     "price": 1000
+    },
+    {
+     "name": "Cigarette pants black",
+     "price": 1450
+    }
+   ]
+  },
+  {
+   "file": "data/imports/price_lists/PL-02.jpg",
+   "shop_type": "boutique",
+   "layout": "two_columns",
+   "problem": "tilted",
+   "crossed_out": null,
+   "items": [
+    {
+     "name": "Organza dupatta",
+     "price": 2400
+    },
+    {
+     "name": "Chikankari kurta",
+     "price": 3900
+    },
+    {
+     "name": "Silk stole",
+     "price": 1600
+    },
+    {
+     "name": "Chiffon dupatta",
+     "price": 1000
+    },
+    {
+     "name": "Velvet shawl",
+     "price": 6800
+    },
+    {
+     "name": "Cotton kurta",
+     "price": 2200
+    },
+    {
+     "name": "Lawn 2pc shirt+dupatta",
+     "price": 3200
+    },
+    {
+     "name": "Lawn 3pc printed",
+     "price": 4500
+    },
+    {
+     "name": "Linen 2pc",
+     "price": 3700
+    },
+    {
+     "name": "Kids frock 3-5y",
+     "price": 1950
+    },
+    {
+     "name": "Chiffon formal (emb)",
+     "price": 12500
+    }
+   ]
+  },
+  {
+   "file": "data/imports/price_lists/PL-03.jpg",
+   "shop_type": "boutique",
+   "layout": "table",
+   "problem": "shadow",
+   "crossed_out": null,
+   "items": [
+    {
+     "name": "Silk stole",
+     "price": 1600
+    },
+    {
+     "name": "Cigarette pants black",
+     "price": 1450
+    },
+    {
+     "name": "Chiffon dupatta",
+     "price": 1000
+    },
+    {
+     "name": "Cotton kurta",
+     "price": 2200
+    },
+    {
+     "name": "Chiffon formal (emb)",
+     "price": 12500
+    },
+    {
+     "name": "Woollen shawl",
+     "price": 3500
+    },
+    {
+     "name": "Kids frock 3-5y",
+     "price": 1950
+    },
+    {
+     "name": "Lawn 3pc printed",
+     "price": 4500
+    },
+    {
+     "name": "Linen 2pc",
+     "price": 3700
+    },
+    {
+     "name": "Velvet shawl",
+     "price": 6800
+    },
+    {
+     "name": "Lawn 2pc shirt+dupatta",
+     "price": 3200
+    },
+    {
+     "name": "Organza dupatta",
+     "price": 2400
+    }
+   ]
+  },
+  {
+   "file": "data/imports/price_lists/PL-04.jpg",
+   "shop_type": "mobile",
+   "layout": "dots",
+   "problem": "blurry",
+   "crossed_out": null,
+   "items": [
+    {
+     "name": "Earbuds",
+     "price": 2500
+    },
+    {
+     "name": "Tecno Spark 30",
+     "price": 41500
+    },
+    {
+     "name": "Car charger",
+     "price": 900
+    },
+    {
+     "name": "Back cover (any)",
+     "price": 700
+    },
+    {
+     "name": "Ring light",
+     "price": 1200
+    },
+    {
+     "name": "Samsung A16",
+     "price": 52999
+    },
+    {
+     "name": "Redmi 14C 4/128",
+     "price": 31999
+    },
+    {
+     "name": "Data cable type-C",
+     "price": 450
+    },
+    {
+     "name": "Handsfree",
+     "price": 350
+    },
+    {
+     "name": "Memory card 64GB",
+     "price": 1500
+    }
+   ]
+  },
+  {
+   "file": "data/imports/price_lists/PL-05.jpg",
+   "shop_type": "mobile",
+   "layout": "dash",
+   "problem": "noisy",
+   "crossed_out": "Infinix Hot 50 8/128",
+   "items": [
+    {
+     "name": "Earbuds",
+     "price": 2500
+    },
+    {
+     "name": "Samsung A16",
+     "price": 52999
+    },
+    {
+     "name": "Power bank 10000",
+     "price": 3200
+    },
+    {
+     "name": "Handsfree",
+     "price": 350
+    },
+    {
+     "name": "Tecno Spark 30",
+     "price": 41500
+    },
+    {
+     "name": "Memory card 64GB",
+     "price": 1500
+    },
+    {
+     "name": "Ring light",
+     "price": 1200
+    },
+    {
+     "name": "Data cable type-C",
+     "price": 450
+    },
+    {
+     "name": "Tempered glass",
+     "price": 450
+    },
+    {
+     "name": "Redmi 14C 4/128",
+     "price": 31999
+    },
+    {
+     "name": "Back cover (any)",
+     "price": 700
+    },
+    {
+     "name": "Car charger",
+     "price": 900
+    }
+   ]
+  },
+  {
+   "file": "data/imports/price_lists/PL-06.jpg",
+   "shop_type": "mobile",
+   "layout": "table",
+   "problem": "faded",
+   "crossed_out": null,
+   "items": [
+    {
+     "name": "Redmi 14C 4/128",
+     "price": 31999
+    },
+    {
+     "name": "Charger 33W type C",
+     "price": 1800
+    },
+    {
+     "name": "Data cable type-C",
+     "price": 450
+    },
+    {
+     "name": "Memory card 64GB",
+     "price": 1500
+    },
+    {
+     "name": "Samsung A16",
+     "price": 52999
+    },
+    {
+     "name": "Handsfree",
+     "price": 350
+    },
+    {
+     "name": "Infinix Hot 50 8/128",
+     "price": 37999
+    },
+    {
+     "name": "Tecno Spark 30",
+     "price": 41500
+    },
+    {
+     "name": "Power bank 10000",
+     "price": 3200
+    },
+    {
+     "name": "Car charger",
+     "price": 900
+    }
+   ]
+  },
+  {
+   "file": "data/imports/price_lists/PL-07.jpg",
+   "shop_type": "bakery_grocery",
+   "layout": "equals",
+   "problem": "tilted+blurry",
+   "crossed_out": null,
+   "items": [
+    {
+     "name": "Cake 1 pound",
+     "price": 1600
+    },
+    {
+     "name": "Double roti bari",
+     "price": 220
+    },
+    {
+     "name": "Cooking oil 1 ltr",
+     "price": 560
+    },
+    {
+     "name": "Anday (darjan)",
+     "price": 420
+    },
+    {
+     "name": "Doodh 1 ltr",
+     "price": 290
+    },
+    {
+     "name": "Bun",
+     "price": 60
+    },
+    {
+     "name": "Coke 1.5 ltr",
+     "price": 200
+    },
+    {
+     "name": "Pani bottle 1.5",
+     "price": 110
+    },
+    {
+     "name": "Cake rusk",
+     "price": 380
+    },
+    {
+     "name": "Cheeni 1kg",
+     "price": 165
+    },
+    {
+     "name": "Dahi 1kg",
+     "price": 340
+    },
+    {
+     "name": "Chicken patty",
+     "price": 120
+    },
+    {
+     "name": "Biscuit pack",
+     "price": 80
+    }
+   ]
+  },
+  {
+   "file": "data/imports/price_lists/PL-08.jpg",
+   "shop_type": "bakery_grocery",
+   "layout": "dots",
+   "problem": "clean",
+   "crossed_out": null,
+   "items": [
+    {
+     "name": "Double roti bari",
+     "price": 220
+    },
+    {
+     "name": "Pani bottle 1.5",
+     "price": 110
+    },
+    {
+     "name": "Biscuit pack",
+     "price": 80
+    },
+    {
+     "name": "Cooking oil 1 ltr",
+     "price": 560
+    },
+    {
+     "name": "Chicken patty",
+     "price": 120
+    },
+    {
+     "name": "Dahi 1kg",
+     "price": 340
+    },
+    {
+     "name": "Anday (darjan)",
+     "price": 420
+    },
+    {
+     "name": "Doodh 1 ltr",
+     "price": 290
+    },
+    {
+     "name": "Chips",
+     "price": 100
+    },
+    {
+     "name": "Sewaiyan",
+     "price": 150
+    },
+    {
+     "name": "Chai patti 450g",
+     "price": 1350
+    }
+   ]
+  },
+  {
+   "file": "data/imports/price_lists/PL-09.jpg",
+   "shop_type": "bakery_grocery",
+   "layout": "two_columns",
+   "problem": "shadow",
+   "crossed_out": null,
+   "items": [
+    {
+     "name": "Coke 1.5 ltr",
+     "price": 200
+    },
+    {
+     "name": "Cake 1 pound",
+     "price": 1600
+    },
+    {
+     "name": "Bun",
+     "price": 60
+    },
+    {
+     "name": "Double roti bari",
+     "price": 220
+    },
+    {
+     "name": "Dahi 1kg",
+     "price": 340
+    },
+    {
+     "name": "Cake rusk",
+     "price": 380
+    },
+    {
+     "name": "Pani bottle 1.5",
+     "price": 110
+    },
+    {
+     "name": "Anday (darjan)",
+     "price": 420
+    },
+    {
+     "name": "Chips",
+     "price": 100
+    }
+   ]
+  },
+  {
+   "file": "data/imports/price_lists/PL-10.jpg",
+   "shop_type": "bakery_grocery",
+   "layout": "dash",
+   "problem": "noisy",
+   "crossed_out": null,
+   "items": [
+    {
+     "name": "Dahi 1kg",
+     "price": 340
+    },
+    {
+     "name": "Cake 1 pound",
+     "price": 1600
+    },
+    {
+     "name": "Chicken patty",
+     "price": 120
+    },
+    {
+     "name": "Bun",
+     "price": 60
+    },
+    {
+     "name": "Cake rusk",
+     "price": 380
+    },
+    {
+     "name": "Chips",
+     "price": 100
+    },
+    {
+     "name": "Double roti bari",
+     "price": 220
+    },
+    {
+     "name": "Pani bottle 1.5",
+     "price": 110
+    },
+    {
+     "name": "Chai patti 450g",
+     "price": 1350
+    },
+    {
+     "name": "Doodh 1 ltr",
+     "price": 290
+    }
+   ]
+  }
+ ],
+ "sheets": [
+  {
+   "file": "data/imports/sheets/sheet-01.xlsx",
+   "columns": [
+    "Item Description",
+    "Sale Rate",
+    "Barcode",
+    "Kism",
+    "Wholesale",
+    "Balance"
+   ],
+   "title_row": false,
+   "mapping": {
+    "name": "Item Description",
+    "price": "Sale Rate",
+    "cost": "Wholesale",
+    "sku": "Barcode",
+    "category": "Kism",
+    "stock": "Balance"
+   }
+  },
+  {
+   "file": "data/imports/sheets/sheet-02.csv",
+   "columns": [
+    "Rack No",
+    "Cheez ka naam",
+    "Qty",
+    "Group",
+    "Rate",
+    "Wholesale",
+    "Barcode"
+   ],
+   "title_row": true,
+   "mapping": {
+    "name": "Cheez ka naam",
+    "price": "Rate",
+    "category": "Group",
+    "sku": "Barcode",
+    "stock": "Qty",
+    "cost": "Wholesale"
+   }
+  },
+  {
+   "file": "data/imports/sheets/sheet-03.csv",
+   "columns": [
+    "Product Name",
+    "Rack No",
+    "Maal",
+    "Supplier",
+    "Qeemat"
+   ],
+   "title_row": false,
+   "mapping": {
+    "name": "Product Name",
+    "price": "Qeemat",
+    "stock": "Maal"
+   }
+  },
+  {
+   "file": "data/imports/sheets/sheet-04.xlsx",
+   "columns": [
+    "Balance",
+    "Rate",
+    "Purchase Rate",
+    "Group",
+    "Last Updated",
+    "Article",
+    "GST"
+   ],
+   "title_row": false,
+   "mapping": {
+    "name": "Article",
+    "price": "Rate",
+    "category": "Group",
+    "stock": "Balance",
+    "cost": "Purchase Rate"
+   }
+  },
+  {
+   "file": "data/imports/sheets/sheet-05.csv",
+   "columns": [
+    "Stock",
+    "Retail (Rs)",
+    "Product Name"
+   ],
+   "title_row": false,
+   "mapping": {
+    "name": "Product Name",
+    "price": "Retail (Rs)",
+    "stock": "Stock"
+   }
+  },
+  {
+   "file": "data/imports/sheets/sheet-06.csv",
+   "columns": [
+    "Last Updated",
+    "Item Code",
+    "Maal",
+    "Cost",
+    "Category",
+    "Selling",
+    "Naam"
+   ],
+   "title_row": true,
+   "mapping": {
+    "name": "Naam",
+    "price": "Selling",
+    "cost": "Cost",
+    "stock": "Maal",
+    "category": "Category",
+    "sku": "Item Code"
+   }
+  },
+  {
+   "file": "data/imports/sheets/sheet-07.xlsx",
+   "columns": [
+    "Rack No",
+    "Group",
+    "Sale Rate",
+    "Product Name",
+    "Barcode"
+   ],
+   "title_row": false,
+   "mapping": {
+    "name": "Product Name",
+    "price": "Sale Rate",
+    "category": "Group",
+    "sku": "Barcode"
+   }
+  },
+  {
+   "file": "data/imports/sheets/sheet-08.csv",
+   "columns": [
+    "MRP",
+    "Type",
+    "Supplier",
+    "GST",
+    "Product Name",
+    "Barcode",
+    "Pcs in shop"
+   ],
+   "title_row": false,
+   "mapping": {
+    "name": "Product Name",
+    "price": "MRP",
+    "stock": "Pcs in shop",
+    "sku": "Barcode",
+    "category": "Type"
+   }
+  },
+  {
+   "file": "data/imports/sheets/sheet-09.csv",
+   "columns": [
+    "Naam",
+    "Cost",
+    "Category",
+    "Rate"
+   ],
+   "title_row": false,
+   "mapping": {
+    "name": "Naam",
+    "price": "Rate",
+    "cost": "Cost",
+    "category": "Category"
+   }
+  },
+  {
+   "file": "data/imports/sheets/sheet-10.xlsx",
+   "columns": [
+    "Rack No",
+    "Rate",
+    "GST",
+    "Article",
+    "Purchase Rate",
+    "Category"
+   ],
+   "title_row": true,
+   "mapping": {
+    "name": "Article",
+    "price": "Rate",
+    "category": "Category",
+    "cost": "Purchase Rate"
+   }
+  },
+  {
+   "file": "data/imports/sheets/sheet-11.csv",
+   "columns": [
+    "Barcode",
+    "Kism",
+    "Description",
+    "Retail (Rs)"
+   ],
+   "title_row": false,
+   "mapping": {
+    "name": "Description",
+    "price": "Retail (Rs)",
+    "sku": "Barcode",
+    "category": "Kism"
+   }
+  },
+  {
+   "file": "data/imports/sheets/sheet-12.csv",
+   "columns": [
+    "Item Description",
+    "Price",
+    "Supplier",
+    "Cost",
+    "Article No."
+   ],
+   "title_row": false,
+   "mapping": {
+    "name": "Item Description",
+    "price": "Price",
+    "sku": "Article No.",
+    "cost": "Cost"
+   }
+  }
+ ]
+}

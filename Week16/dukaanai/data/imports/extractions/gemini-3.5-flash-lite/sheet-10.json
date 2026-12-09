@@ -1,0 +1,10 @@
+{
+ "answer": {
+  "name": "Article",
+  "price": "Rate",
+  "cost": "Purchase Rate",
+  "category": "Category"
+ },
+ "error": null,
+ "seconds": 1.2
+}

@@ -33,8 +33,8 @@ AI_USAGE = [
         150,
         "30 chats/day x 4 replies; prompt = instructions + matching products + recent messages",
     ),
-    ("Supplier bill photos", "lite", 30, 2000, 400, "30 bills/month; Flash-Lite read best (bill_eval.md)"),
-    ("Price-list photos / CSV mapping", "flash", 5, 2000, 800, "a few catalogue imports"),
+    ("Supplier bill photos", "lite", 30, 2000, 400, "30 bills/month; Lite = Flash accuracy (bill_eval.md)"),
+    ("Price-list photos / CSV mapping", "lite", 5, 2000, 800, "few imports; Lite read all (import_eval.md)"),
     ("Owner copilot questions", "flash", 60, 3000, 400, "2 questions/day; data summary in, answer out"),
     ("Marketing captions", "lite", 20, 800, 400, "5 posts/week"),
 ]
