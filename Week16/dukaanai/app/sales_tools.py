@@ -494,7 +494,8 @@ class DiscountArgs(BaseModel):
 
 
 def apply_discount(ctx: AgentContext, args: DiscountArgs) -> dict:
-    """Ask for a discount on the cart. The code caps it at the owner's limit; the AI cannot go higher."""
+    """Ask for a discount on the cart. The code caps it at the owner's limit; the AI cannot go higher.
+    The asked-for percent is not echoed back: only the granted one is a fact the agent may quote."""
     order = _open_cart(ctx)
     if order is None or not _lines(ctx, order["id"]):
         raise ToolError("Add products to the cart before talking about a discount.")
@@ -506,7 +507,6 @@ def apply_discount(ctx: AgentContext, args: DiscountArgs) -> dict:
     )
     order["discount_pct"] = granted
     return {
-        "requested_pct": args.requested_pct,
         "granted_pct": float(granted),
         "limit_reached": granted < Decimal(str(args.requested_pct)),
         "cart": _summary(ctx, order),

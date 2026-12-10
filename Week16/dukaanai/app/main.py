@@ -1,5 +1,6 @@
 """DukaanAI web app entry point. Run with: uvicorn app.main:app --reload"""
 
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, Request
@@ -10,9 +11,30 @@ from sqlalchemy.orm import Session
 
 from app.db import get_session
 from app.deps import LoginRequired
-from app.routes import auth, bills, catalog, customer_insights, dashboard, insights, pages, shop
+from app.followups import start_background_loop
+from app.routes import (
+    agent,
+    auth,
+    bills,
+    catalog,
+    customer_insights,
+    dashboard,
+    insights,
+    pages,
+    shop,
+    whatsapp,
+)
 
-app = FastAPI(title="DukaanAI", version="0.1.0")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    stop = start_background_loop()  # abandoned-cart reminders (only if WhatsApp is configured)
+    yield
+    if stop:
+        stop.set()
+
+
+app = FastAPI(title="DukaanAI", version="0.1.0", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 app.include_router(auth.router)
 app.include_router(shop.router)
@@ -24,6 +46,8 @@ app.include_router(catalog.api)
 app.include_router(catalog.pages)
 app.include_router(dashboard.api)
 app.include_router(dashboard.pages)
+app.include_router(agent.router)
+app.include_router(whatsapp.router)
 app.include_router(pages.router)
 
 

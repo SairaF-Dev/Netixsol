@@ -29,10 +29,31 @@ class Settings(BaseSettings):
     llm_vision_model: str = "gemini-3.5-flash-lite"  # bills and price-list photos
     llm_fast_model: str = "gemini-3.5-flash-lite"  # cheap text tasks (column mapping, captions)
     llm_compare_model: str = "gemini-3.5-flash"  # only for tools/bill_eval.py (model comparison)
+    llm_agent_model: str = "gemini-3.5-flash-lite"  # WhatsApp sales agent (several calls per message)
+
+    # Address customers use to reach the app (payment links in chats). In Codespaces: the public URL.
+    public_base_url: str = "http://localhost:8016"
     llm_timeout_seconds: int = 60
 
     # Uploaded bill photos are stored here, one folder per shop.
     upload_dir: str = "var/uploads"
+
+    # WhatsApp Cloud API (Meta). Token, phone number id and app secret come from the Meta app;
+    # the verify token is any long random text, typed in both .env and Meta's webhook settings.
+    whatsapp_token: str = ""
+    whatsapp_phone_number_id: str = ""
+    whatsapp_api_version: str = "v21.0"
+    whatsapp_verify_token: str = ""
+    # Webhook calls are signed with the app secret. Required outside "dev": unsigned calls are refused.
+    whatsapp_app_secret: str = ""
+
+    # Voice notes: Groq's hosted Whisper (fast, free tier).
+    groq_api_key: str = ""
+    voice_model: str = "whisper-large-v3"
+
+    # Cart follow-up: carts untouched this long get one reminder (inside WhatsApp's 24-hour window).
+    followup_after_minutes: int = 120
+    followup_check_minutes: int = 15  # 0 = never send automatically (only the command does)
 
 
 @lru_cache
