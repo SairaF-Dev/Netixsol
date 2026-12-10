@@ -29,6 +29,10 @@ class Settings(BaseSettings):
     llm_vision_model: str = "gemini-3.5-flash-lite"  # bills and price-list photos
     llm_fast_model: str = "gemini-3.5-flash-lite"  # cheap text tasks (column mapping, captions)
     llm_compare_model: str = "gemini-3.5-flash"  # only for tools/bill_eval.py (model comparison)
+    llm_agent_model: str = "gemini-3.5-flash-lite"  # WhatsApp sales agent (several calls per message)
+
+    # Address customers use to reach the app (payment links in chats). In Codespaces: the public URL.
+    public_base_url: str = "http://localhost:8016"
     llm_timeout_seconds: int = 60
 
     # Uploaded bill photos are stored here, one folder per shop.

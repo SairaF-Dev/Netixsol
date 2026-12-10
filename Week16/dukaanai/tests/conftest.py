@@ -157,3 +157,35 @@ def fake_ai():
 
     yield install
     llm.set_client(None)
+
+
+@pytest.fixture
+def shop(client, admin_engine):
+    """Sales agent tests: a boutique with a sized maroon kurta (stock 5, Rs 150), a trouser, a shawl."""
+    s = signup(client, "noor@example.com", "Noor Test", "boutique")
+    s["kurta"] = add_product(client, s, "KRT-M", "A-line Kurta – Maroon")["id"]
+    s["trouser"] = add_product(client, s, "TRS-B", "Cigarette Pants – Black")["id"]
+    s["shawl"] = add_product(client, s, "SHL-G", "Woollen Shawl – Grey")["id"]
+    with admin_engine.begin() as conn:
+        conn.execute(
+            text(
+                'UPDATE products SET attributes = \'{"colour": "maroon", "sizes": ["S", "M", "L"]}\' '
+                "WHERE id = :k"
+            ),
+            {"k": s["kurta"]},
+        )
+        conn.execute(
+            text('UPDATE products SET attributes = \'{"colour": "black"}\' WHERE id = :t'),
+            {"t": s["trouser"]},
+        )
+        s["business_id"] = str(
+            conn.execute(text("SELECT id FROM businesses WHERE name = 'Noor Test'")).scalar()
+        )
+        conn.execute(
+            text(
+                "INSERT INTO shop_settings (business_id, max_discount_pct, delivery_fee, free_delivery_over, "
+                "delivery_days_city, delivery_days_other) VALUES (:b, 10, 250, 1000, 2, 4)"
+            ),
+            {"b": s["business_id"]},
+        )
+    return s
