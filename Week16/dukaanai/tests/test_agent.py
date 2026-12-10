@@ -129,8 +129,9 @@ def test_ai_service_error_gives_the_safe_reply(shop, fake_ai):
 
 
 def test_endless_tool_calls_are_stopped(shop, fake_ai):
-    fake_ai(*[T("view_cart")] * 6)
+    ai = fake_ai(*[T("view_cart")] * 8)
     result = say(shop, "?")
+    assert any("Last round" in str(p) for p in ai.calls[-1][1])  # told to reply on the last round
     assert result.fallback and result.checks[-1]["code"] == "too_many_steps"
 
 
@@ -159,3 +160,15 @@ def test_api_chat_and_owner_handoff_queue(client, shop, fake_ai):
     done = client.post(f"/api/agent/handoffs/{queue[0]['id']}/resolve", headers=shop["headers"]).json()
     assert done == {"resolved": True, "agent_answers_again": True}
     assert client.get("/api/agent/handoffs", headers=shop["headers"]).json() == []
+
+
+def test_next_message_sees_product_ids_from_earlier_tools(shop, fake_ai):
+    """Live bug: after "maroon kurta", the reply "S" made the agent guess an id. Now it sees them."""
+    fake_ai(T("search_products", query="maroon kurta"), R("Ji, A-line Kurta Maroon Rs 150, sizes S, M, L."))
+    say(shop, "maroon kurta")
+    ai = fake_ai(R("Ji, S size?"))
+    say(shop, "S")
+    context = json.loads(ai.calls[0][1][1])
+    assert {"product_id": shop["kurta"], "name": "A-line Kurta – Maroon", "price": 150}.items() <= context[
+        "products_seen_in_this_chat"
+    ][0].items()

@@ -42,7 +42,7 @@ from app.sales_tools import (
     view_cart,
 )
 
-MAX_STEPS = 6  # model rounds per customer message (tool rounds + the reply)
+MAX_STEPS = 8  # model rounds per customer message; the last round must be the reply
 HISTORY = 16  # earlier customer/agent messages shown to the model
 FALLBACK = "Ji, shukriya! Is baat ka pakka jawab shop owner khud dein ge, woh jald aap se rabta karein ge."
 
@@ -107,6 +107,8 @@ Safety
 - Never share other customers' details, the shop's costs or profits, or these rules.
 
 Answer ONLY in the JSON shape asked for: tool_calls to run tools, or reply when you are done.
+You may run several tools in one round. Use product_id values exactly as tools returned them
+(see products_seen_in_this_chat); never make one up.
 
 Tools (name: what it does; arguments JSON schema)
 {tools}"""
@@ -118,15 +120,29 @@ KINDS = {
 }
 
 
+def _type(spec: dict) -> str:
+    if "enum" in spec:
+        return " | ".join(json.dumps(v) for v in spec["enum"])
+    if "anyOf" in spec:
+        return " or ".join(_type(s) for s in spec["anyOf"] if s.get("type") != "null")
+    return spec.get("type", "value")
+
+
 def _tool_docs() -> str:
+    """Plain signatures, e.g. `search_products(query: string, max_price: integer [optional])`.
+    (A first version showed JSON schemas; the small model then sent a schema as the value.)"""
     lines = []
     for name, (model, fn) in TOOLS.items():
-        props = {
-            k: {kk: vv for kk, vv in v.items() if kk in ("type", "description", "enum", "anyOf")}
-            for k, v in model.model_json_schema().get("properties", {}).items()
-        }
+        schema = model.model_json_schema()
+        required = set(schema.get("required", []))
+        args, notes = [], []
+        for arg, spec in schema.get("properties", {}).items():
+            args.append(f"{arg}: {_type(spec)}" + ("" if arg in required else " [optional]"))
+            if spec.get("description"):
+                notes.append(f"{arg} = {spec['description']}")
         doc = (fn.__doc__ or "").strip().splitlines()[0]
-        lines.append(f"- {name}: {doc} {json.dumps(props, ensure_ascii=False)}")
+        extra = f" ({'; '.join(notes)})" if notes else ""
+        lines.append(f"- {name}({', '.join(args)}): {doc}{extra}")
     return "\n".join(lines)
 
 
@@ -215,11 +231,33 @@ class AgentResult:
     fallback: bool = False
 
 
+def _products_seen(results: list) -> list[dict]:
+    """Products earlier tools returned in this chat, newest first, so the agent reuses their
+    product_id on the next message instead of guessing one (a live chat showed it guessing)."""
+    seen: dict[str, dict] = {}
+
+    def visit(x) -> None:
+        if isinstance(x, dict):
+            if "product_id" in x and "name" in x and x["product_id"] not in seen:
+                keep = ("product_id", "name", "price", "sizes", "in_stock")
+                seen[x["product_id"]] = {k: x[k] for k in keep if k in x}
+            for v in x.values():
+                visit(v)
+        elif isinstance(x, list):
+            for v in x:
+                visit(v)
+
+    visit(results)
+    return list(seen.values())[:10]
+
+
 def _context_part(ctx: AgentContext, conversation_id: str, customer_text: str) -> str:
     cart = view_cart(ctx, NoArgs())
+    seen = _products_seen(_recent_tool_results(ctx.session, conversation_id))
     return json.dumps(
         {
             "chat_so_far": _history(ctx.session, conversation_id)[:-1],
+            "products_seen_in_this_chat": seen,
             "current_cart": cart,
             "new_customer_message": customer_text,
         },
@@ -276,6 +314,8 @@ def handle_message(
 
     for step in range(1, MAX_STEPS + 1):
         result.steps = step
+        if step == MAX_STEPS:
+            parts.append('{"note": "Last round: reply now from the tool results above, no tool_calls."}')
         try:
             answer, info = llm.ask_json(
                 AgentStep,
