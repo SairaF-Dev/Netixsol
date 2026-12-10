@@ -37,6 +37,15 @@ _TABLES = [
     ("bills", ["id", "business_id", "supplier_id", "bill_date", "total", "image_path", "status"]),
     ("bill_items", ["id", "business_id", "bill_id", "product_id", "description", "qty", "unit_cost"]),
 ]
+_AGENT_TABLES = [
+    "handoffs",
+    "messages",
+    "order_items",
+    "orders",
+    "conversations",
+    "shop_policies",
+    "shop_settings",
+]
 
 
 def _insert(conn, table: str, columns: list[str], rows: list[dict], chunk: int = 5000) -> None:
@@ -50,6 +59,9 @@ def reset(admin_engine: Engine, shops: list[ShopData]) -> None:
     ids = {"ids": [s.business["id"] for s in shops]}
     with admin_engine.begin() as conn:
         # Children first: a product with sales history cannot be deleted while its sale lines exist.
+        # The sales agent's tables (Day 3) point at products and sales, so they go before them.
+        for table in _AGENT_TABLES:
+            conn.execute(text(f"DELETE FROM {table} WHERE business_id = ANY(:ids)"), ids)
         for table, _ in reversed(_TABLES):
             conn.execute(text(f"DELETE FROM {table} WHERE business_id = ANY(:ids)"), ids)
         conn.execute(text("DELETE FROM memberships WHERE business_id = ANY(:ids)"), ids)

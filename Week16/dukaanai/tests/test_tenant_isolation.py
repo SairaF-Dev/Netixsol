@@ -93,7 +93,24 @@ def test_owner_of_a_cannot_log_in_to_shop_b(client, two_shops):
 
 # ---------------- Layer 2: inside the database ----------------
 
-TENANT_TABLES = ["products", "customers", "suppliers", "sales", "sale_items", "bills", "bill_items"]
+TENANT_TABLES = [
+    "products",
+    "customers",
+    "suppliers",
+    "sales",
+    "sale_items",
+    "bills",
+    "bill_items",
+    "llm_usage",
+    # Day 3: the sales agent
+    "shop_settings",
+    "shop_policies",
+    "conversations",
+    "messages",
+    "orders",
+    "order_items",
+    "handoffs",
+]
 
 
 def _as_shop(conn, business_id: str | None) -> None:

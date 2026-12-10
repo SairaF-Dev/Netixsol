@@ -2,7 +2,8 @@
 
 1. builds the 3 synthetic shops (same seed -> same data),
 2. draws the 36 supplier bill images + data/bills/ground_truth.json,
-3. loads everything into the database (replacing earlier demo shops),
+3. loads everything into the database (replacing earlier demo shops), plus the sales agent's
+   shop rules, policy texts and product sizes/colours (seed/agent_setup.py),
 4. writes data/summary.json and prints the counts.
 """
 
@@ -14,6 +15,7 @@ from pathlib import Path
 from sqlalchemy import create_engine
 
 from app.config import get_settings
+from seed.agent_setup import setup_agent
 from seed.bills import write_bill_images
 from seed.generate import DEMO_PASSWORD, build_dataset, summary
 from seed.load import load, reset
@@ -42,6 +44,7 @@ def main() -> None:
         t1 = time.perf_counter()
         reset(admin, shops)
         load(app, shops)
+        setup_agent(app, {s.spec.shop_type: s.business["id"] for s in shops})
         print(f"loaded into the database in {time.perf_counter() - t1:.1f}s (as the limited app user)")
 
     info = summary(shops)

@@ -1,6 +1,6 @@
 # ER diagram
 
-Drawn from the real database (migrations `0001` to `0003`), not from a plan.
+Drawn from the real database (migrations `0001` to `0004`), not from a plan.
 **PK** = primary key, **FK** = foreign key. 🔒 = protected by row-level security.
 
 ```mermaid
@@ -19,6 +19,16 @@ erDiagram
     suppliers |o--o{ bills : "sends"
     bills ||--|{ bill_items : "contains"
     products |o--o{ bill_items : "bought as"
+    businesses ||--o| shop_settings : "agent rules"
+    businesses ||--o{ shop_policies : "agent answers from"
+    businesses ||--o{ conversations : "chats"
+    customers |o--o{ conversations : "chats as"
+    conversations ||--o{ messages : "contains"
+    conversations |o--o{ orders : "orders from"
+    orders ||--o{ order_items : "contains"
+    products ||--o{ order_items : "ordered as"
+    sales |o--o| orders : "recorded as"
+    conversations ||--o{ handoffs : "passed to owner"
 
     users {
         uuid id PK
@@ -56,6 +66,8 @@ erDiagram
         int reorder_level
         bool is_active
         timestamptz created_at
+        jsonb attributes "colour, fabric, sizes, description"
+        text image_path
     }
     customers {
         uuid id PK
@@ -122,6 +134,83 @@ erDiagram
         bool ok
         timestamptz created_at
     }
+    shop_settings {
+        uuid business_id PK "one row per shop"
+        bool agent_enabled
+        numeric max_discount_pct "cap enforced in code, 0-50"
+        bool cod_allowed
+        numeric delivery_fee
+        numeric free_delivery_over
+        int delivery_days_city
+        int delivery_days_other
+        timestamptz updated_at
+    }
+    shop_policies {
+        uuid id PK
+        uuid business_id FK
+        text topic "unique per shop: returns, timing, ..."
+        text body
+    }
+    conversations {
+        uuid id PK
+        uuid business_id FK
+        uuid customer_id FK
+        text channel "whatsapp | web_test"
+        text contact "unique per shop + channel"
+        text status "agent | owner | closed"
+        timestamptz last_customer_at "WhatsApp 24-hour window"
+        timestamptz created_at
+    }
+    messages {
+        bigint id PK
+        uuid business_id FK
+        uuid conversation_id FK
+        text sender "customer | agent | owner | tool"
+        text kind "text | voice | image"
+        text body
+        jsonb meta
+        timestamptz created_at
+    }
+    orders {
+        uuid id PK
+        uuid business_id FK
+        int order_no "unique per shop, from 1001"
+        uuid conversation_id FK
+        uuid customer_id FK
+        uuid sale_id FK "set when confirmed"
+        text status "cart | confirmed | paid | cancelled"
+        text payment "cod | link"
+        numeric discount_pct
+        numeric delivery_fee
+        text customer_name
+        text city
+        text address
+        text pay_token "TEST payment link"
+        timestamptz created_at
+        timestamptz updated_at
+        timestamptz confirmed_at
+        timestamptz paid_at
+        timestamptz followup_sent_at
+    }
+    order_items {
+        uuid id PK
+        uuid business_id FK
+        uuid order_id FK
+        uuid product_id FK
+        text size
+        int qty
+        numeric unit_price "copied when added"
+    }
+    handoffs {
+        uuid id PK
+        uuid business_id FK
+        uuid conversation_id FK
+        text reason "complaint | asked_for_person | bargain | unsure | other"
+        text summary
+        text status "open | resolved"
+        timestamptz created_at
+        timestamptz resolved_at
+    }
 ```
 
 ## Rules the diagram can't show
@@ -131,7 +220,7 @@ erDiagram
 | users | no | a login is a person, not shop data; login must find the email before a shop is known ([ADR 0003](adr/0003-auth-jwt-db-roles.md)) |
 | businesses | 🔒 `id = current shop` | |
 | memberships | 🔒 see: current shop **or** your own memberships; write: current shop only | your own memberships are needed at login |
-| products, customers, suppliers, sales, sale_items, bills, bill_items | 🔒 `business_id = current shop` (read and write), **forced** | |
+| products, customers, suppliers, sales, sale_items, bills, bill_items, llm_usage, shop_settings, shop_policies, conversations, messages, orders, order_items, handoffs | 🔒 `business_id = current shop` (read and write), **forced** | |
 
 - **Same-shop links.** Links between shop tables use **composite foreign keys** `(business_id, x_id)`.
   A sale line can only point at a product **of the same shop**, even for an admin.
