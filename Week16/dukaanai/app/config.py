@@ -38,6 +38,23 @@ class Settings(BaseSettings):
     # Uploaded bill photos are stored here, one folder per shop.
     upload_dir: str = "var/uploads"
 
+    # WhatsApp Cloud API (Meta). Token, phone number id and app secret come from the Meta app;
+    # the verify token is any long random text, typed in both .env and Meta's webhook settings.
+    whatsapp_token: str = ""
+    whatsapp_phone_number_id: str = ""
+    whatsapp_api_version: str = "v21.0"
+    whatsapp_verify_token: str = ""
+    # Webhook calls are signed with the app secret. Required outside "dev": unsigned calls are refused.
+    whatsapp_app_secret: str = ""
+
+    # Voice notes: Groq's hosted Whisper (fast, free tier).
+    groq_api_key: str = ""
+    voice_model: str = "whisper-large-v3"
+
+    # Cart follow-up: carts untouched this long get one reminder (inside WhatsApp's 24-hour window).
+    followup_after_minutes: int = 120
+    followup_check_minutes: int = 15  # 0 = never send automatically (only the command does)
+
 
 @lru_cache
 def get_settings() -> Settings:

@@ -1,6 +1,6 @@
 # ER diagram
 
-Drawn from the real database (migrations `0001` to `0004`), not from a plan.
+Drawn from the real database (migrations `0001` to `0005`), not from a plan.
 **PK** = primary key, **FK** = foreign key. 🔒 = protected by row-level security.
 
 ```mermaid
@@ -29,6 +29,7 @@ erDiagram
     products ||--o{ order_items : "ordered as"
     sales |o--o| orders : "recorded as"
     conversations ||--o{ handoffs : "passed to owner"
+    businesses ||--o| whatsapp_numbers : "answers on"
 
     users {
         uuid id PK
@@ -211,6 +212,12 @@ erDiagram
         timestamptz created_at
         timestamptz resolved_at
     }
+    whatsapp_numbers {
+        text phone_number_id PK "Meta's id of the shop's number"
+        uuid business_id FK "unique: one number per shop"
+        text display_number
+        timestamptz created_at
+    }
 ```
 
 ## Rules the diagram can't show
@@ -219,6 +226,7 @@ erDiagram
 |---|---|---|
 | users | no | a login is a person, not shop data; login must find the email before a shop is known ([ADR 0003](adr/0003-auth-jwt-db-roles.md)) |
 | businesses | 🔒 `id = current shop` | |
+| whatsapp_numbers | no (app user: read only) | routing only, looked up before the shop is known; linked by the admin with `python -m tools.link_whatsapp` |
 | memberships | 🔒 see: current shop **or** your own memberships; write: current shop only | your own memberships are needed at login |
 | products, customers, suppliers, sales, sale_items, bills, bill_items, llm_usage, shop_settings, shop_policies, conversations, messages, orders, order_items, handoffs | 🔒 `business_id = current shop` (read and write), **forced** | |
 

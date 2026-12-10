@@ -200,7 +200,29 @@ def test_every_table_with_business_id_has_rls_forced(admin_engine):
         ).all()
     assert {r.relname for r in rows} >= {*TENANT_TABLES, "memberships"}
     for r in rows:
+        if r.relname in NO_RLS_ON_PURPOSE:
+            continue
         assert r.relrowsecurity and r.relforcerowsecurity and r.policies >= 1, r.relname
+
+
+# Tables with a business_id but no RLS, each with its reason. Adding one here needs a review.
+NO_RLS_ON_PURPOSE = {
+    # Which shop owns a WhatsApp number: looked up before any shop is known. Holds no shop data,
+    # and the app user may only read it (next test), so no shop can take another shop's number.
+    "whatsapp_numbers",
+}
+
+
+def test_app_user_cannot_change_whatsapp_number_routing(app_engine, two_shops):
+    a, _ = two_shops
+    for sql in (
+        "INSERT INTO whatsapp_numbers (phone_number_id, business_id) VALUES ('x', :b)",
+        "UPDATE whatsapp_numbers SET business_id = :b",
+        "DELETE FROM whatsapp_numbers WHERE business_id <> :b",
+    ):
+        with pytest.raises(Exception, match="permission denied"), app_engine.begin() as conn:
+            _as_shop(conn, a["business_id"])
+            conn.execute(text(sql), {"b": a["business_id"]})
 
 
 def test_app_database_user_cannot_bypass_rls(app_engine):

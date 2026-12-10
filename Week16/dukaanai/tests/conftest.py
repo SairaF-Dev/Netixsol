@@ -28,6 +28,10 @@ TEST_DB = "dukaanai_test"
 os.environ["DATABASE_URL"] = _dev_app.set(database=TEST_DB).render_as_string(hide_password=False)
 os.environ["ADMIN_DATABASE_URL"] = _dev_admin.set(database=TEST_DB).render_as_string(hide_password=False)
 os.environ.setdefault("JWT_SECRET", "test-secret-used-only-by-the-tests-0123456789")
+# Never reach real WhatsApp or Groq from tests, whatever is in .env: tests install fakes instead.
+for _name in ("WHATSAPP_TOKEN", "WHATSAPP_APP_SECRET", "WHATSAPP_VERIFY_TOKEN", "GROQ_API_KEY"):
+    os.environ[_name] = ""
+os.environ["FOLLOWUP_CHECK_MINUTES"] = "0"
 
 import pytest  # noqa: E402
 from alembic import command  # noqa: E402
