@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}TEST payment · DukaanAI{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="alert warn" role="note"><p><b>TEST payment page.</b> This is a demo: no real money moves and no card details are asked for.</p></div>
+  {% if missing %}
+    <h1>Payment link not found</h1>
+    <p>This link is wrong or the order no longer exists. Please ask the shop on WhatsApp.</p>
+  {% else %}
+    <h1>{{ shop }}: order {{ order.order_no }}</h1>
+    {% if just_paid %}<div class="alert ok" role="status">Paid (TEST). The shop has been told.</div>{% endif %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Amount</th></tr></thead>
+        <tbody>
+        {% for i in order["items"] %}
+          <tr><td>{{ i.name }}{% if i.size %} ({{ i.size }}){% endif %}</td><td class="num">{{ i.qty }}</td><td class="num">{{ i.unit_price|rs }}</td><td class="num">{{ i.line_total|rs }}</td></tr>
+        {% endfor %}
+        </tbody>
+        <tfoot>
+          {% if order.discount %}<tr><th colspan="3">Discount ({{ order.discount_pct|round|int }}%)</th><th class="num">-{{ order.discount|rs }}</th></tr>{% endif %}
+          <tr><th colspan="3">Delivery</th><th class="num">{{ order.delivery_fee|rs }}</th></tr>
+          <tr><th colspan="3">Total</th><th class="num">{{ order.total|rs }}</th></tr>
+        </tfoot>
+      </table>
+    </div>
+    <p class="muted">Deliver to: {{ order.customer_name }}, {{ order.address }}, {{ order.city }}</p>
+    {% if paid %}
+      <p><span class="tag ok">paid</span></p>
+    {% elif order.status == "confirmed" %}
+      <form method="post"><button class="button big" type="submit">Pay {{ order.total|rs }} (test)</button></form>
+    {% else %}
+      <p><span class="tag dead">{{ order.status }}</span> This order cannot be paid.</p>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

@@ -238,13 +238,14 @@ def handle_message(
     kind: str = "text",
     now: datetime | None = None,
     base_url: str | None = None,
+    customer_meta: dict | None = None,
 ) -> AgentResult:
     """Save the customer's message, let the agent work, save and return its checked reply.
     The caller commits the session (one transaction per message)."""
     settings = get_settings()
     business_id = str(business_id)
     conversation_id = open_conversation(session, business_id, contact, channel)
-    log_message(session, business_id, conversation_id, "customer", customer_text, kind)
+    log_message(session, business_id, conversation_id, "customer", customer_text, kind, customer_meta)
     result = AgentResult(reply=None, conversation_id=conversation_id)
 
     status = session.execute(
