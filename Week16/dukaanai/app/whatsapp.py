@@ -34,6 +34,7 @@ class WhatsAppError(RuntimeError):
 class Messenger(Protocol):
     def send_text(self, phone_number_id: str, to: str, body: str) -> str: ...
     def download_media(self, media_id: str) -> tuple[bytes, str]: ...
+    def send_image(self, phone_number_id: str, to: str, link: str, caption: str) -> str: ...
 
 
 class Transcriber(Protocol):
@@ -57,6 +58,21 @@ class MetaMessenger:
         )
         if r.status_code >= 400:
             raise WhatsAppError(f"send failed {r.status_code}: {r.text[:300]}")
+        return r.json()["messages"][0]["id"]
+
+    def send_image(self, phone_number_id: str, to: str, link: str, caption: str) -> str:
+        """A photo by its public address (WhatsApp fetches it), e.g. a product photo on Unsplash."""
+        r = self._http.post(
+            f"{GRAPH}/{self._v}/{phone_number_id}/messages",
+            json={
+                "messaging_product": "whatsapp",
+                "to": to,
+                "type": "image",
+                "image": {"link": link, "caption": caption[:1024]},
+            },
+        )
+        if r.status_code >= 400:
+            raise WhatsAppError(f"image send failed {r.status_code}: {r.text[:300]}")
         return r.json()["messages"][0]["id"]
 
     def download_media(self, media_id: str) -> tuple[bytes, str]:

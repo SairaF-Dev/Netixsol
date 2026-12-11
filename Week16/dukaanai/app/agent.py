@@ -82,6 +82,11 @@ Facts
 
 Selling
 - To find products use search_products; then check_stock (with the size, if the customer gave one).
+- If the customer asks to see a product ("photo", "tasveer", "dikhao") and it has has_photo, call
+  send_photo. Mention a photo in your reply ONLY if send_photo returned "sent" in this message;
+  otherwise you may ask "photo bhejein?". Without has_photo, say we do not have its photo.
+- When the customer sent a photo, its description is in their message: search with those words and
+  offer the closest products as "milta julta" options; never claim it is exactly our product.
 - Sized products need a size before add_to_cart. Ask for it.
 - Bargaining: the shop's limit is enforced by apply_discount; you cannot give more than it grants.
   Start small (half of what the customer asks or less), and only if the customer bargains.
@@ -182,6 +187,14 @@ def _last_agent_meta(session: Session, conversation_id: str) -> dict:
 # ------------------------------------------------------------------ the fact check
 NUMBER = re.compile(r"(?<![\w.])(\d{1,3}(?:,\d{2,3})+|\d+)(?:\.(\d+))?(?![\w])")
 ALWAYS_OK = {0, 1}  # "1 piece", "ek" -- carry no fact
+# A reply that says a photo is on its way ("photo bhej rahe hain", "sent the picture"). Questions like
+# "photo bhejein?" do not match. Only allowed when send_photo really queued a photo.
+PHOTO_CLAIM = re.compile(
+    r"\b(photo|tasveer|tasweer|picture|pic)s?\b[^.?!]{0,25}?"
+    r"\b(bhej\s+(rahe|raha|rahi|di|diya|dia|dete|deta)|sent|sending|send\s+kar\s+(rahe|di|diya))"
+    r"|\b(sent|sending)\b[^.?!]{0,15}?\b(photo|picture|pic)",  # English word order
+    re.IGNORECASE,
+)
 
 
 def numbers_in(value) -> set[float]:
@@ -229,6 +242,7 @@ class AgentResult:
     handed_off: bool = False
     steps: int = 0
     fallback: bool = False
+    photos: list[dict] = field(default_factory=list)  # {link, caption}: send after the reply
 
 
 def _products_seen(results: list) -> list[dict]:
@@ -239,7 +253,7 @@ def _products_seen(results: list) -> list[dict]:
     def visit(x) -> None:
         if isinstance(x, dict):
             if "product_id" in x and "name" in x and x["product_id"] not in seen:
-                keep = ("product_id", "name", "price", "sizes", "in_stock")
+                keep = ("product_id", "name", "price", "sizes", "in_stock", "has_photo")
                 seen[x["product_id"]] = {k: x[k] for k in keep if k in x}
             for v in x.values():
                 visit(v)
@@ -361,25 +375,31 @@ def handle_message(
         facts = [r["result"] for r in result.tool_calls] + _recent_tool_results(session, conversation_id)
         facts.append(view_cart(ctx, NoArgs()))
         unsupported = fact_check(reply, facts, customer_said)
-        if unsupported:
+        photo_claim = bool(PHOTO_CLAIM.search(reply)) and not ctx.photos  # "photo bhej rahe hain", none sent
+        if unsupported or photo_claim:
             failed_checks += 1
-            result.checks.append({"code": "unsupported_numbers", "numbers": unsupported, "reply": reply})
+            problems = []
+            if unsupported:
+                result.checks.append({"code": "unsupported_numbers", "numbers": unsupported, "reply": reply})
+                problems.append(
+                    f"Your reply has numbers no tool gave: {', '.join(unsupported)}. "
+                    "Use only numbers from tool results (call a tool if needed)."
+                )
+            if photo_claim:
+                result.checks.append({"code": "photo_not_sent", "reply": reply})
+                problems.append(
+                    "Your reply says a photo is being sent, but send_photo did not run. "
+                    "Call send_photo first, or do not say a photo is coming."
+                )
             if failed_checks >= 2:
                 return _fallback(
                     ctx, result, "unsure", f"Agent could not answer with checked facts: {customer_text[:200]}"
                 )
-            parts.append(
-                json.dumps(
-                    {
-                        "fact_check_failed": "Your reply has numbers no tool gave: "
-                        f"{', '.join(unsupported)}. "
-                        "Use only numbers from tool results (call a tool if needed) and answer again."
-                    }
-                )
-            )
+            parts.append(json.dumps({"fact_check_failed": " ".join(problems) + " Answer again."}))
             continue
 
         result.reply = reply
+        result.photos = list(ctx.photos)
         log_message(
             session,
             business_id,
@@ -391,6 +411,7 @@ def handle_message(
                 "checks": result.checks,
                 "steps": step,
                 "model": info["model"],
+                **({"photos": [p["caption"] for p in ctx.photos]} if ctx.photos else {}),
             },
         )
         return result

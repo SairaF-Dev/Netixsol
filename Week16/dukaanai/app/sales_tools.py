@@ -42,6 +42,7 @@ class AgentContext:
     conversation_id: str | None = None
     now: datetime = field(default_factory=lambda: datetime.now(UTC))
     base_url: str = "http://localhost:8016"
+    photos: list[dict] = field(default_factory=list)  # product photos to send after the reply (send_photo)
 
 
 # ------------------------------------------------------------------ shop rules
@@ -149,7 +150,7 @@ def _product_rows(
     session: Session, where: str = "", params: dict | None = None, lock: bool = False
 ) -> list[dict]:
     sql = (
-        "SELECT id, sku, name, category, sale_price, stock_qty, attributes FROM products "
+        "SELECT id, sku, name, category, sale_price, stock_qty, attributes, image_path FROM products "
         f"WHERE is_active {where} ORDER BY name" + (" FOR UPDATE" if lock else "")
     )
     return [dict(r) for r in session.execute(text(sql), params or {}).mappings().all()]
@@ -164,6 +165,8 @@ def _brief(p: dict) -> dict:
         "in_stock": p["stock_qty"] > 0,
         "stock": max(p["stock_qty"], 0),
     }
+    if p.get("image_path"):
+        out["has_photo"] = True
     for key in ("colour", "fabric", "sizes"):
         if a.get(key):
             out[key] = a[key]
@@ -198,7 +201,14 @@ def search_products(ctx: AgentContext, args: SearchArgs) -> dict:
             continue
         a = p["attributes"] or {}
         haystack = " ".join(
-            [p["name"], p["category"], a.get("colour", ""), a.get("fabric", ""), a.get("description", "")]
+            [
+                p["name"],
+                p["category"],
+                a.get("colour", ""),
+                a.get("fabric", ""),
+                a.get("description", ""),
+                a.get("look", ""),  # what the product photo shows (seed/photos.py)
+            ]
         )
         score = _match_score(groups, _words(haystack))
         if score >= 0.34:  # at least a third of what was asked; char similarity only breaks ties
@@ -256,6 +266,21 @@ def get_price(ctx: AgentContext, args: ProductArgs) -> dict:
         "price": _money(p["sale_price"]),
         "currency": "PKR",
     }
+
+
+def send_photo(ctx: AgentContext, args: ProductArgs) -> dict:
+    """Send the customer the product's photo (after your reply). Only for products with has_photo."""
+    p = _load_product(ctx, args.product_id)
+    if not p.get("image_path"):
+        raise ToolError("This product has no photo. Describe it from the tool facts instead.")
+    if any(x["product_id"] == str(p["id"]) for x in ctx.photos):
+        return {"sent": True, "name": p["name"], "note": "already being sent"}
+    credit = ((p["attributes"] or {}).get("photo_by") or {}).get("name")
+    caption = f"{p['name']} - Rs {_money(p['sale_price']):,.0f}"
+    if credit:
+        caption += f"\nPhoto: {credit} / Unsplash"
+    ctx.photos.append({"product_id": str(p["id"]), "link": p["image_path"], "caption": caption})
+    return {"sent": True, "name": p["name"], "note": "The photo goes out right after your reply."}
 
 
 class RecommendArgs(BaseModel):
@@ -747,6 +772,7 @@ TOOLS: dict[str, tuple[type[BaseModel], object]] = {
     "search_products": (SearchArgs, search_products),
     "check_stock": (StockArgs, check_stock),
     "get_price": (ProductArgs, get_price),
+    "send_photo": (ProductArgs, send_photo),
     "recommend": (RecommendArgs, recommend),
     "add_to_cart": (AddArgs, add_to_cart),
     "remove_from_cart": (ProductArgs, remove_from_cart),
