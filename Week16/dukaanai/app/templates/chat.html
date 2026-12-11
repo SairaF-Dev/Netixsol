@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Chat · {{ business.name }}{% endblock %}
+{% block nav %}{% with current="chats" %}{% include "_appnav.html" %}{% endwith %}{% endblock %}
+{% block content %}
+<section>
+  <p><a href="/app/chats">All chats</a></p>
+  {% if missing %}
+    <h1>Chat not found</h1>
+  {% else %}
+  <h1>{{ conv.contact }}</h1>
+  <p class="muted">
+    {% if conv.channel == "web_test" %}Test chat (not WhatsApp).{% else %}WhatsApp.{% endif %}
+    {% if conv.status == "owner" %}<span class="tag warn">you are answering</span> The agent stays quiet until you hand the chat back.
+    {% else %}<span class="tag ok">agent answering</span>{% endif %}
+    {% if order %}<span class="tag dead">order {{ order.order_no }}: {{ order.status }}{% if order.payment %}, {{ "cash on delivery" if order.payment == "cod" else "payment link" }}{% endif %}</span>{% endif %}
+  </p>
+
+  {% if sent == "ok" %}<div class="alert ok" role="status">Sent.</div>
+  {% elif sent == "agent" %}<div class="alert ok" role="status">The agent answers this chat again.</div>
+  {% elif sent == "owner" %}<div class="alert ok" role="status">You are answering this chat now; the agent stays quiet.</div>
+  {% elif sent == "window" %}<div class="alert error" role="alert">Not sent: WhatsApp allows a reply only within 24 hours of the customer's last message.</div>
+  {% elif sent == "failed" %}<div class="alert error" role="alert">Not sent: WhatsApp did not accept the message. Try again in a minute.</div>
+  {% elif sent == "nonumber" %}<div class="alert error" role="alert">Not sent: this shop has no WhatsApp number connected.</div>
+  {% endif %}
+
+  {% for h in handoffs if h.status == "open" %}
+    <div class="alert warn"><p><b>{{ h.reason_label }}:</b> {{ h.summary }}</p></div>
+  {% endfor %}
+
+  <ol class="chat">
+    {% for m in messages %}
+    <li class="{{ m.sender }}">
+      <span class="from small">
+        {{ {"customer": "Customer", "agent": "Agent (AI)", "owner": "Shop"}[m.sender] }}
+        {% if m.kind == "voice" %}· voice note, as heard{% elif m.kind == "image" %}· photo{% endif %}
+        {% if m.meta.followup %}· cart reminder{% endif %}
+        {% if m.meta.fallback %}· holding reply{% endif %}
+        · {{ m.created_at|pkt }}
+      </span>
+      <span class="text">{{ m.body }}</span>
+    </li>
+    {% endfor %}
+  </ol>
+  {% if tools_used %}<p class="muted small">The agent looked up facts {{ tools_used }} time(s) in this chat (products, stock, prices, policies).</p>{% endif %}
+
+  {% if can_message %}
+  <form method="post" action="/app/chats/{{ conv.id }}/reply" class="reply">
+    <label for="body">Reply as the shop</label>
+    <textarea id="body" name="body" rows="3" maxlength="2000" required></textarea>
+    <button class="button" type="submit">Send{% if conv.channel == "whatsapp" %} on WhatsApp{% endif %}</button>
+  </form>
+  {% else %}
+  <p class="alert warn">More than 24 hours since the customer's last message: WhatsApp does not allow a normal reply now.
+    The customer can write again at any time.</p>
+  {% endif %}
+
+  <div class="quick">
+    {% if conv.status == "owner" %}
+    <form method="post" action="/app/chats/{{ conv.id }}/agent"><button class="button quiet-btn" type="submit">Hand back to the agent</button></form>
+    {% else %}
+    <form method="post" action="/app/chats/{{ conv.id }}/takeover"><button class="button quiet-btn" type="submit">Take over this chat</button></form>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

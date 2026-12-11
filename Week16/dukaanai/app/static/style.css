@@ -262,3 +262,22 @@ ol.rank small { display: block; color: var(--muted); }
   table.stack tfoot, table.stack tfoot tr { display: flex; justify-content: space-between; }
   table.stack tfoot th:empty { display: none; }
 }
+
+/* Customer chats (owner inbox) */
+.chatlist { list-style: none; padding: 0; margin: 14px 0; }
+.chatlist li { border-bottom: 1px solid var(--line); }
+.chatlist li.waiting { border-left: 4px solid var(--warn); background: var(--warn-bg); }
+.chatlist a { display: grid; gap: 2px; padding: 10px 12px; color: inherit; text-decoration: none; }
+.chatlist a:hover .who { text-decoration: underline; }
+.chatlist .who { font-weight: 700; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chatlist .last { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat { list-style: none; padding: 0; margin: 18px 0; display: grid; gap: 10px; }
+.chat li { max-width: 80%; padding: 8px 12px; border-radius: var(--radius); background: var(--mist); }
+.chat li.customer { justify-self: start; }
+.chat li.agent, .chat li.owner { justify-self: end; background: var(--ok-bg); }
+.chat li.owner { background: var(--warn-bg); }
+.chat .from { display: block; color: var(--muted); margin-bottom: 2px; }
+.chat .text { white-space: pre-wrap; }
+.reply textarea { width: 100%; font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: var(--radius); }
+.quick form { display: inline; }
+@media (max-width: 640px) { .chat li { max-width: 92%; } }

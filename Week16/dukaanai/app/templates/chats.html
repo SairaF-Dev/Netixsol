@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Customer chats · {{ business.name }}{% endblock %}
+{% block nav %}{% with current="chats" %}{% include "_appnav.html" %}{% endwith %}{% endblock %}
+{% block content %}
+<section>
+  <h1>Customer chats</h1>
+  <p class="muted">The AI agent answers customers on WhatsApp. When it cannot (a complaint, a customer who
+    wants a person, a question it has no facts for) it passes the chat to you. Those are at the top.</p>
+  {% if waiting %}<div class="alert warn" role="status"><p><b>{{ waiting }}</b> chat(s) waiting for you.</p></div>{% endif %}
+
+  {% if chats %}
+  <ul class="chatlist">
+    {% for c in chats %}
+    <li class="{{ 'waiting' if c.status == 'owner' else '' }}">
+      <a href="/app/chats/{{ c.id }}">
+        <span class="who">
+          {{ c.contact }}
+          {% if c.channel == "web_test" %}<span class="tag dead">test chat</span>{% endif %}
+          {% if c.status == "owner" %}<span class="tag warn">waiting for you</span>{% elif c.status == "agent" %}<span class="tag ok">agent answering</span>{% endif %}
+          {% if c.reason_label %}<span class="tag bad">{{ c.reason_label }}</span>{% endif %}
+          {% if c.order_no %}<span class="tag dead">order {{ c.order_no }}</span>{% endif %}
+        </span>
+        <span class="last">{{ (c.last_message or "")[:120] }}</span>
+        {% if c.last_at %}<span class="when muted small">{{ c.last_at|pkt }}</span>{% endif %}
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>No chats yet. When customers message your WhatsApp number, they appear here.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -38,7 +38,7 @@
   <div class="empty">
     <h2>No sales yet</h2>
     <p class="muted">Your dashboard fills in after the first sales: money in, profit, what to reorder and your best customers.</p>
-    <p class="quick"><a class="button" href="/app/import">Import your products</a><a class="button quiet-btn" href="/app/bills">Read a supplier bill</a></p>
+    <p class="quick"><a class="button" href="/app/import">Import your products</a><a class="button quiet-btn" href="/app/bills">Read a supplier bill</a>{% if d.waiting_chats %}<a class="button" href="/app/chats">Customer chats<span class="count">{{ d.waiting_chats }} waiting</span></a>{% endif %}</p>
   </div>
   {% else %}
 
@@ -57,6 +57,7 @@
 
   <p class="quick">
     <a class="button" href="/app/bills">Supplier bills{% if d.pending_bills %}<span class="count">{{ d.pending_bills }} to check</span>{% endif %}</a>
+    <a class="button{{ '' if d.waiting_chats else ' quiet-btn' }}" href="/app/chats">Customer chats{% if d.waiting_chats %}<span class="count">{{ d.waiting_chats }} waiting</span>{% endif %}</a>
     <a class="button quiet-btn" href="/app/import">Import products</a>
   </p>
 

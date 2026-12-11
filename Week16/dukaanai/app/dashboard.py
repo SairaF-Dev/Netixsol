@@ -168,7 +168,14 @@ def dashboard(session: Session, business_id, days: int = 30) -> dict:
         raise ValueError(f"days must be one of {PERIODS}")
     as_of = session.execute(text(f"SELECT max((sold_at AT TIME ZONE '{SHOP_TZ}')::date) FROM sales")).scalar()
     pending = session.execute(text("SELECT count(*) FROM bills WHERE status = 'pending'")).scalar()
-    out: dict = {"as_of": None, "days": days, "pending_bills": int(pending), "has_sales": as_of is not None}
+    waiting = session.execute(text("SELECT count(*) FROM conversations WHERE status = 'owner'")).scalar()
+    out: dict = {
+        "as_of": None,
+        "days": days,
+        "pending_bills": int(pending),
+        "waiting_chats": int(waiting),
+        "has_sales": as_of is not None,
+    }
     if as_of is None:  # a brand-new shop: nothing to show yet
         return out
     start = as_of - timedelta(days - 1)
