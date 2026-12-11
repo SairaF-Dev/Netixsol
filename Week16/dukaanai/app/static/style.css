@@ -281,3 +281,16 @@ ol.rank small { display: block; color: var(--muted); }
 .reply textarea { width: 100%; font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: var(--radius); }
 .quick form { display: inline; }
 @media (max-width: 640px) { .chat li { max-width: 92%; } }
+
+/* marketing writer */
+.mkt { display: grid; gap: .4rem; max-width: 34rem; }
+.mkt fieldset { border: 0; padding: 0; margin: 0 0 .4rem; display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
+.mkt .radio { font-weight: normal; }
+.draft .piece h3 { margin: 1rem 0 .3rem; font-size: 1rem; }
+.draft pre.copy { white-space: pre-wrap; word-wrap: break-word; font-family: inherit; background: var(--white);
+  border: 1px solid var(--line); border-radius: 8px; padding: .8rem; margin: 0; }
+
+/* copilot */
+.examples { margin: .6rem 0 0; }
+.answer { margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.answer .big { font-size: 1.15rem; font-weight: 600; margin: 0 0 .4rem; }

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Marketing · {{ business.name }}{% endblock %}
+{% block nav %}{% with current="marketing" %}{% include "_appnav.html" %}{% endwith %}{% endblock %}
+{% block content %}
+<section>
+  <h1>Marketing writer</h1>
+  {% if not owner %}
+  <div class="alert warn" role="status"><p>Only the shop owner can write marketing drafts: they can offer discounts.</p></div>
+  {% else %}
+  <p class="muted">Drafts use only your real products, prices and discount limit. Every number is checked before you
+    see it. Nothing is sent automatically: copy the text into WhatsApp or Instagram.</p>
+
+  <form method="post" action="/app/marketing" class="mkt">
+    <fieldset>
+      <legend>What to write</legend>
+      {% for key, label in choices.kinds.items() %}
+      <label class="radio"><input type="radio" name="kind" value="{{ key }}" {% if ask.kind == key %}checked{% endif %}> {{ label }}</label>
+      {% endfor %}
+    </fieldset>
+
+    <label for="segment">Customer group <span class="muted small">(WhatsApp broadcast)</span></label>
+    <select id="segment" name="segment">
+      {% for key, label in choices.segments.items() %}<option value="{{ key }}" {% if ask.segment == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+
+    <label for="product">Product <span class="muted small">(caption, description from photo)</span></label>
+    <select id="product" name="product_id">
+      {% for p in choices.products %}<option value="{{ p.id }}" {% if ask.product_id == p.id %}selected{% endif %}>{{ p.name }}{% if p.has_photo %} (photo){% endif %}</option>{% endfor %}
+    </select>
+
+    <label for="occasion">Occasion <span class="muted small">(festival campaign)</span></label>
+    <select id="occasion" name="occasion">
+      {% for o in choices.occasions %}<option value="{{ o.key }}" {% if ask.occasion == o.key %}selected{% endif %}>{{ o.name }} ({{ o.start.strftime('%d %b %Y') }})</option>{% endfor %}
+    </select>
+
+    <label for="language">Language</label>
+    <select id="language" name="language">
+      {% for key, label in choices.languages.items() %}<option value="{{ key }}" {% if ask.language == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+
+    <button class="button" type="submit">Write draft</button>
+  </form>
+
+  {% if error %}<div class="alert bad" role="alert"><p>{{ error }}</p></div>{% endif %}
+
+  {% if result %}
+  <article class="draft" aria-live="polite">
+    <h2>{{ result.title or "Draft" }}</h2>
+    {% if result.safe %}
+    <p class="tag ok">Checked: every price, number and product comes from your shop data</p>
+    {% else %}
+    <div class="alert bad" role="alert"><p><b>Not safe to use as it is.</b> {{ result.problems|join("; ") }}</p></div>
+    {% endif %}
+
+    {% for p in result.pieces %}
+    <div class="piece">
+      <h3>{{ p.label }}</h3>
+      <pre class="copy">{{ p.text }}{% if loop.last and result.hashtags %}
+
+{% for h in result.hashtags %}#{{ h }} {% endfor %}{% endif %}</pre>
+    </div>
+    {% endfor %}
+
+    <details>
+      <summary>Facts the draft was allowed to use</summary>
+      {% if result.facts.audience %}<p>Customer group: <b>{{ result.facts.audience.label }}</b>, {{ result.facts.audience.customers }} customers. Messages are sent only to customers who agreed to receive them.</p>{% endif %}
+      {% if result.facts.occasion %}<p>{{ result.facts.occasion.name }}: {{ result.facts.occasion.starts }} to {{ result.facts.occasion.ends }}{% if result.facts.occasion.note %} ({{ result.facts.occasion.note }}){% endif %}. Products: {{ result.facts.occasion.products_chosen_by }}.</p>{% endif %}
+      <p>Discount allowed: {{ result.facts.discount_pct }}%</p>
+      <ul>{% for p in result.facts.products %}<li>{{ p.name }}: {{ p.price }}{% if p.look %}. Photo: {{ p.look }}{% endif %}</li>{% endfor %}</ul>
+      <p class="muted small">{{ result.attempts }} attempt(s), {{ result.seconds }} s.</p>
+    </details>
+  </article>
+  {% endif %}
+  {% endif %}
+</section>
+{% endblock %}
