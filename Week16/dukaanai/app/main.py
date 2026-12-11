@@ -22,6 +22,7 @@ from app.routes import (
     customer_insights,
     dashboard,
     insights,
+    marketing,
     pages,
     shop,
     whatsapp,
@@ -52,6 +53,8 @@ app.include_router(agent.router)
 app.include_router(chats.pages)
 app.include_router(copilot.router)
 app.include_router(copilot.pages)
+app.include_router(marketing.router)
+app.include_router(marketing.pages)
 app.include_router(whatsapp.router)
 app.include_router(pages.router)
 
