@@ -9,7 +9,6 @@ import hmac
 import json
 from datetime import UTC, datetime, timedelta
 
-import pytest
 from sqlalchemy import text
 
 from app import whatsapp
@@ -27,6 +26,11 @@ CUSTOMER = "923001112233"
 class FakeMessenger:
     def __init__(self):
         self.sent: list[tuple[str, str, str]] = []
+        self.images: list[tuple[str, str]] = []  # (link, caption)
+
+    def send_image(self, phone_number_id, to, link, caption):
+        self.images.append((link, caption))
+        return f"wamid.img{len(self.images)}"
 
     def send_text(self, phone_number_id, to, body):
         self.sent.append((phone_number_id, to, body))
@@ -47,18 +51,7 @@ class FakeTranscriber:
         return self.said
 
 
-@pytest.fixture
-def wa(shop, admin_engine):
-    """The test shop owns WhatsApp number PNID; a fake messenger records replies."""
-    with admin_engine.begin() as conn:
-        conn.execute(
-            text("INSERT INTO whatsapp_numbers (phone_number_id, business_id) VALUES (:p, :b)"),
-            {"p": PNID, "b": shop["business_id"]},
-        )
-    fake = FakeMessenger()
-    whatsapp.set_clients(fake, FakeTranscriber("maroon kurta hai?"))
-    yield fake
-    whatsapp.set_clients(None, None)
+# the `wa` fixture (shop owns WhatsApp number PNID, fake messenger) is in conftest.py
 
 
 def payload(*messages, pnid: str = PNID) -> dict:

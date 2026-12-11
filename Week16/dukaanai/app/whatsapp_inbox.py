@@ -6,9 +6,11 @@
      message (unique index), so a repeat is skipped.
   3. Text, button replies and voice notes go to the agent. A voice note is downloaded and turned
      into text with Whisper first; the transcript is saved with the message so the owner can read it.
-     Other kinds (stickers, location, ...) get a short fixed answer. Photos: the caption is passed on
-     (search by photo comes with the product photos).
-  4. The agent's reply (app/agent.py, fact-checked) is sent back through Meta.
+     A customer's photo is described by the AI (app/photo_search.py: "maroon kurta, paisley print")
+     and the agent searches the catalogue with those words. Other kinds (stickers, location, ...)
+     get a short fixed answer.
+  4. The agent's reply (app/agent.py, fact-checked) is sent back through Meta, then any product
+     photos the agent chose to show (send_photo).
 
 One customer's messages are handled one at a time (a database lock per chat), so two quick
 messages cannot both create the chat or both add to the cart at once.
@@ -22,14 +24,17 @@ from dataclasses import dataclass
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
-from app import whatsapp
+from app import llm, photo_search, whatsapp
 from app.agent import handle_message
 from app.db import SessionLocal
 
 log = logging.getLogger("dukaanai.whatsapp")
 
 VOICE_FAILED = "Ji, maaf kijiye, voice note samajh nahi aaya. Barah-e-karam likh kar bhej dein."
-NOT_SUPPORTED = "Ji, abhi hum sirf text aur voice note samajh sakte hain. Barah-e-karam likh kar bhej dein."
+NOT_SUPPORTED = (
+    "Ji, abhi hum sirf text, photo aur voice note samajh sakte hain. Barah-e-karam likh kar bhej dein."
+)
+PHOTO_FAILED = "Ji, maaf kijiye, photo samajh nahi aayi. Product ka naam ya rang likh kar bhej dein."
 
 
 @dataclass
@@ -106,6 +111,7 @@ def handle_incoming(msg: Incoming) -> dict:
         meta = {"wa_message_id": msg.wa_message_id}
         kind, body = "text", msg.text
         fixed_reply = None
+        photos: list[dict] = []
         if msg.type == "audio":
             kind = "voice"
             try:
@@ -119,7 +125,23 @@ def handle_incoming(msg: Incoming) -> dict:
                 body, fixed_reply = "(empty voice note)", VOICE_FAILED
         elif msg.type == "image":
             kind = "image"
-            body = f"(customer sent a photo) {msg.text}".strip()
+            try:
+                image, mime = whatsapp.messenger().download_media(msg.media_id or "")
+                categories = list(
+                    session.execute(text("SELECT DISTINCT category FROM products WHERE is_active")).scalars()
+                )
+                look, _ = photo_search.describe(
+                    image,
+                    mime or "image/jpeg",
+                    categories=categories,
+                    session=session,
+                    business_id=business_id,
+                )
+                body = photo_search.as_customer_message(look, msg.text)
+                meta["photo"] = look.model_dump()
+            except (whatsapp.WhatsAppError, llm.LLMError) as exc:
+                log.warning("photo failed: %s", exc)
+                body, fixed_reply = f"(photo that could not be read) {msg.text}".strip(), PHOTO_FAILED
         elif msg.type != "text" or not body.strip():
             body, fixed_reply = f"(customer sent a {msg.type or 'message'})", NOT_SUPPORTED
 
@@ -136,6 +158,7 @@ def handle_incoming(msg: Incoming) -> dict:
                     session, business_id, msg.sender, body, channel="whatsapp", kind=kind, customer_meta=meta
                 )
                 reply = result.reply
+                photos = result.photos
             session.commit()
         except IntegrityError:  # the same message arrived twice at the same moment
             session.rollback()
@@ -147,4 +170,10 @@ def handle_incoming(msg: Incoming) -> dict:
         except whatsapp.WhatsAppError as exc:
             log.error("reply not sent: %s", exc)
             return {"status": "send_failed", "reply": reply, "error": str(exc)}
-    return {"status": "answered" if reply else "silent", "reply": reply, "kind": kind, "text": body}
+        for p in photos:  # after the text, so "photo bhej rahe hain" arrives first
+            try:
+                whatsapp.messenger().send_image(msg.phone_number_id, msg.sender, p["link"], p["caption"])
+            except whatsapp.WhatsAppError as exc:
+                log.error("photo not sent: %s", exc)
+    out = {"status": "answered" if reply else "silent", "reply": reply, "kind": kind, "text": body}
+    return out | ({"photos": len(photos)} if photos else {})

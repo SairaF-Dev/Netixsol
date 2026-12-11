@@ -8,3 +8,4 @@ __pycache__/
 
 # uploaded bill photos (per shop)
 var/
+data/photos/candidates.json

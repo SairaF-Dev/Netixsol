@@ -37,6 +37,7 @@ def chat(body: ChatIn, tenant: Tenant = Depends(get_tenant)) -> dict:
         "tools": [{"name": c["name"], "arguments": c["arguments"]} for c in result.tool_calls],
         "checks": result.checks,
         "steps": result.steps,
+        "photos": result.photos,
     }
 
 

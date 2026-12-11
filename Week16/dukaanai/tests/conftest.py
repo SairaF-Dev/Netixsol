@@ -208,3 +208,20 @@ def shop(client, admin_engine):
             {"b": s["business_id"]},
         )
     return s
+
+
+@pytest.fixture
+def wa(shop, admin_engine):
+    """The test shop owns WhatsApp number PNID; a fake messenger records replies (tests/test_whatsapp.py)."""
+    from app import whatsapp
+    from tests.test_whatsapp import PNID, FakeMessenger, FakeTranscriber
+
+    with admin_engine.begin() as conn:
+        conn.execute(
+            text("INSERT INTO whatsapp_numbers (phone_number_id, business_id) VALUES (:p, :b)"),
+            {"p": PNID, "b": shop["business_id"]},
+        )
+    fake = FakeMessenger()
+    whatsapp.set_clients(fake, FakeTranscriber("maroon kurta hai?"))
+    yield fake
+    whatsapp.set_clients(None, None)

@@ -49,6 +49,7 @@ class Settings(BaseSettings):
 
     # Voice notes: Groq's hosted Whisper (fast, free tier).
     groq_api_key: str = ""
+    unsplash_access_key: str = ""  # tools/fetch_photos.py only (demo product photos)
     voice_model: str = "whisper-large-v3"
 
     # Cart follow-up: carts untouched this long get one reminder (inside WhatsApp's 24-hour window).
