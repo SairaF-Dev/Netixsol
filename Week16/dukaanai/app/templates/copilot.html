@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Ask your shop · {{ business.name }}{% endblock %}
+{% block nav %}{% with current="copilot" %}{% include "_appnav.html" %}{% endwith %}{% endblock %}
+{% block content %}
+<section>
+  <h1>Ask your shop</h1>
+  {% if not owner %}
+  <div class="alert warn" role="status"><p>Only the shop owner can use the copilot: its answers can show cost prices and profit.</p></div>
+  {% else %}
+  <p class="muted">Ask in Roman Urdu or English. The answer comes only from your shop's own data, and you can see the
+    exact query and rows it used.</p>
+
+  <form method="post" action="/app/copilot" class="ask">
+    <label for="q">Your question</label>
+    <input id="q" name="question" type="text" maxlength="500" required value="{{ question or '' }}"
+           placeholder="Is hafte sab se zyada kya bika?" autocomplete="off">
+    <button type="submit">Ask</button>
+  </form>
+
+  <div class="quick examples">
+    {% for e in examples %}
+    <form method="post" action="/app/copilot"><input type="hidden" name="question" value="{{ e }}"><button class="link" type="submit">{{ e }}</button></form>
+    {% endfor %}
+  </div>
+
+  {% if result %}
+  <article class="answer" aria-live="polite">
+    <p class="big">{{ result.answer }}</p>
+    {% if not result.checked_answer %}<p class="muted small">The AI's sentence had a number that was not in your data, so this answer was written straight from the rows.</p>{% endif %}
+    {% if result.today and result.rows %}<p class="muted small">Dates counted up to {{ result.today }} (your last day with sales).</p>{% endif %}
+
+    {% if result.rows %}
+    <div class="tablewrap">
+      <table>
+        <thead><tr>{% for c in result.columns %}<th scope="col">{{ c.replace('_', ' ') }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for row in result.rows %}
+          <tr>{% for v in row %}<td>{{ v|group if v is number and v is not boolean and v > 9999 else v }}</td>{% endfor %}</tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if result.more_rows %}<p class="muted small">Only the first {{ result.rows|length }} rows are shown.</p>{% endif %}
+    {% endif %}
+
+    {% if result.sql %}
+    <details>
+      <summary>Query used ({{ result.seconds }} s)</summary>
+      <pre><code>{{ result.sql }}</code></pre>
+      <p class="muted small">Read-only, and only your shop's rows: the database itself enforces both.</p>
+    </details>
+    {% endif %}
+  </article>
+  {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

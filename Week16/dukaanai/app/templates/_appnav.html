@@ -3,6 +3,7 @@
   <span class="shop">{{ business.name }}</span>
   <a href="/app" {% if current == "home" %}aria-current="page"{% endif %}>Dashboard</a>
   <a href="/app/chats" {% if current == "chats" %}aria-current="page"{% endif %}>Chats</a>
+  <a href="/app/copilot" {% if current == "copilot" %}aria-current="page"{% endif %}>Ask</a>
   <a href="/app/bills" {% if current == "bills" %}aria-current="page"{% endif %}>Bills</a>
   <a href="/app/import" {% if current == "import" %}aria-current="page"{% endif %}>Import</a>
   <form method="post" action="/logout"><button class="link" type="submit">Log out</button></form>

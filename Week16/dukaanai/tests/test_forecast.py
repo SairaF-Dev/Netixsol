@@ -16,7 +16,6 @@ from app.forecast import (
     wape,
 )
 from seed.generate import DEMO_PASSWORD, build_dataset
-from seed.load import load
 from tests.conftest import add_product, signup
 from tools.forecast_eval import history_from_shop
 
@@ -116,8 +115,8 @@ def test_stock_alerts_find_the_planted_dead_and_low_stock(shops):
 # ---------- API ----------
 
 
-def test_forecast_api_is_per_shop(shops, app_engine, client):
-    load(app_engine, [_shop(shops, "boutique"), _shop(shops, "mobile")])
+def test_forecast_api_is_per_shop(shops, app_engine, client, load_demo):
+    load_demo([_shop(shops, "boutique"), _shop(shops, "mobile")])
     boutique, mobile = _shop(shops, "boutique"), _shop(shops, "mobile")
 
     def headers(shop):

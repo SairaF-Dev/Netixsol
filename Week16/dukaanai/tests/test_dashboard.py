@@ -7,7 +7,6 @@ import pytest
 
 from app.dashboard import bar_chart
 from seed.generate import DEMO_PASSWORD, build_dataset
-from seed.load import load
 from tests.conftest import signup
 
 
@@ -39,9 +38,9 @@ def _expected(shop, start: date, end: date) -> tuple[int, int, int]:
     return round(revenue), round(profit), len(orders)
 
 
-def test_dashboard_numbers_match_the_sales_and_stay_in_the_shop(shops, app_engine, client):
+def test_dashboard_numbers_match_the_sales_and_stay_in_the_shop(shops, app_engine, client, load_demo):
     boutique, mobile = _shop(shops, "boutique"), _shop(shops, "mobile")
-    load(app_engine, [boutique, mobile])
+    load_demo([boutique, mobile])
     r = client.get("/api/dashboard?days=30", headers=_login(client, boutique))
     assert r.status_code == 200, r.text
     d = r.json()
@@ -73,9 +72,9 @@ def test_dashboard_numbers_match_the_sales_and_stay_in_the_shop(shops, app_engin
     assert week["kpis"]["orders"]["value"] == _expected(boutique, date(2026, 11, 24), date(2026, 11, 30))[2]
 
 
-def test_dashboard_page_and_empty_shop(shops, app_engine, client):
+def test_dashboard_page_and_empty_shop(shops, app_engine, client, load_demo):
     boutique = _shop(shops, "boutique")
-    load(app_engine, [boutique])
+    load_demo([boutique])
     r = client.post("/login", data={"email": boutique.spec.owner_email, "password": DEMO_PASSWORD})
     assert r.status_code == 200  # followed the redirect to /app
     page = client.get("/app?days=90")

@@ -88,6 +88,21 @@ def empty_database(admin_engine):
 
 
 @pytest.fixture
+def load_demo(app_engine, admin_engine):
+    """Load synthetic shops, then ANALYZE: right after TRUNCATE + a bulk load, Postgres still thinks
+    the tables are tiny and can pick a plan that takes minutes (the dashboard test once hung)."""
+
+    def run(shops) -> None:
+        from seed.load import load
+
+        load(app_engine, shops)
+        with admin_engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
+            conn.execute(text("ANALYZE"))
+
+    return run
+
+
+@pytest.fixture
 def client():
     from app.main import app
 

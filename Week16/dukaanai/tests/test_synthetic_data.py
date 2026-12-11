@@ -10,7 +10,6 @@ import pytest
 from sqlalchemy import text
 
 from seed.generate import DEMO_PASSWORD, build_dataset, summary
-from seed.load import load
 
 
 @pytest.fixture(scope="module")
@@ -161,8 +160,8 @@ def test_stock_snapshot_has_low_and_healthy_items(shops):
 # ---------- loaded into the database, through RLS ----------
 
 
-def test_loads_through_rls_and_each_shop_sees_only_itself(shops, app_engine, client):
-    load(app_engine, shops)
+def test_loads_through_rls_and_each_shop_sees_only_itself(shops, app_engine, client, load_demo):
+    load_demo(shops)
     for s in shops:
         with app_engine.begin() as conn:
             conn.execute(text("SELECT set_config('app.business_id', :b, true)"), {"b": str(s.business["id"])})
