@@ -9,7 +9,6 @@ from app.offers import make_offer
 from app.recommend import Recommender
 from app.segments import rfm
 from seed.generate import DEMO_PASSWORD, END, build_dataset
-from seed.load import load
 from tests.conftest import add_product, signup
 from tools.reco_eval import shop_frames
 
@@ -125,9 +124,9 @@ def test_offers_match_the_group(shops):
 # ---------- API ----------
 
 
-def test_customer_insights_api_is_per_shop(shops, app_engine, client):
+def test_customer_insights_api_is_per_shop(shops, app_engine, client, load_demo):
     boutique, mobile = _shop(shops, "boutique"), _shop(shops, "mobile")
-    load(app_engine, [boutique, mobile])
+    load_demo([boutique, mobile])
 
     def headers(shop):
         r = client.post("/auth/login", json={"email": shop.spec.owner_email, "password": DEMO_PASSWORD})

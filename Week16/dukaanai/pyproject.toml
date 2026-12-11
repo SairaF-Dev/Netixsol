@@ -26,6 +26,7 @@ dependencies = [
     "lightgbm>=4.5",           # demand forecasting model (gradient-boosted trees)
     "google-genai>=1.0",       # Gemini: reading bills and price lists (app/llm.py)
     "httpx>=0.27",             # calls to WhatsApp (Meta) and Groq Whisper (app/whatsapp.py)
+    "sqlglot>=25",             # reads the copilot's SQL to check it is a safe SELECT (app/copilot.py)
 ]
 
 [project.optional-dependencies]
