@@ -16,6 +16,7 @@ import uuid
 from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import jwt
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
@@ -35,6 +36,14 @@ from app.security import COOKIE_NAME, create_token, create_wizard_ticket, read_w
 router = APIRouter(include_in_schema=False)
 templates = Jinja2Templates(directory=Path(__file__).resolve().parents[1] / "templates")
 register_money_filters(templates.env)  # {{ x|rs }} -> "Rs 13,17,490" (lakh style)
+
+
+def _pakistan_time(t: datetime | None, fmt: str = "%d %b, %H:%M") -> str:
+    """{{ t|pkt }} -> "10 Dec, 12:58" in Pakistan time (times are stored in UTC)."""
+    return t.astimezone(ZoneInfo("Asia/Karachi")).strftime(fmt) if t else ""
+
+
+templates.env.filters["pkt"] = _pakistan_time
 
 SHOP_TYPES = {
     "boutique": "Clothing / boutique",

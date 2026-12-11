@@ -17,6 +17,7 @@ from app.routes import (
     auth,
     bills,
     catalog,
+    chats,
     customer_insights,
     dashboard,
     insights,
@@ -47,6 +48,7 @@ app.include_router(catalog.pages)
 app.include_router(dashboard.api)
 app.include_router(dashboard.pages)
 app.include_router(agent.router)
+app.include_router(chats.pages)
 app.include_router(whatsapp.router)
 app.include_router(pages.router)
 
